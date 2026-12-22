@@ -1,0 +1,10 @@
+{
+  "name": "Cover Long",
+  "faction": "goblins",
+  "type": "prop",
+  "source": "source/build_arena.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Placed by art/goblins/make_arena.gd in goblins/arena/arena.tscn."
+}

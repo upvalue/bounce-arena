@@ -25,6 +25,12 @@ const BULLETS := {
 	"enemy": [Vector3(1.0, 0.13, 0.06), Vector3(1.0, 0.84, 0.78), 2],
 }
 
+var views := VIEWS
+var places := PLACES
+## x, z, scale, grow, fade
+var pools := []
+var player_at := Vector3(-2.2, 0, 4.4)
+
 
 func _ready() -> void:
 	var wanted := {}
@@ -33,7 +39,7 @@ func _ready() -> void:
 		if parts.size() == 2:
 			wanted[parts[0]] = parts[1]
 	_room()
-	for place: Array in PLACES:
+	for place: Array in places:
 		var path: String = SET + "%s/%s.tscn" % [place[0], place[0]]
 		if not ResourceLoader.exists(path):
 			push_warning("Not made yet: " + place[0])
@@ -44,12 +50,14 @@ func _ready() -> void:
 		asset.rotation.y = deg_to_rad(place[3])
 	var marine: Node3D = load("res://assets/models/characters/marine.glb").instantiate()
 	add_child(marine)
-	marine.position = Vector3(-2.2, 0, 4.4)
+	marine.position = player_at
 	for mesh: MeshInstance3D in marine.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = load("res://assets/models/characters/characters.tres")
 	for b: Array in [["shot", 1.0, 0.5, 1, -1], ["bounced", 0.4, 1.4, 1, 0], ["enemy", 1.5, 1.4, -1, 0.3], ["shot", -4.4, -1.4, 0.3, -1],
 			["bounced", -4.2, -2.2, 1, 1], ["enemy", 2.3, -1.8, 0, 1], ["bounced", 6.3, -3.0, 1, 0], ["enemy", -6.0, 2.4, 1, 0.2]]:
 		_bullet(b)
+	for i in pools.size():
+		_pool(pools[i], fmod(i * 0.37, 1.0))
 	var camera := Camera3D.new()
 	add_child(camera)
 	camera.current = true
@@ -58,7 +66,7 @@ func _ready() -> void:
 		return
 	for i in 10:
 		await get_tree().process_frame
-	for view: String in ([wanted.view] if wanted.has("view") else VIEWS.keys()):
+	for view: String in ([wanted.view] if wanted.has("view") else views.keys()):
 		_aim(camera, view)
 		for i in 3:
 			await get_tree().process_frame
@@ -68,8 +76,8 @@ func _ready() -> void:
 
 
 func _aim(camera: Camera3D, view: String) -> void:
-	camera.fov = VIEWS[view][2]
-	camera.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
+	camera.fov = views[view][2]
+	camera.look_at_from_position(views[view][0], views[view][1])
 
 
 func _room() -> void:
@@ -132,3 +140,13 @@ func _bullet(b: Array) -> void:
 	node.position = Vector3(b[1], 1.05, b[2])
 	node.rotation.y = atan2(-b[3], -b[4])
 	add_child(node)
+
+
+func _pool(p: Array, seed_: float) -> void:
+	var pool: MeshInstance3D = load(SET + "poison_pool/poison_pool.tscn").instantiate()
+	add_child(pool)
+	pool.position = Vector3(p[0], pool.position.y, p[1])
+	pool.scale = Vector3(p[2], 1, p[2])
+	pool.set_instance_shader_parameter("grow", p[3])
+	pool.set_instance_shader_parameter("fade", p[4])
+	pool.set_instance_shader_parameter("seed", seed_)

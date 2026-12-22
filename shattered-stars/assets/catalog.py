@@ -18,7 +18,7 @@ PICTURES = HERE / "ui"
 FIELDS = ["name", "faction", "type", "source", "made_by", "licence", "status", "notes"]
 TYPES = ["enemy", "prop", "structure", "growth", "hazard", "pickup", "effect", "picture"]
 STATUSES = ["draft", "ready", "in_game", "retired"]
-NOT_ASSETS = {"materials", "source"}
+NOT_ASSETS = {"materials", "source", "arena"} # arena/arena.tscn is the look of the whole arena, built from assets
 
 
 def matrix(node):

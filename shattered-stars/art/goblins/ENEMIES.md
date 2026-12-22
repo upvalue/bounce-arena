@@ -85,17 +85,17 @@ When it dies all pools vanish at once, and any goblins left run for the walls or
 
 ## Models and moving parts
 
-Everything is `assets/factions/goblins/<name>/<name>.tscn`. The new ones are being made now, to these names.
+Everything is `assets/factions/goblins/<name>/<name>.tscn`. The poison effects are still being finished; their names will not change.
 
 | Model | Status | Height | Parts code can move |
 | --- | --- | --- | --- |
 | `grunt` | Ready | 1.4 m | Walker joints without arms; `Blunderbuss` is fixed to `Torso` |
 | `sporeback` | Ready | 1.7 m | Walker joints with arms |
 | `puffcap` | Ready | 1.7 m | `Head` turns, `Stator` stays |
-| `runt` | Being made | 0.9 m | Walker joints with arms |
-| `bilger` | Being made | 1.5 m | Walker joints without arms; `Tank` under `Torso` |
-| `chief` | Being made | 3 m | Walker joints with arms; `Cauldron` under `Torso`, `Lid` on it (hide it for stage 3) |
-| `spore_pot` | Being made | 0.45 m | None; its origin is its middle, so spin the whole pot |
+| `runt` | Ready | 0.9 m | Walker joints with arms |
+| `bilger` | Ready | 1.5 m | Walker joints without arms; `Tank` under `Torso`; the hose is `Sprayer`, fixed to `Torso` |
+| `chief` | Ready | 3 m | Walker joints with arms; `Cauldron` under `Torso`, `Lid` on it (hide it for stage 3) |
+| `spore_pot` | Ready | 0.45 m | None; its origin is its middle, so spin the whole pot |
 | `poison_pool` | Being made | Flat | Shader values `grow`, `fade` and `seed`, 0 to 1. Radius 1.2 m; use scale 2 for the large pool |
 | `landing_mark` | Being made | Flat | Shader value `progress`, 0 to 1. Radius 1.2 m |
 | `poison_spray` | Being made | 4 m long | Shader value `strength`, 0 to 1. Starts at the nozzle, points to -Z |
@@ -104,7 +104,7 @@ Everything is `assets/factions/goblins/<name>/<name>.tscn`. The new ones are bei
 Walker joints are the ones `scripts/character_visual.gd` looks for: `Hips`, `Torso`, `Head`, `LThigh`, `RThigh`, `LShin`,
 `RShin`, and for arms `UpperArm`, `UpperArm_001`, `Forearm`, `Forearm_001`.
 
-The arena's goblin look will be `assets/factions/goblins/arena/arena.tscn`.
+The goblin look of the arena is `assets/factions/goblins/arena/arena.tscn`.
 
 ## How the waves could grow
 

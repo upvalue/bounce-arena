@@ -1,0 +1,37 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/runt/runt.glb" id="1"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/salvage.tres" id="2"]
+[node name="runt" instance=ExtResource("1")]
+
+[node name="Hips" parent="."]
+material_override = ExtResource("2")
+
+[node name="LThigh" parent="Hips"]
+material_override = ExtResource("2")
+
+[node name="LShin" parent="Hips/LThigh"]
+material_override = ExtResource("2")
+
+[node name="RThigh" parent="Hips"]
+material_override = ExtResource("2")
+
+[node name="RShin" parent="Hips/RThigh"]
+material_override = ExtResource("2")
+
+[node name="Torso" parent="Hips"]
+material_override = ExtResource("2")
+
+[node name="Head" parent="Hips/Torso"]
+material_override = ExtResource("2")
+
+[node name="UpperArm" parent="Hips/Torso"]
+material_override = ExtResource("2")
+
+[node name="Forearm" parent="Hips/Torso/UpperArm"]
+material_override = ExtResource("2")
+
+[node name="UpperArm_001" parent="Hips/Torso"]
+material_override = ExtResource("2")
+
+[node name="Forearm_001" parent="Hips/Torso/UpperArm_001"]
+material_override = ExtResource("2")

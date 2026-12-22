@@ -1,0 +1,10 @@
+{
+  "name": "Chief",
+  "faction": "goblins",
+  "type": "enemy",
+  "source": "source/build_arena_enemies.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Hide Hips/Torso/Cauldron/Lid for stage three."
+}

@@ -1,6 +1,6 @@
 # Brief: goblins for the wave arena
 
-The game is now one square arena, 22 x 22 m, seen whole by a fixed camera at (0, 23, 12) looking down 62 degrees, 45 degree field of view. Enemies are therefore small on screen: big shapes, a clear outline from above and separation from a dark brown floor matter more than detail. Up to 25 are alive at once.
+The game is now one square arena, 22 x 22 m, seen whole by a fixed camera at (0, 36, 17) looking at the middle, 34 degree field of view. Enemies are therefore small on screen: big shapes, a clear outline from above and separation from a dark brown floor matter more than detail. Up to 25 are alive at once.
 
 Read `../../../../art/goblins/ENEMIES.md` for what each one does. `brief.md` still applies (bullet rules, dim, layout, sandbox limits, joint names, `asset.json`), with the existing shared material sets. Do not change existing assets or materials.
 

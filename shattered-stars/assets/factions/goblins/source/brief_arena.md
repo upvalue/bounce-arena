@@ -1,6 +1,6 @@
 # Brief: the arena as goblin territory
 
-The game is now one square arena, 22 x 22 m inside its walls, seen whole by a fixed camera at (0, 23, 12) looking down 62 degrees, 45 degree field of view, 16:9. During the goblin waves it should look taken over by goblins. Bullets bounce off its walls and cover, so what the player sees must match what bullets hit. It must stay open, dim and calm enough to read a hundred bullets and poison pools on the floor.
+The game is now one square arena, 22 x 22 m inside its walls, seen whole by a fixed camera at (0, 36, 17) looking at the middle, 34 degree field of view, 16:9. During the goblin waves it should look taken over by goblins. Bullets bounce off its walls and cover, so what the player sees must match what bullets hit. It must stay open, dim and calm enough to read a hundred bullets and poison pools on the floor.
 
 Read `brief.md` and `brief_environment.md` in this folder (rules, layout, tile system, sandbox limits), `WARREN.md`, and the current `../../../../scenes/arena.tscn`, `../../../../scripts/walls.gd` and `../../../../scripts/block.gd`. Your scene replaces the look of the floor and walls, the lights and the cover. The game keeps its own collision for the outer walls (inner face at 11 m); the cover brings its own.
 

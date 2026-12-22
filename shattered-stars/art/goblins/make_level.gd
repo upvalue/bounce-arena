@@ -8,6 +8,12 @@ const FACTIONS := "res://assets/factions/"
 const PLAN := FACTIONS + "goblins/source/level_plan.json"
 const TILES := FACTIONS + "goblins/materials/warren_tiles.meshlib"
 
+var plan_file := PLAN
+var level_file := "res://art/goblins/warren.tscn"
+var level_name := "Warren"
+## Turn off when something else already stops bullets at the walls.
+var solid_tiles := true
+
 var plan: Array = []
 var level := Node3D.new()
 var map := GridMap.new()
@@ -16,19 +22,22 @@ var dice := RandomNumberGenerator.new()
 
 func _init() -> void:
 	dice.seed = 7
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(plan_file))
 	plan = data.plan
 	var tiles := MeshLibrary.new()
 	_gather(tiles, "goblins", "", FACTIONS + "goblins/materials/warren.tres")
 	_gather(tiles, "ship", "ship/", FACTIONS + "ship/materials/ship_structure.tres")
-	print("TILES ", tiles.get_item_list().size(), " ", error_string(ResourceSaver.save(tiles, TILES, ResourceSaver.FLAG_COMPRESS)))
+	if solid_tiles: # the sample level owns the tile set
+		print("TILES ", tiles.get_item_list().size(), " ", error_string(ResourceSaver.save(tiles, TILES, ResourceSaver.FLAG_COMPRESS)))
 
-	level.name = "Warren"
+	level.name = level_name
 	map.mesh_library = load(TILES)
 	map.cell_size = Vector3(2, 2, 2)
 	map.cell_center_y = false
 	map.cell_octant_size = 3 # small, so that each part is lit by no more than eight lamps
 	map.collision_mask = 0
+	if not solid_tiles:
+		map.collision_layer = 0
 	var wide := 0
 	for row: String in plan:
 		wide = maxi(wide, row.length())
@@ -75,9 +84,10 @@ func _init() -> void:
 		lamp.omni_attenuation = 1.3
 		lamp.light_specular = 0.4
 		_add(lamp, "Lamp", Vector3(l[0], l[1], l[2]))
+	_extras()
 	var file := PackedScene.new()
 	file.pack(level)
-	print("LEVEL ", map.get_used_cells().size(), " tiles ", error_string(ResourceSaver.save(file, "res://art/goblins/warren.tscn")))
+	print("LEVEL ", map.get_used_cells().size(), " tiles ", error_string(ResourceSaver.save(file, level_file)))
 	level.free()
 	quit()
 
@@ -138,3 +148,8 @@ func _add(node: Node3D, name_: String, where: Vector3) -> void:
 	node.position = where
 	level.add_child(node, true)
 	node.owner = level
+
+
+## For levels that need something the plan cannot say.
+func _extras() -> void:
+	pass
