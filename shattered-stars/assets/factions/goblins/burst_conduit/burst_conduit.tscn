@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/burst_conduit/burst_conduit.glb" id="1"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/salvage.tres" id="2"]
+
+[node name="burst_conduit" instance=ExtResource("1")]
+
+[node name="Rupture" parent="."]
+material_override = ExtResource("2")

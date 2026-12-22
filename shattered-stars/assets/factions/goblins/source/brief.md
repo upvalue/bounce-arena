@@ -59,3 +59,5 @@ You can write only in this faction folder and in `/tmp`. Everything else is read
 Make the materials and the grunt first. Render it from the game camera's angle and close up, **look at the pictures**, and fix what is weak before going on. Do the same for every asset, and at the end render the whole set together at game scale (`source/previews/set_game.png`, 1280x800) and closer (`source/previews/set_close.png`). Be your own harshest critic about lumpy, unreadable or toy-like results.
 
 Finish with a short report: what each asset is, triangle counts, what you checked, and what you think is still weak.
+
+Deleting files with `rm` is refused in this sandbox. Overwrite files, or leave scratch files in `/tmp`. Use only the shell, file editing and image viewing: no connectors, web or other services.

@@ -1,0 +1,10 @@
+{
+  "name": "Grunt",
+  "faction": "goblins",
+  "type": "enemy",
+  "source": "source/build_goblins.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": ""
+}

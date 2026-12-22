@@ -1,0 +1,65 @@
+# Asset catalogue
+
+Written by `python3 assets/catalog.py`. Edit each asset's `asset.json`, not this file.
+
+## goblins
+
+Shared materials: 8.9 MB as PNG.
+
+| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
+|---|---|---|---|---|---|---|---|
+| [Burst conduit](factions/goblins/burst_conduit/) | growth | ready | 3,958 | 2.8 x 1.3 x 1.4 | 392 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor growth](factions/goblins/floor_growth/) | growth | ready | 3,200 | 3.1 x 0.1 x 3.1 | 114 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Grunt](factions/goblins/grunt/) | enemy | ready | 4,960 | 1.3 x 1.4 x 1.6 | 522 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Mushroom cluster](factions/goblins/mushroom_cluster/) | growth | ready | 3,392 | 1.1 x 0.8 x 1.1 | 208 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Overgrown terminal](factions/goblins/overgrown_terminal/) | prop | ready | 3,426 | 1.3 x 1.8 x 1.4 | 355 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Puffcap](factions/goblins/puffcap/) | enemy | ready | 5,050 | 1.8 x 1.7 x 1.8 | 545 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Scrap barricade](factions/goblins/scrap_barricade/) | prop | ready | 1,724 | 2.5 x 1.2 x 0.8 | 247 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Spore cloud](factions/goblins/spore_cloud/) | hazard | ready | 2 | 3.0 x 0.0 x 3.0 | 3 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Spore still](factions/goblins/spore_still/) | prop | ready | 3,450 | 1.7 x 2.0 x 1.5 | 451 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Sporeback](factions/goblins/sporeback/) | enemy | ready | 5,226 | 1.4 x 1.7 x 1.5 | 452 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Totem](factions/goblins/totem/) | prop | ready | 2,716 | 1.8 x 2.1 x 0.9 | 230 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall growth](factions/goblins/wall_growth/) | growth | ready | 3,148 | 3.0 x 2.5 x 1.3 | 263 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+
+## ship
+
+Shared materials: 38.0 MB as PNG.
+
+| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
+|---|---|---|---|---|---|---|---|
+| [Floor cables](factions/ship/cables/) | prop | ready | 322 | 0.6 x 0.1 x 2.0 | 26 KB | Claude, Blender script | original, made for this project |
+| [Coolant canister](factions/ship/canister/) | prop | ready | 633 | 0.6 x 1.2 x 0.6 | 41 KB | Claude, Blender script | original, made for this project |
+| [Chart table](factions/ship/chart_table/) | prop | ready | 970 | 1.9 x 0.9 x 1.9 | 88 KB | Claude, Blender script | original, made for this project |
+| [Control desk](factions/ship/console/) | prop | ready | 983 | 1.9 x 1.3 x 1.3 | 101 KB | Claude, Blender script | original, made for this project |
+| [Command station](factions/ship/console_bank/) | prop | ready | 1,952 | 4.2 x 1.3 x 2.3 | 208 KB | Claude, Blender script | original, made for this project |
+| [AI core](factions/ship/core/) | prop | ready | 3,570 | 3.2 x 2.3 x 3.3 | 231 KB | Claude, Blender script | original, made for this project |
+| [Inner corner](factions/ship/corner_in/) | structure | ready | 173 | 0.8 x 2.6 x 0.8 | 21 KB | Claude, Blender script | original, made for this project |
+| [Outer corner](factions/ship/corner_out/) | structure | ready | 349 | 2.0 x 2.6 x 2.0 | 41 KB | Claude, Blender script | original, made for this project |
+| [Supply crate](factions/ship/crate/) | prop | ready | 590 | 1.2 x 1.2 x 1.2 | 66 KB | Claude, Blender script | original, made for this project |
+| [Cryo pod](factions/ship/cryo_pod/) | prop | ready | 1,165 | 1.3 x 0.8 x 2.5 | 74 KB | Claude, Blender script | original, made for this project |
+| [Floor with warning edge](factions/ship/floor_edge/) | structure | ready | 132 | 2.0 x 0.1 x 2.0 | 17 KB | Claude, Blender script | original, made for this project |
+| [Floor grate](factions/ship/floor_grate/) | structure | ready | 824 | 2.0 x 0.4 x 2.0 | 89 KB | Claude, Blender script | original, made for this project |
+| [Floor hatch](factions/ship/floor_hatch/) | structure | ready | 498 | 2.0 x 0.1 x 2.0 | 48 KB | Claude, Blender script | original, made for this project |
+| [Floor panels](factions/ship/floor_panels/) | structure | ready | 369 | 2.0 x 0.1 x 2.0 | 41 KB | Claude, Blender script | original, made for this project |
+| [Floor plate](factions/ship/floor_plate/) | structure | ready | 110 | 2.0 x 0.1 x 2.0 | 14 KB | Claude, Blender script | original, made for this project |
+| [Split floor plate](factions/ship/floor_split/) | structure | ready | 256 | 2.0 x 0.1 x 2.0 | 29 KB | Claude, Blender script | original, made for this project |
+| [Torn floor](factions/ship/floor_torn/) | structure | ready | 711 | 2.0 x 0.6 x 2.0 | 75 KB | Claude, Blender script | original, made for this project |
+| [Backup generator](factions/ship/generator/) | prop | ready | 790 | 2.3 x 1.3 x 1.3 | 72 KB | Claude, Blender script | original, made for this project |
+| [Fallen girder](factions/ship/girder_fallen/) | prop | ready | 1,332 | 3.5 x 1.1 x 2.0 | 111 KB | Claude, Blender script | original, made for this project |
+| [Guard](factions/ship/guard/) | enemy | in_game | 3,008 | 1.1 x 1.9 x 1.2 | 289 KB | Claude, Blender script | original, made for this project |
+| [Lab bench](factions/ship/lab_bench/) | prop | ready | 1,544 | 2.1 x 1.4 x 0.8 | 146 KB | Claude, Blender script | original, made for this project |
+| [Loose wreckage](factions/ship/rubble/) | prop | ready | 1,398 | 2.7 x 0.1 x 2.1 | 110 KB | Claude, Blender script | original, made for this project |
+| [Floor scrubber](factions/ship/scrubber/) | enemy | in_game | 2,588 | 1.2 x 0.6 x 1.3 | 239 KB | Claude, Blender script | original, made for this project |
+| [Computer rack](factions/ship/server_rack/) | prop | ready | 1,386 | 1.0 x 2.2 x 1.1 | 137 KB | Claude, Blender script | original, made for this project |
+| [Sliding door](factions/ship/sliding_door/) | structure | ready | 1,262 | 4.0 x 2.6 x 0.8 | 134 KB | Claude, Blender script | original, made for this project |
+| [Specimen tank](factions/ship/specimen_tank/) | prop | ready | 876 | 1.0 x 2.1 x 1.2 | 60 KB | Claude, Blender script | original, made for this project |
+| [Broken specimen tank](factions/ship/specimen_tank_broken/) | prop | ready | 635 | 1.8 x 1.8 x 2.0 | 50 KB | Claude, Blender script | original, made for this project |
+| [Wall terminal](factions/ship/terminal/) | prop | ready | 522 | 0.9 x 1.7 x 0.9 | 55 KB | Claude, Blender script | original, made for this project |
+| [Sentry turret](factions/ship/turret/) | enemy | in_game | 3,440 | 1.4 x 1.8 x 2.0 | 281 KB | Claude, Blender script | original, made for this project |
+| [Wall with an emergency lamp](factions/ship/wall_amber/) | structure | ready | 674 | 2.0 x 2.6 x 0.9 | 70 KB | Claude, Blender script | original, made for this project |
+| [Broken wall](factions/ship/wall_broken/) | structure | ready | 824 | 2.0 x 2.6 x 1.2 | 84 KB | Claude, Blender script | original, made for this project |
+| [Diagonal wall](factions/ship/wall_diagonal/) | structure | ready | 525 | 2.8 x 2.6 x 2.8 | 58 KB | Claude, Blender script | original, made for this project |
+| [Wall with a strip light](factions/ship/wall_light/) | structure | ready | 733 | 2.0 x 2.6 x 0.8 | 82 KB | Claude, Blender script | original, made for this project |
+| [Wall panels](factions/ship/wall_panel/) | structure | ready | 571 | 2.0 x 2.6 x 0.8 | 63 KB | Claude, Blender script | original, made for this project |
+| [Wall with pipes](factions/ship/wall_pipes/) | structure | ready | 934 | 2.0 x 2.6 x 0.9 | 91 KB | Claude, Blender script | original, made for this project |
+| [Wall with a vent](factions/ship/wall_vent/) | structure | ready | 605 | 2.0 x 2.6 x 0.8 | 68 KB | Claude, Blender script | original, made for this project |
