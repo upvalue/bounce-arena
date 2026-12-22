@@ -1,5 +1,7 @@
 # Style notes
 
+> **For new art, read `art/PROMPT.md` instead.** This file covers the models the game uses today.
+
 > **Update, 21 December 2026: the direction has changed.** The target is now roughly Quake-era graphics: recognisable characters and enemies, gritty low-resolution textures and moody coloured light, seen from an isometric camera. `source/room/` holds the concept scene (`room.mp4`, `room.blend`, `build_room.py`). The "bright toy" look below describes the first placeholder models only. Colour by side (player blue-white, enemies red-orange) still applies.
 >
 > The game now uses that scene's marine, clawed creature and gunman, and its textures. To change them, edit `source/room/build_room.py`, then run `blender -b --factory-startup -P source/room/export_models.py` from this folder. Bullets have a soft glow so they stand out from the textures. Keep bright yellow for the player's own bounced bullets.

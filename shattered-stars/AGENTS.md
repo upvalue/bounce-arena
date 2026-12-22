@@ -25,7 +25,8 @@ Run the smoke test after changing scripts or scenes. It opens every room and exi
 - `scripts/enemy.gd`: shared enemy behaviour. Each type extends it and fills in `_act()`.
 - `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
 - `design/enemies.md`: proposed enemy roster. Only the chaser (Clawer) and shooter (Rifleman) exist.
-- `assets/STYLE.md`: art direction. The note at the top supersedes the "bright toy" look.
+- `art/PROMPT.md`: **read this first for any art, model, texture, shader or effects work.** It describes the look to match and Phil's feedback so far. The look is a stand-in and only exists in the test scene in `art/`.
+- `assets/STYLE.md`: notes on the models the game uses today. For new art, `art/PROMPT.md` replaces it.
 - `audio/README.md`: what each sound is for. Sounds are not used by the game yet.
 - `rival/`: a separate Godot project, an alternative art take kept for comparison. Not part of the game.
 
