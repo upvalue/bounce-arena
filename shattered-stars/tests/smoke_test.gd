@@ -379,6 +379,37 @@ func _test_hauler() -> void:
 	await _steps(120)
 	_check(arena.enemies().size() == 7, "it lets out mites once it is hurt")
 
+	# Behind a piece of cover: it drives round at first, then smashes through.
+	arena = await _start(5)
+	DebugOptions.no_damage = true
+	while arena.enemies().is_empty():
+		await _steps(1)
+	hauler = arena.enemies()[0]
+	hauler.global_position = Vector3(-8, 0, -8)
+	arena.player.global_position = Vector3(8, 0, 8)
+	var held_up := 0
+	var last := hauler.global_position
+	var turned := hauler.rotation.y
+	for i in 60 * 40:
+		await _steps(1)
+		if hauler.state in [Rammer.State.ROAM, Rammer.State.AIM] and hauler.start_delay <= 0.0 \
+				and hauler.global_position.distance_to(last) < 0.01 and is_equal_approx(hauler.rotation.y, turned):
+			held_up += 1
+		last = hauler.global_position
+		turned = hauler.rotation.y
+	_check(held_up < 60, "it never gets stuck while driving")
+	_check(arena.cover().size() == 4, "it leaves the cover alone at first")
+	hauler.health = floori(hauler.full_health * 0.45)
+	for i in 60 * 60:
+		await _steps(1)
+		if arena.cover().size() < 4:
+			break
+	_check(arena.cover().size() < 4, "it smashes cover once it is half dead")
+	DebugOptions.no_damage = false
+	arena.go_to_wave(5)
+	await _steps(5)
+	_check(arena.cover().size() == 4 and arena._broken.is_empty(), "the cover comes back when the wave starts again")
+
 	arena = await _start(5)
 	await _steps(300)
 	arena.player.health = 1

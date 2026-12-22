@@ -61,7 +61,7 @@ The game is described by three lists, each with its settings explained at the to
 
 - **A new enemy** is a scene in `scenes/enemies/` with a script that extends `scripts/enemy.gd`. Waves use its file name.
 - **A new gun effect** is a new setting in `scripts/gun.gd`, copied onto each bullet in `_shoot()` in `scripts/player.gd`, and acted on in `scripts/bullets.gd`. Items can then change it.
-- **A faction's look:** when a wave names a faction, the arena shows `assets/factions/<faction>/arena/arena.tscn` in place of its own floor, walls, corner lights and cover. The scene is centred on the origin for a 22 x 22 m floor, and its cover needs its own collision (layer 1, 2 m tall). Keep the middle and the places under `Posts` in `scenes/arena.tscn` clear.
+- **A faction's look:** when a wave names a faction, the arena shows `assets/factions/<faction>/arena/arena.tscn` in place of its own floor, walls, corner lights and cover. The scene is centred on the origin for a 22 x 22 m floor, and its cover needs its own collision (layer 1, 2 m tall). Name each piece `Cover...` and make it a StaticBody3D, so the Hauler can smash it. Keep the middle and the places under `Posts` in `scenes/arena.tscn` clear.
 
 ## Layout
 

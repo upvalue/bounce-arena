@@ -28,6 +28,8 @@ var _walks_through := 0
 
 
 func _act(target: Player, delta: float) -> void:
+	if not is_alive():
+		return
 	_left -= delta
 	match state:
 		State.ROAM:
@@ -60,12 +62,17 @@ func _aim(target: Player, delta: float) -> void:
 	if not _can_see(target):
 		_walk(_way_to(target), delta)
 	elif facing:
-		if _charges_left == 0:
-			_charges_left = charges
-		state = State.WARN
-		_left = windup
-		_pulse(1.0 + (hit_pulse - 1.0) * 1.4, windup)
-		_slide_ram(0.35, windup * 0.8)
+		_warn()
+
+
+## Holds still for a moment, with its direction fixed.
+func _warn() -> void:
+	if _charges_left == 0:
+		_charges_left = charges
+	state = State.WARN
+	_left = windup
+	_pulse(1.0 + (hit_pulse - 1.0) * 1.4, windup)
+	_slide_ram(0.35, windup * 0.8)
 
 
 func _start_charge() -> void:
@@ -87,11 +94,16 @@ func _charge(target: Player, delta: float) -> void:
 		target.take_damage(damage)
 		var side := signf((global_transform.affine_inverse() * target.global_position).x)
 		target.push(global_basis.x * (side if side != 0.0 else 1.0) * 12.0)
-	if from.distance_to(global_position) < charge_speed * delta * 0.5 or _left <= 0.0:
+	if _is_stopped(from.distance_to(global_position) < charge_speed * delta * 0.5) or _left <= 0.0:
 		state = State.STUNNED
 		_charges_left -= 1
 		_left = stunned_for if _charges_left == 0 else 0.35
 		_slide_ram(0.0, 0.2)
+
+
+## Whether the charge ends here. `held_up` means it barely moved.
+func _is_stopped(held_up: bool) -> bool:
+	return held_up
 
 
 func _recover() -> void:

@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/cover_rubble.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/rubble/rubble.tscn" id="heap"]
+
+[sub_resource type="StandardMaterial3D" id="metal"]
+albedo_color = Color(0.3, 0.29, 0.28, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="chunk"]
+material = SubResource("metal")
+size = Vector3(0.45, 0.22, 0.32)
+
+[sub_resource type="Curve" id="shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="fade"]
+colors = PackedColorArray(0.55, 0.5, 0.45, 0.5, 0.4, 0.37, 0.34, 0)
+
+[sub_resource type="StandardMaterial3D" id="dust"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="SphereMesh" id="puff"]
+material = SubResource("dust")
+radius = 0.6
+height = 1.2
+radial_segments = 10
+rings = 5
+
+[node name="CoverRubble" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Heap" parent="Visual" instance=ExtResource("heap")]
+
+[node name="Chunks" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 0.8, 0)
+emitting = false
+amount = 36
+lifetime = 1.3
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("chunk")
+emission_shape = 3
+emission_box_extents = Vector3(1.1, 0.6, 1.1)
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 11.0
+angle_min = -180.0
+angle_max = 180.0
+particle_flag_rotate_y = true
+scale_amount_min = 0.5
+scale_amount_max = 1.5
+scale_amount_curve = SubResource("shrink")
+
+[node name="Dust" type="CPUParticles3D" parent="Visual"]
+position = Vector3(0, 0.5, 0)
+emitting = false
+amount = 14
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("puff")
+emission_shape = 3
+emission_box_extents = Vector3(1.2, 0.2, 1.2)
+direction = Vector3(0, 0.3, 0)
+spread = 90.0
+gravity = Vector3(0, 0.5, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+scale_amount_min = 0.8
+scale_amount_max = 1.8
+color_ramp = SubResource("fade")

@@ -10,6 +10,7 @@ const TITLE := "res://scenes/title_screen.tscn"
 const PLAYTEST := "res://scenes/playtest.tscn"
 ## Each faction can have a scene that replaces the look of the arena and its cover.
 const DECORATION := "res://assets/factions/%s/arena/arena.tscn"
+const RUBBLE := "res://scenes/cover_rubble.tscn"
 const CROSSHAIR := preload("res://assets/ui/crosshair.svg")
 ## Between waves, while the next one's name is shown.
 const BREAK := 2.0
@@ -65,6 +66,8 @@ var _drops: Array[String] = []
 var _choices: Array[Item] = []
 var _faction := ""
 var _decoration: Node3D
+## Smashed cover, and the rubble in its place.
+var _broken: Dictionary[Node3D, Node3D] = {}
 
 @onready var player: Player = $Player
 @onready var bullets: Bullets = $Bullets
@@ -204,6 +207,7 @@ func go_to_wave(number: int) -> void:
 	if number == 0:
 		wave_number = 0
 		stage = Stage.PRACTICE
+		_restore_cover()
 		$HUD/Message.hide()
 	else:
 		_announce(number)
@@ -217,6 +221,7 @@ func _clear_arena() -> void:
 	bullets.live.clear()
 	for child in get_children():
 		if child is Enemy or child is Pickup or child is Bomb:
+			child.process_mode = Node.PROCESS_MODE_DISABLED # or it acts once more this frame
 			child.queue_free()
 
 
@@ -256,7 +261,7 @@ func show_message(text: String) -> void:
 ## Everything that can appear, so it can be drawn once before play starts.
 func _scenes_to_warm_up() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = [
-			load(player.scene_file_path), load(Pickup.SCENE), load(Bomb.SCENE), load(Bomb.BLAST)]
+			load(player.scene_file_path), load(Pickup.SCENE), load(Bomb.SCENE), load(Bomb.BLAST), load(RUBBLE)]
 	for number in range(maxi(start_wave, 1), Waves.ALL.size() + 1):
 		for group in Wave.create(number).groups:
 			if not group.scene() in scenes:
@@ -276,6 +281,7 @@ func _brought_by(scene: PackedScene) -> Array[PackedScene]:
 func _announce(number: int) -> void:
 	wave_number = number
 	wave = Wave.create(number)
+	_restore_cover()
 	_decorate(wave.faction)
 	stage = Stage.BREAK
 	_break_left = BREAK
@@ -296,7 +302,43 @@ func _decorate(faction: String, now := true) -> void:
 	_decoration = load(DECORATION % _faction).instantiate()
 	add_child(_decoration)
 	_use_plain_look(false)
-	# The middle is always clear of cover.
+	_free_player()
+
+
+## The pieces of cover still standing. In a faction's arena these are the bodies named Cover.
+func cover() -> Array[Node3D]:
+	var pieces: Array[Node3D] = []
+	for child in (_decoration if _decoration != null else $Cover).get_children():
+		if child is StaticBody3D and child.name.begins_with("Cover") and child.visible:
+			pieces.append(child)
+	return pieces
+
+
+## Smashes a piece of cover. It is back at the start of the next wave.
+func break_cover(piece: Node3D) -> void:
+	piece.hide()
+	piece.process_mode = Node.PROCESS_MODE_DISABLED # which also takes it out of the way
+	var rubble: Node3D = load(RUBBLE).instantiate()
+	rubble.position = Vector3(piece.global_position.x, 0.0, piece.global_position.z)
+	rubble.rotation.y = randf() * TAU
+	add_child(rubble)
+	_broken[piece] = rubble
+
+
+func _restore_cover() -> void:
+	for piece: Variant in _broken:
+		if is_instance_valid(piece):
+			piece.show()
+			piece.process_mode = Node.PROCESS_MODE_INHERIT
+		_broken[piece].queue_free()
+	if _broken.is_empty():
+		return
+	_broken.clear()
+	_free_player()
+
+
+## Moves the player to the middle, which is always clear, if cover has appeared on top of them.
+func _free_player() -> void:
 	await get_tree().physics_frame
 	if is_inside_tree() and not _is_clear(player.global_position, 0.0):
 		player.global_position = Vector3.ZERO
