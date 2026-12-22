@@ -26,10 +26,10 @@ Run the smoke test after changing scripts or scenes. It opens every room and exi
 - `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
 - `design/enemies.md`: proposed enemy roster. Only the chaser (Clawer) and shooter (Rifleman) exist.
 - `assets/STYLE.md`: art direction. The note at the top supersedes the "bright toy" look.
-- `audio/README.md`: what each sound is for. Neither sounds nor models are used by the game yet.
+- `audio/README.md`: what each sound is for. Sounds are not used by the game yet.
 - `rival/`: a separate Godot project, an alternative art take kept for comparison. Not part of the game.
 
 ## Generated files
 
-- `assets/models/` and `audio/sfx/` come from `assets/source/build_assets.py` and `audio/source/build_audio.py`. Edit the scripts, not the outputs.
+- `assets/models/characters/` and `assets/textures/` come from `assets/source/room/export_models.py` (Blender), except `characters.tres`, which is edited by hand. The other files in `assets/models/` and `audio/sfx/` come from `assets/source/build_assets.py` and `audio/source/build_audio.py`. Edit the scripts, not the outputs.
 - `build/` is the web export and is not committed.

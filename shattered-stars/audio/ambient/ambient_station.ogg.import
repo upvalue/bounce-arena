@@ -2,10 +2,13 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
+uid="uid://csupvse5ib7ev"
+path="res://.godot/imported/ambient_station.ogg-a788dc5bc2150e9006d96e3b3340d714.oggvorbisstr"
 
 [deps]
 
 source_file="res://audio/ambient/ambient_station.ogg"
+dest_files=["res://.godot/imported/ambient_station.ogg-a788dc5bc2150e9006d96e3b3340d714.oggvorbisstr"]
 
 [params]
 

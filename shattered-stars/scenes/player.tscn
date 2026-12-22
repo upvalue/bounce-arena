@@ -2,25 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/aim_line.gd" id="aim_line"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/marine.glb" id="model"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.45
 height = 1.6
-
-[sub_resource type="StandardMaterial3D" id="body_mat"]
-albedo_color = Color(0.2, 0.6, 0.95, 1)
-
-[sub_resource type="CapsuleMesh" id="body_mesh"]
-material = SubResource("body_mat")
-radius = 0.45
-height = 1.6
-
-[sub_resource type="StandardMaterial3D" id="gun_mat"]
-albedo_color = Color(0.9, 0.9, 0.92, 1)
-
-[sub_resource type="BoxMesh" id="gun_mesh"]
-material = SubResource("gun_mat")
-size = Vector3(0.18, 0.18, 0.8)
 
 [node name="Player" type="CharacterBody3D" groups=["players"]]
 collision_layer = 2
@@ -33,14 +20,11 @@ position = Vector3(0, 0.8, 0)
 shape = SubResource("shape")
 
 [node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+muzzle = Vector3(0.13, 0.27, -1.1)
+flash_color = Color(0.72, 0.96, 1, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.8, 0)
-mesh = SubResource("body_mesh")
-
-[node name="Gun" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.8, -0.7)
-mesh = SubResource("gun_mesh")
+[node name="Model" parent="Visual" instance=ExtResource("model")]
 
 [node name="AimLine" type="Node3D" parent="."]
 script = ExtResource("aim_line")

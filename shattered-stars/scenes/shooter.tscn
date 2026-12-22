@@ -1,19 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/shooter.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/gunman.glb" id="model"]
 
 [sub_resource type="BoxShape3D" id="shape"]
-size = Vector3(1, 1.2, 1)
-
-[sub_resource type="StandardMaterial3D" id="mat"]
-albedo_color = Color(1, 0.5, 0.15, 1)
-
-[sub_resource type="BoxMesh" id="gun_mesh"]
-material = SubResource("mat")
-size = Vector3(0.25, 0.25, 0.7)
-
-[sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("mat")
 size = Vector3(1, 1.2, 1)
 
 [node name="Shooter" type="CharacterBody3D" groups=["enemies"]]
@@ -27,11 +18,8 @@ position = Vector3(0, 0.6, 0)
 shape = SubResource("shape")
 
 [node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+muzzle = Vector3(0.13, 0.27, -1.1)
+flash_color = Color(1, 0.7, 0.35, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.6, 0)
-mesh = SubResource("mesh")
-
-[node name="Gun" type="MeshInstance3D" parent="Visual"]
-position = Vector3(0, 0.8, -0.8)
-mesh = SubResource("gun_mesh")
+[node name="Model" parent="Visual" instance=ExtResource("model")]

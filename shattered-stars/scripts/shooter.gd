@@ -24,6 +24,7 @@ func _act(target: Player, delta: float) -> void:
 		if _windup_left <= 0.0:
 			var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
 			bullets.fire(self, offset, bullet_speed, damage, bullet_bounces)
+			$Visual.attack()
 			_cooldown = fire_interval
 		return
 

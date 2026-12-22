@@ -16,6 +16,7 @@ func _act(target: Player, delta: float) -> void:
 		if _attack_cooldown == 0.0:
 			_attack_cooldown = attack_interval
 			target.take_damage(damage)
+			$Visual.attack()
 		return
 	_face(offset)
 	velocity = offset.normalized() * speed

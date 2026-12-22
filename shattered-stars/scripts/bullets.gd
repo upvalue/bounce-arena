@@ -6,7 +6,8 @@ extends MultiMeshInstance3D
 enum SelfHit { NEVER, AFTER_BOUNCE, ALWAYS }
 
 const MAX_BULLETS := 1000
-const HEIGHT := 0.8
+## Level with the characters' guns.
+const HEIGHT := 1.2
 const RADIUS := 0.12
 const WORLD_LAYER := 1
 
@@ -52,14 +53,43 @@ func _ready() -> void:
 	mesh.radial_segments = 8
 	mesh.rings = 4
 	mesh.material = material
+	var drawn := ArrayMesh.new()
+	drawn.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.get_mesh_arrays())
+	drawn.surface_set_material(0, material)
+	_add_halo(drawn)
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.use_colors = true
-	multimesh.mesh = mesh
+	multimesh.mesh = drawn
 	multimesh.instance_count = MAX_BULLETS
 	multimesh.visible_instance_count = 0
 	custom_aabb = AABB(Vector3(-500, -10, -500), Vector3(1000, 20, 1000))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A soft glow around each bullet, so they stand out from the textured floor.
+func _add_halo(mesh: ArrayMesh) -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 0.55))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	texture.width = 64
+	texture.height = 64
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	material.albedo_texture = texture
+	material.vertex_color_use_as_albedo = true
+	material.vertex_color_is_srgb = true
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * 3.5
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane.get_mesh_arrays())
+	mesh.surface_set_material(1, material)
 
 
 ## Fires a bullet from the middle of the shooter. `bounces` below 0 uses max_bounces.

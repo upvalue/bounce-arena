@@ -16,6 +16,7 @@ func _initialize() -> void:
 func _run() -> void:
 	await _test_every_room_runs()
 	await _test_moving_and_shooting()
+	await _test_bodies()
 	await _test_bouncing()
 	await _test_enemy_bullets()
 	await _test_full_game()
@@ -63,6 +64,22 @@ func _test_moving_and_shooting() -> void:
 	Input.action_release("restart")
 	await _steps(3)
 	_check(current_scene.player.is_alive(), "restart works in a single room")
+
+
+func _test_bodies() -> void:
+	var room := await _open(PRACTICE)
+	for scene: PackedScene in [CHASER, SHOOTER]:
+		var enemy: Enemy = room.add_enemy(scene, Vector3(4, 0, 3))
+		enemy.set_physics_process(false)
+		var body: Node3D = enemy.get_node("Visual")
+		_check(body.find_child("*Hips") != null, "%s has a jointed model" % enemy.name)
+		await _steps(3)
+		enemy.take_damage(99)
+		await _steps(60)
+		_check(is_instance_valid(body) and body.get_parent() == room and body.rotation.x > 1.0,
+				"killed enemy falls over")
+		await _steps(400)
+		_check(not is_instance_valid(body), "body is cleared away")
 
 
 func _test_bouncing() -> void:

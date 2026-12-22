@@ -106,6 +106,7 @@ func _shoot() -> void:
 	_fire_cooldown = fire_interval
 	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
 	bullets.fire(self, -global_basis.z, bullet_speed, bullet_damage)
+	$Visual.attack()
 
 
 func _set_using_mouse(value: bool) -> void:

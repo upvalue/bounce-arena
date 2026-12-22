@@ -2,7 +2,7 @@
 
 Placeholder for a new video game. The name is temporary.
 
-A top-down 3D shooter, built in Godot 4.8. Bullets bounce off walls, and your own can hurt you after a bounce. So far it is a prototype made of placeholder shapes.
+A top-down 3D shooter, built in Godot 4.8. Bullets bounce off walls, and your own can hurt you after a bounce. So far it is a prototype.
 
 ## Running
 
@@ -55,9 +55,9 @@ To add a room to the full game, put it in `scenes/rooms/` and add it to the `roo
 - `scenes/test_rooms/`: rooms for trying one thing at a time
 - `scripts/`: game code
 - `tests/`: automated checks
-- `assets/`: graphics, worked on separately
+- `assets/`: graphics. `models/characters/` and `textures/` are used by the game
 
-The player and enemy scenes keep their placeholder shapes under a node named `Visual`, so models can be swapped in there. Models should face -Z with their base at y = 0. All bullets are drawn together by `scripts/bullets.gd`.
+The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking, recoil and falling over; it finds the joints by name and leaves a model without them still. Room surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets are drawn together by `scripts/bullets.gd`.
 
 ## Testing
 
