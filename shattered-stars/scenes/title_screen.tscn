@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/title_screen.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/ui/title_screen/title_screen.png" id="picture"]
+
+[sub_resource type="StyleBoxEmpty" id="plain"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="chosen"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.62, 0.2, 0.1)
+border_width_left = 4
+border_color = Color(1, 0.66, 0.25, 1)
+
+[sub_resource type="Theme" id="theme"]
+Button/colors/font_color = Color(0.62, 0.67, 0.7, 1)
+Button/colors/font_focus_color = Color(1, 0.8, 0.5, 1)
+Button/colors/font_hover_color = Color(1, 0.8, 0.5, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.9, 0.7, 1)
+Button/colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
+Button/styles/focus = SubResource("chosen")
+Button/styles/hover = SubResource("plain")
+Button/styles/normal = SubResource("plain")
+Button/styles/pressed = SubResource("plain")
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("theme")
+script = ExtResource("script")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Picture" type="TextureRect" parent="."]
+texture_filter = 4
+mouse_filter = 2
+texture = ExtResource("picture")
+expand_mode = 1
+
+[node name="Menu" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 4

@@ -163,9 +163,11 @@ Anything the game may load goes in `assets/factions/<faction>/`, whoever or what
      "source": "source/build_ship.py", "made_by": "Claude, Blender script",
      "licence": "original, made for this project", "status": "draft", "notes": ""}
 
-- `type`: enemy, prop, structure, growth, hazard, pickup or effect.
+- `type`: enemy, prop, structure, growth, hazard, pickup, effect or picture.
 - `status`: draft (not checked in Godot), ready, in_game or retired.
 - `source` is relative to the faction folder. `made_by` names the tool and model. For anything downloaded, put the web address in `notes` and the real licence in `licence`.
+
+Pictures for menus go in `assets/ui/<asset>/` instead, as `<asset>.png` and an `asset.json` with `"faction": "ui"` and `"type": "picture"`. Import large ones as Lossy, which keeps the web build small. The title screen is one: Phil made it with Astra 6.3 on 2026-12-21.
 
 Then run `python3 assets/catalog.py`. It reports anything missing and rewrites `assets/CATALOG.md`, the list of every asset with its triangles, size and origin. Test scenes that the game never loads stay in `art/`.
 

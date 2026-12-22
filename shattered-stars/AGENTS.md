@@ -16,7 +16,7 @@ Read `README.md` first for controls, layout and how to add rooms.
 
 ## Commands
 
-    godot --path .                              # play the full game
+    godot --path .                              # open the title screen
     godot --path . -- --room=arena              # playtest loadouts; any room name works
     godot --headless --import                   # once, before the first test run
     godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
@@ -34,6 +34,7 @@ Run the smoke test after changing scripts or scenes. It opens every room and exi
 
 - `scripts/bullets.gd`: all bullet movement, bouncing, hits and drawing. Bullets are plain data, not nodes; keep it that way.
 - `scripts/enemy.gd`: shared enemy behaviour. Each type extends it and fills in `_act()`.
+- `scripts/title_screen.gd` is the title screen, the first scene to open.
 - `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
 - `scripts/arena.gd` is arena mode, and `loadouts/` holds the guns it offers. See "Arena" in the README.
 - `levelgen/`: makes levels from settings and a seed, with a 2D viewer. `scripts/generated_level.gd` plays one: `--room=generated`. See its README.

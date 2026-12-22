@@ -10,7 +10,7 @@ Open `project.godot` in Godot 4.8 and press Play (Cmd+B on macOS, F5 elsewhere),
 
     godot --path .
 
-That plays the full game: a few rooms in order, with health carried between them.
+That opens the title screen. **Start game** plays the full game: a few rooms in order, with health carried between them. The menu works with the mouse, arrow keys and Enter, or a gamepad.
 
 ## Controls
 
@@ -22,6 +22,7 @@ That plays the full game: a few rooms in order, with health carried between them
 | Pause     | Esc or P            | Start / Menu                  |
 | Restart   | R                   | Start / Menu, once it is over |
 | Room list | Tab                 | Back / View                   |
+| Menus     | Mouse, or arrows and Enter; Esc goes back | D-pad or left stick, A; B goes back |
 | Loadout (arena) | Q / E or 1 to 5 | D-pad left / right          |
 
 In a single room, R restarts at any time except while paused. In the full game, restart works once the run is over.
@@ -86,14 +87,14 @@ To add a room to the full game, put it in `scenes/rooms/` and add it to the `roo
 
 ## Layout
 
-- `scenes/`: the full game, the base room, the player and enemies
+- `scenes/`: the title screen, the full game, the base room, the player and enemies
 - `scenes/rooms/`: rooms used by the full game
 - `scenes/test_rooms/`: the arena, and rooms for trying one thing at a time
 - `scenes/arena/`: enemies used by the arena
 - `loadouts/`: guns to try in the arena
 - `scripts/`: game code
 - `tests/`: automated checks
-- `assets/`: graphics. `models/characters/` and `textures/` are used by the game, and `ui/crosshair.svg` is the mouse pointer in rooms
+- `assets/`: graphics. `models/characters/` and `textures/` are used by the game, and `ui/` has the title picture and the mouse pointer used in rooms
 
 The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking, recoil and falling over; it finds the joints by name and leaves a model without them still. Room surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets are drawn together by `scripts/bullets.gd`. `scripts/warm_up.gd` draws a room's enemies and bullets once behind a black screen, so their shaders aren't compiled mid-fight. It covers `Spawn Scenes`, turrets and enemies placed in the room; anything else that appears later needs adding to `_scenes_to_warm_up()`.
 

@@ -83,3 +83,9 @@ Shared materials: 38.0 MB as PNG.
 | [Wall panels](factions/ship/wall_panel/) | structure | ready | 571 | 2.0 x 2.6 x 0.8 | 63 KB | Claude, Blender script | original, made for this project |
 | [Wall with pipes](factions/ship/wall_pipes/) | structure | ready | 934 | 2.0 x 2.6 x 0.9 | 91 KB | Claude, Blender script | original, made for this project |
 | [Wall with a vent](factions/ship/wall_vent/) | structure | ready | 605 | 2.0 x 2.6 x 0.8 | 68 KB | Claude, Blender script | original, made for this project |
+
+## ui
+
+| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
+|---|---|---|---|---|---|---|---|
+| [Title screen](ui/title_screen/) | picture | in_game |  |  | 6,315 KB | Astra 6.3, from a prompt written by Claude | original, made for this project |

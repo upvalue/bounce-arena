@@ -3,6 +3,7 @@ extends CenterContainer
 
 const GAME := "res://scenes/game.tscn"
 const ARENA := "arena"
+const TITLE := "res://scenes/title_screen.tscn"
 
 
 func _ready() -> void:
@@ -12,6 +13,13 @@ func _ready() -> void:
 	rooms.erase(ARENA)
 	for room_name in rooms:
 		_add_button(room_name.capitalize(), rooms[room_name])
+	_add_button("Back to title", TITLE)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file(TITLE)
 
 
 func _add_button(text: String, scene: String) -> Button:

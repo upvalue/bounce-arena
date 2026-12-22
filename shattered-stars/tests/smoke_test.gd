@@ -2,6 +2,7 @@ extends SceneTree
 ## Plays rooms and the full game with simulated input and checks the basics work.
 ## See "Testing" in the README for how to run it.
 
+const TITLE := "res://scenes/title_screen.tscn"
 const PRACTICE := "res://scenes/test_rooms/target_practice.tscn"
 const CHASER := preload("res://scenes/chaser.tscn")
 const SHOOTER := preload("res://scenes/shooter.tscn")
@@ -17,6 +18,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	await _test_title_screen()
 	await _test_every_room_runs()
 	await _test_moving_and_shooting()
 	await _test_bodies()
@@ -31,6 +33,59 @@ func _run() -> void:
 	await _test_debug_options()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _test_title_screen() -> void:
+	var choices := {"Start game": "Game", "Arena": "Arena", "Generated level": "Generated",
+			"Room list": "RoomMenu"}
+	for index in choices.size():
+		var title := await _open(TITLE)
+		for i in index:
+			await _press_button(JOY_BUTTON_DPAD_DOWN)
+		var button := root.gui_get_focus_owner() as Button
+		_check(button != null and button.text == choices.keys()[index], "gamepad reaches %s" % choices.keys()[index])
+		await _press_button(JOY_BUTTON_A)
+		_check(current_scene != title and current_scene.name == choices.values()[index],
+				"%s opens from the title" % choices.keys()[index])
+	await _press_button(JOY_BUTTON_B)
+	_check(current_scene.name == "TitleScreen", "B goes from the room list to the title")
+	await _open("res://scenes/room_menu.tscn")
+	await _press_key(KEY_ESCAPE)
+	_check(current_scene.name == "TitleScreen", "so does Esc")
+
+	var shape := root.size
+	for window: Vector2i in [Vector2i(1280, 800), Vector2i(960, 1400), Vector2i(2560, 1080)]:
+		root.size = window
+		var title := await _open(TITLE)
+		var menu: Control = title.get_node("Menu")
+		_check(Rect2(Vector2.ZERO, title.size).encloses(menu.get_rect()), "title menu fits a window of %s" % window)
+	root.size = shape
+
+	var title := await _open(TITLE)
+	var menu: Control = title.get_node("Menu")
+	var width := menu.size.x
+	root.size = Vector2i(960, 1400)
+	await _steps(5)
+	_check(menu.size.x > width, "title menu grows with the window")
+	root.size = shape
+	await _steps(5)
+	_check(is_equal_approx(menu.size.x, width), "title menu shrinks back")
+
+	var arena: Button = menu.get_child(1)
+	var at := root.get_final_transform() * arena.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	Input.parse_input_event(move)
+	await _steps(3)
+	_check(arena.has_focus(), "pointing at an entry chooses it")
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = at
+		click.pressed = down
+		Input.parse_input_event(click)
+		await _steps(3)
+	_check(current_scene.name == "Arena", "clicking an entry opens it")
 
 
 func _test_every_room_runs() -> void:
@@ -327,9 +382,13 @@ func _test_debug_options() -> void:
 
 
 func _press_start() -> void:
+	await _press_button(JOY_BUTTON_START)
+
+
+func _press_button(button: JoyButton) -> void:
 	for down in [true, false]:
 		var event := InputEventJoypadButton.new()
-		event.button_index = JOY_BUTTON_START
+		event.button_index = button
 		event.pressed = down
 		Input.parse_input_event(event)
 		await _steps(3)

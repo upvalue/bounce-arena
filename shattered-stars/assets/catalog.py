@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Checks every asset under assets/factions/ and lists them in assets/CATALOG.md.
+"""Checks every asset under assets/factions/ and assets/ui/ and lists them in assets/CATALOG.md.
 
     python3 assets/catalog.py           # check and rewrite the list
     python3 assets/catalog.py --check   # only check
 
 Each asset is a folder: <faction>/<asset>/ holding <asset>.tscn, <asset>.glb and asset.json.
+Pictures for menus are in ui/<asset>/, holding <asset>.png and asset.json.
 The layout and fields are described in art/PROMPT.md, "Filing an asset".
 Triangles, size in metres and file size are read from the model, never typed by hand.
 """
@@ -13,8 +14,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE / "factions"
+PICTURES = HERE / "ui"
 FIELDS = ["name", "faction", "type", "source", "made_by", "licence", "status", "notes"]
-TYPES = ["enemy", "prop", "structure", "growth", "hazard", "pickup", "effect"]
+TYPES = ["enemy", "prop", "structure", "growth", "hazard", "pickup", "effect", "picture"]
 STATUSES = ["draft", "ready", "in_game", "retired"]
 NOT_ASSETS = {"materials", "source"}
 
@@ -65,7 +67,8 @@ def measure(path):
 
 def main():
     problems, listing = [], []
-    for faction in sorted(p for p in ROOT.iterdir() if p.is_dir()) if ROOT.exists() else []:
+    groups = sorted(p for p in ROOT.iterdir() if p.is_dir()) if ROOT.exists() else []
+    for faction in groups + [PICTURES]:
         rows = []
         for folder in sorted(p for p in faction.iterdir() if p.is_dir() and p.name not in NOT_ASSETS):
             where = f"{faction.name}/{folder.name}"
@@ -88,7 +91,11 @@ def main():
             if info.get("source") and not (faction / info["source"]).exists():
                 bad(f"source file {info['source']} does not exist")
             scene, model = folder / f"{folder.name}.tscn", folder / f"{folder.name}.glb"
-            if not scene.exists():
+            picture = folder / f"{folder.name}.png"
+            if info.get("type") == "picture":
+                if not picture.exists():
+                    bad(f"{picture.name} is missing")
+            elif not scene.exists():
                 bad(f"{scene.name} is missing")
             tris, size = "", ""
             if model.exists():
@@ -96,14 +103,14 @@ def main():
                     count, box = measure(model); tris = f"{count:,}"; size = " x ".join(f"{v:.1f}" for v in box)
                 except (ValueError, KeyError, struct.error) as error:
                     bad(f"can't read {model.name} ({error})")
-            elif info.get("type") != "effect":
+            elif info.get("type") not in ("effect", "picture"):
                 bad(f"{model.name} is missing")
             kb = sum(f.stat().st_size for f in folder.rglob("*") if f.is_file()) / 1024
-            rows.append(f"| [{info.get('name')}](factions/{where}/) | {info.get('type')} | {info.get('status')} | {tris} | {size} | {kb:,.0f} KB "
+            rows.append(f"| [{info.get('name')}]({folder.relative_to(HERE)}/) | {info.get('type')} | {info.get('status')} | {tris} | {size} | {kb:,.0f} KB "
                         f"| {info.get('made_by')} | {info.get('licence')} |")
         if rows:
             shared = sum(f.stat().st_size for f in (faction / "materials").rglob("*") if f.is_file() and f.suffix != ".import") / 1048576
-            listing += [f"## {faction.name}", "", f"Shared materials: {shared:.1f} MB as PNG.", "",
+            listing += [f"## {faction.name}", "", *([f"Shared materials: {shared:.1f} MB as PNG.", ""] if shared else []),
                         "| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |", "|---|---|---|---|---|---|---|---|", *rows, ""]
     if "--check" not in sys.argv:
         (HERE / "CATALOG.md").write_text("\n".join(["# Asset catalogue", "", "Written by `python3 assets/catalog.py`. Edit each asset's `asset.json`, not this file.", "", *listing]).rstrip() + "\n")
