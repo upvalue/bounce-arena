@@ -48,7 +48,7 @@ func _physics_process(_delta: float) -> void:
 
 func _cast(from: Vector3, direction: Vector3, distance: float) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(
-			from, from + direction * distance, Bullets.WORLD_LAYER)
+			from, from + direction * distance, Bullets.WORLD_LAYER | Bullets.SHIELD_LAYER)
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 

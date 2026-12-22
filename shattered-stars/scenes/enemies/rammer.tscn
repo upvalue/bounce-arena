@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rammer.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/robot_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/rammer/rammer.tscn" id="model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.2, 1.2, 1.5)
+
+[node name="Rammer" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+speed = 2.5
+health = 6
+hit_radius = 0.75
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, -0.05)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

@@ -27,6 +27,9 @@ func _run() -> void:
 	await _test_enemy_bullets()
 	await _test_turret()
 	await _test_walking_round_cover()
+	await _test_robots()
+	await _test_bombs()
+	await _test_hauler()
 	await _test_characters()
 	await _test_gun_items()
 	await _test_health_items()
@@ -144,7 +147,7 @@ func _test_content() -> void:
 				and settings.enemies.all(func(entry: Dictionary) -> bool:
 					return entry.keys().all(func(key: String) -> bool: return key in group) \
 							and ResourceLoader.exists(Wave.ENEMIES % entry.type) \
-							and entry.get("from", "edge") in ["anywhere", "edge", "post"]) \
+							and entry.get("from", "edge") in ["anywhere", "edge", "post", "boss"]) \
 				and (settings.get("drops", []) + settings.get("include", [])).all(func(item: String) -> bool: return Items.ALL.has(item))
 		_check(known, "wave %d is valid" % (i + 1))
 
@@ -267,6 +270,102 @@ func _test_walking_round_cover() -> void:
 	await _steps(60 * 8)
 	_check(chaser.global_position.distance_to(arena.player.global_position) < 2.0,
 			"chaser gets round cover")
+
+
+func _test_robots() -> void:
+	var arena := await _practice()
+	arena.player.global_position = Vector3(-6, 0, 0)
+	var mite: Enemy = arena.add_enemy(load("res://scenes/enemies/mite.tscn"), Vector3(2, 0, 0))
+	await _steps(180)
+	_check(arena.player.health < 10 and mite.is_alive(), "mite bites")
+
+	arena = await _practice()
+	arena.player.global_position = Vector3(0, 0, 0)
+	arena.add_enemy(load("res://scenes/enemies/minelayer.tscn"), Vector3(6, 0, 0))
+	var most := 0
+	for i in 60 * 11:
+		await _steps(1)
+		most = maxi(most, get_nodes_in_group("bombs").size())
+	_check(most >= 3 and most <= 4, "minelayer drops up to four bombs")
+
+	for dodges in [false, true]:
+		arena = await _practice()
+		arena.player.global_position = Vector3(-6, 0, 0)
+		var rammer: Rammer = arena.add_enemy(load("res://scenes/enemies/rammer.tscn"), Vector3(6, 0, 0))
+		while rammer.state != Rammer.State.WARN:
+			await _steps(1)
+		await _steps(5)
+		if dodges:
+			arena.player.global_position = Vector3(-6, 0, 2.5)
+		while rammer.state != Rammer.State.STUNNED:
+			await _steps(1)
+		_check((arena.player.health == 8) != dodges and (arena.player.health == 10) == dodges,
+				"rammer %s" % ("can be dodged" if dodges else "hits"))
+		_check(rammer.global_position.x < -9.0, "rammer charges to the wall")
+
+
+func _test_bombs() -> void:
+	var arena := await _practice()
+	arena.player.global_position = Vector3(8, 0, 0)
+	var enemy := _dummy(arena, Vector3(-1.5, 0, 0))
+	var bombs: Array[Bomb] = []
+	for x in [0.0, 2.0, 4.0]:
+		bombs.append(Bomb.create(Vector3(x, 0, 0)))
+		arena.add_child(bombs[-1])
+	await _steps(30)
+	_check(get_nodes_in_group("bombs").size() == 3, "bombs wait")
+	_shoot_from(arena, Vector3(0, 0, 4), Vector3.FORWARD)
+	await _steps(80)
+	_check(get_nodes_in_group("bombs").is_empty() and enemy.health == 48, "a bullet sets off a chain, which hurts enemies")
+	_check(arena.player.health == 10, "a blast has a limited reach")
+	var bomb := Bomb.create(Vector3(8, 0, 0.5))
+	arena.add_child(bomb)
+	await _steps(50)
+	_check(arena.player.health == 8, "coming close sets one off")
+
+	arena = await _practice()
+	arena.player.global_position = Vector3(8, 0, 0)
+	enemy = _dummy(arena, Vector3(1, 0, 0))
+	var walker: Enemy = arena.add_enemy(load("res://scenes/enemies/walking_bomb.tscn"), Vector3(0, 0, 0))
+	walker.take_damage(99)
+	await _steps(50)
+	_check(enemy.health == 48 and arena.kills == 1, "a killed walking bomb blows up")
+
+
+func _test_hauler() -> void:
+	var arena := await _practice()
+	arena.player.global_position = Vector3(9, 0, 9)
+	var hauler: Hauler = arena.add_enemy(load("res://scenes/enemies/hauler.tscn"), Vector3.ZERO)
+	hauler.set_physics_process(false)
+	await _steps(3)
+	_shoot_from(arena, Vector3(0, 0, -7), Vector3.BACK) # it faces -Z
+	await _steps(25)
+	_check(hauler.health == 150 and arena.bullets.live.size() == 1
+			and arena.bullets.live[0].direction.z < 0.0, "bullets bounce off the plough")
+	arena.bullets.live.clear()
+	_shoot_from(arena, Vector3(7, 0, 0), Vector3.LEFT)
+	await _steps(30)
+	_check(hauler.health == 149, "its sides take normal damage")
+	_shoot_from(arena, Vector3(0, 0, 7), Vector3.FORWARD)
+	await _steps(30)
+	_check(hauler.health == 147, "its engine takes double")
+
+	hauler.set_physics_process(true)
+	hauler.health = 90
+	await _steps(120)
+	_check(arena.enemies().size() == 7, "it lets out mites once it is hurt")
+
+	arena = await _start(5)
+	await _steps(300)
+	arena.player.health = 1
+	hauler = arena.enemies()[0]
+	hauler.health = 90
+	await _steps(60)
+	_check(arena.get_node("HUD/BossBar").visible, "a boss has a health bar")
+	hauler.take_damage(999)
+	await _steps(5)
+	_check(arena.enemies().is_empty() and arena.stage != Arena.Stage.FIGHT, "killing it ends the wave")
+	_check(arena.player.health == arena.player.max_health, "and heals the player")
 
 
 func _test_characters() -> void:

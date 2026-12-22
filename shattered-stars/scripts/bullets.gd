@@ -10,6 +10,8 @@ const MAX_BULLETS := 1000
 const HEIGHT := 1.2
 const RADIUS := 0.12
 const WORLD_LAYER := 1
+## Bullets bounce off these too, but nobody is stopped by them. See scripts/shield.gd.
+const SHIELD_LAYER := 8
 ## Homing bullets notice enemies this close.
 const HOMING_RANGE := 9.0
 ## Between bullets that split at a bounce, in radians.
@@ -139,11 +141,12 @@ func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounce
 
 
 func _physics_process(delta: float) -> void:
-	var targets := get_tree().get_nodes_in_group("players") + get_tree().get_nodes_in_group("enemies")
+	var targets := get_tree().get_nodes_in_group("players") + get_tree().get_nodes_in_group("enemies") \
+			+ get_tree().get_nodes_in_group("bombs")
 	_sort_targets(targets, delta)
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.new()
-	query.collision_mask = WORLD_LAYER
+	query.collision_mask = WORLD_LAYER | SHIELD_LAYER
 	query.hit_from_inside = true
 	for i in range(live.size() - 1, -1, -1):
 		if not _step(live[i], delta, targets, space, query):
@@ -219,7 +222,13 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		var normal: Vector3 = wall.normal
 		normal.y = 0.0
 		if normal.is_zero_approx():
-			return false # started inside a wall
+			if not wall.collider is Shield:
+				return false # started inside a wall
+			# A moving shield has swept over the bullet, so carry it along in front.
+			normal = wall.collider.facing()
+			bullet.position = wall.collider.in_front(bullet.position, radius)
+			if bullet.direction.dot(normal) > 0.0:
+				return true
 		bullet.direction = bullet.direction.bounce(normal.normalized())
 		bullet.bounces += 1
 		bullet.speed *= bounce_speed
@@ -281,7 +290,7 @@ func _hit_target(bullet: Bullet, from: Vector3, targets: Array) -> bool:
 			if is_shooter:
 				target.take_damage(self_damage)
 				return true
-			target.take_damage(bullet.damage + bullet.bounce_damage * bullet.bounces)
+			target.take_bullet(bullet.damage + bullet.bounce_damage * bullet.bounces, closest)
 			if bullet.pierce <= bullet.passed.size():
 				return true
 			bullet.passed.append(target.get_instance_id())

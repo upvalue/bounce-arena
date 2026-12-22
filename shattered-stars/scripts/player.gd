@@ -142,6 +142,19 @@ func take_damage(amount: int) -> void:
 		died.emit()
 
 
+func take_bullet(amount: int, _at: Vector3) -> void:
+	take_damage(amount)
+
+
+func take_blast(amount: int) -> void:
+	take_damage(amount)
+
+
+## Shoves the player for a moment.
+func push(speed_and_way: Vector3) -> void:
+	velocity = speed_and_way
+
+
 ## Right stick first, then the mouse, then (on a gamepad) the direction of travel.
 func _aim_direction(move_direction: Vector3) -> Vector3:
 	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")

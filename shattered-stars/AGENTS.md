@@ -38,6 +38,7 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 - `content/`: the waves, items and characters, as plain lists. Most changes to the game start here.
 - `scripts/arena.gd`: runs the waves, choices, winning and losing.
 - `scripts/gun.gd`: everything an item can change about the gun. `scripts/player.gd` puts those settings on each bullet.
+- `scripts/bomb.gd`: the one bomb every robot uses. `scripts/shield.gd`: a plate that bullets bounce off, for any enemy to carry.
 - `scenes/enemies/`: one scene for each enemy. `scripts/title_screen.gd` is the first screen to open.
 - `design/robots.md`: the robot enemies and waves, with a link to the full plan. `design/enemies.md` is an older roster that it replaces.
 - `art/PROMPT.md`: **read this first for any art, model, texture, shader or effects work.** It describes the look to match and Phil's feedback so far. The look is a stand-in and only exists in the test scene in `art/`.

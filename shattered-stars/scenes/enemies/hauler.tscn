@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hauler.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/robot_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/hauler/hauler.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mite.tscn" id="mite"]
+[ext_resource type="Script" path="res://scripts/shield.gd" id="shield"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(2.9, 1.6, 4)
+
+[node name="Hauler" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+damage = 3
+turn_speed = 70.0
+windup = 0.9
+charge_speed = 11.0
+stunned_for = 2.0
+rest = 5.0
+half_size = Vector2(1.5, 2.1)
+speed = 3.0
+health = 150
+hit_radius = 1.65
+hit_pulse = 1.04
+boss = true
+brings = Array[PackedScene]([ExtResource("mite")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, -0.3)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+
+[node name="Plough" type="StaticBody3D" parent="."]
+position = Vector3(0, 1, -2.05)
+script = ExtResource("shield")
+size = Vector3(3.2, 2, 0.6)

@@ -20,6 +20,9 @@ const WARNING_COLOR := Color(1.0, 0.35, 0.12)
 const DEATH_PAUSE := 1.0
 ## Enemies keep at least this far from the player when they arrive.
 const CLEARANCE := 5.0
+## A boss arrives at whichever of these is furthest from the player.
+const BOSS_SPOTS: Array[Vector3] = [
+		Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7), Vector3(0, 0, -7)]
 
 ## How to start, set with set_up() and kept when restarting. Wave 0 has no enemies.
 static var start_wave := 1
@@ -128,6 +131,7 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if stage != Stage.OVER:
 		run_time += delta
+	_keep_inside(player)
 	match stage:
 		Stage.BREAK:
 			_break_left -= delta
@@ -203,7 +207,7 @@ func _clear_arena() -> void:
 	_choices.clear()
 	bullets.live.clear()
 	for child in get_children():
-		if child is Enemy or child is Pickup:
+		if child is Enemy or child is Pickup or child is Bomb:
 			child.queue_free()
 
 
@@ -214,6 +218,10 @@ func enemies() -> Array[Enemy]:
 		if is_ancestor_of(enemy) and enemy.is_alive():
 			found.append(enemy)
 	return found
+
+
+func has_room() -> bool:
+	return enemies().size() + _coming.size() < (wave.most if wave != null else 25)
 
 
 func add_enemy(scene: PackedScene, at: Vector3) -> Enemy:
@@ -238,12 +246,22 @@ func show_message(text: String) -> void:
 
 ## Everything that can appear, so it can be drawn once before play starts.
 func _scenes_to_warm_up() -> Array[PackedScene]:
-	var scenes: Array[PackedScene] = [load(player.scene_file_path), load(Pickup.SCENE)]
+	var scenes: Array[PackedScene] = [
+			load(player.scene_file_path), load(Pickup.SCENE), load(Bomb.SCENE), load(Bomb.BLAST)]
 	for number in range(maxi(start_wave, 1), Waves.ALL.size() + 1):
 		for group in Wave.create(number).groups:
 			if not group.scene() in scenes:
 				scenes.append(group.scene())
+				scenes.append_array(_brought_by(group.scene()))
 	return scenes
+
+
+## What an enemy itself lets loose, listed in its `brings` setting.
+func _brought_by(scene: PackedScene) -> Array[PackedScene]:
+	var enemy: Enemy = scene.instantiate()
+	var brings := enemy.brings
+	enemy.free()
+	return brings
 
 
 func _announce(number: int) -> void:
@@ -300,6 +318,13 @@ func _begin_wave() -> void:
 	_queue.sort_custom(func(a: Arrival, b: Arrival) -> bool: return a.time < b.time)
 
 
+## Being shoved by something big must never push the player through a wall.
+func _keep_inside(who: Node3D) -> void:
+	var edge := _walls.size / 2.0 - Vector2.ONE * 0.4
+	who.position.x = clampf(who.position.x, -edge.x, edge.x)
+	who.position.z = clampf(who.position.z, -edge.y, edge.y)
+
+
 ## Skips the wait for the next group once most of the enemies here are dead.
 func _hurry() -> void:
 	if _queue.is_empty() or not _killed_since_group:
@@ -312,7 +337,7 @@ func _hurry() -> void:
 
 func _send_arrivals() -> void:
 	for arrival: Arrival in _queue.duplicate():
-		if arrival.time > _wave_time:
+		if arrival.time > _wave_time or not has_room():
 			break
 		# With nowhere to go, such as every post being taken, it waits.
 		if _choose_place(arrival):
@@ -331,6 +356,11 @@ func _choose_place(arrival: Arrival) -> bool:
 		arrival.post = free.pick_random()
 		arrival.at = arrival.post.global_position
 		_taken_posts.append(arrival.post)
+		return true
+	if arrival.from == "boss":
+		for spot: Vector3 in BOSS_SPOTS:
+			if spot.distance_to(player.global_position) > arrival.at.distance_to(player.global_position):
+				arrival.at = spot
 		return true
 	var edge := _walls.size / 2.0 - Vector2.ONE
 	for attempt in 20:
@@ -405,6 +435,9 @@ func _add_warning(at: Vector3) -> MeshInstance3D:
 func _on_enemy_killed(enemy: Enemy) -> void:
 	kills += 1
 	_killed_since_group = true
+	if enemy.boss:
+		_on_boss_killed()
+		return
 	if _drops.is_empty():
 		return
 	# Evens the drops out over the wave, and is certain by the last enemy.
@@ -413,9 +446,21 @@ func _on_enemy_killed(enemy: Enemy) -> void:
 		add_pickup(_drops.pop_front(), enemy.global_position)
 
 
+## Everything else goes with it, and the player gets their health back.
+func _on_boss_killed() -> void:
+	_queue.clear()
+	_coming.clear()
+	for enemy in enemies():
+		enemy.take_damage(enemy.health)
+	if player.is_alive():
+		player.heal_fully()
+
+
 func _on_wave_cleared() -> void:
 	print("Wave %d took %d s (aim: %d)" % [wave_number, roundi(run_time - _wave_began), wave.seconds])
 	bullets.live.clear()
+	for bomb: Bomb in get_tree().get_nodes_in_group("bombs"):
+		bomb.fizzle()
 	if wave_number == Waves.ALL.size():
 		_finish("You won\n\n%d kills in %s" % [kills, _clock()])
 		return
@@ -484,4 +529,9 @@ func _update_stats() -> void:
 			listed[item.id] = true
 			var count := player.count_of(item.id)
 			lines.append(item.title + (" x%d" % count if count > 1 else ""))
+	var bosses := enemies().filter(func(enemy: Enemy) -> bool: return enemy.boss)
+	$HUD/BossBar.visible = not bosses.is_empty()
+	if not bosses.is_empty():
+		$HUD/BossBar.max_value = bosses[0].full_health
+		$HUD/BossBar.value = bosses[0].health
 	$HUD/Stats.text = "\n".join(lines)

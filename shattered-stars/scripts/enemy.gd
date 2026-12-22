@@ -8,12 +8,24 @@ signal killed
 @export var health := 3
 ## How close a bullet must pass to hit.
 @export var hit_radius := 0.6
+## How much the model swells when hit.
+@export var hit_pulse := 1.25
+## Killing a boss ends the wave, and it has a health bar.
+@export var boss := false
+## Other enemies this one lets loose, so they can be drawn once before play starts.
+@export var brings: Array[PackedScene] = []
 ## Seconds before this enemy starts to act.
 @export var start_delay := 0.8
+
+var full_health := 0
 
 var _stuck_for := 0.0
 var _sidestep_left := 0.0
 var _side := 1.0 if randf() < 0.5 else -1.0
+
+
+func _enter_tree() -> void:
+	full_health = maxi(full_health, health)
 
 
 func _physics_process(delta: float) -> void:
@@ -37,7 +49,17 @@ func take_damage(amount: int) -> void:
 		killed.emit()
 		queue_free()
 		return
-	_pulse(1.25, 0.12)
+	_pulse(hit_pulse, 0.12)
+
+
+## A bullet hit at this spot.
+func take_bullet(amount: int, _at: Vector3) -> void:
+	take_damage(amount)
+
+
+## A bomb went off nearby.
+func take_blast(amount: int) -> void:
+	take_damage(amount)
 
 
 func _act(_target: Player, _delta: float) -> void:
