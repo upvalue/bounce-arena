@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LevelRules" format=3]
+
+[ext_resource type="Script" path="res://levelgen/level_rules.gd" id="script"]
+
+[resource]
+script = ExtResource("script")
+title = "Goblin warren"
+rooms = 14
+largest = 11
+big_rooms = 0.3
+sprawl = 0.2
+hallways = 0.25
+longest_hallway = 5
+wide_doorways = 0.4
+circuits = 0.6
+plain = 0.5
+cut_corners = 2.5
+octagon = 1.5
+l_shape = 2.0
+cross_shape = 0.5
+z_shape = 2.5
+open = 1.5
+pillars = 1.5
+dividers = 0.5
+bays = 0.5
+inner_room = 0.5
+corner_screens = 0.5
+cover = 0.1
+tidiness = 0.15
