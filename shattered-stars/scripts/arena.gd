@@ -52,6 +52,10 @@ func turrets() -> Array[Enemy]:
 	return enemies().filter(func(enemy: Enemy) -> bool: return enemy is Turret)
 
 
+func _scenes_to_warm_up() -> Array[PackedScene]:
+	return super() + ([turret_scene] as Array[PackedScene])
+
+
 func _spawn() -> void:
 	_arrivals += 1
 	if _arrivals % turret_every == 1 and _send_turret():

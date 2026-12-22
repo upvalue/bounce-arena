@@ -31,6 +31,7 @@ func _ready() -> void:
 		enemy.killed.connect(_on_enemy_killed)
 	_spawn_left = spawn_every
 	_update_stats()
+	WarmUp.run(self, _scenes_to_warm_up())
 
 
 func _physics_process(delta: float) -> void:
@@ -76,6 +77,15 @@ func add_enemy(scene: PackedScene, at: Vector3) -> Enemy:
 func show_message(text: String) -> void:
 	$HUD/Message.text = text
 	$HUD/Message.show()
+
+
+## Everything that can appear in this room, so it can be drawn once before play starts.
+func _scenes_to_warm_up() -> Array[PackedScene]:
+	var scenes: Array[PackedScene] = [load(player.scene_file_path)]
+	scenes.append_array(spawn_scenes)
+	for enemy in enemies():
+		scenes.append(load(enemy.scene_file_path))
+	return scenes
 
 
 ## Called every `spawn_every` seconds.
