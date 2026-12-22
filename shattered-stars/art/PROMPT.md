@@ -90,6 +90,7 @@ Phil asked for aliens that hatch and multiply, and for each faction to change th
 - **The light marks what to shoot.** Keep it patchy and dim. The first version was flat hot pink and looked like a cartoon.
 - **A pale lip** runs along the top edge of walls and cover, to show where bullets bounce.
 - **Old shells on the floor** are grey and dim. When they were pale they looked like hatchlings.
+- **Hiding:** aliens fade to a thin rim with their light still lit, or sit under dark violet ink. Bullets, the player and the tops of cover always show. Ink must never look like goblin poison, which is olive and lies on the floor.
 - **To rebuild:** `build_enemies.py`, `build_arena.py` and `make_floor.py` in `assets/factions/aliens/source/`, then `godot --headless --import`, then `art/aliens/make_arena.gd`.
 
 ## The look: Star reliquary

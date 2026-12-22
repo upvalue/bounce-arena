@@ -4,7 +4,7 @@ Written by `python3 assets/catalog.py`. Edit each asset's `asset.json`, not this
 
 ## aliens
 
-Shared materials: 14.5 MB as PNG.
+Shared materials: 14.6 MB as PNG.
 
 | Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
 |---|---|---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Shared materials: 14.5 MB as PNG.
 | [Floor veins](factions/aliens/floor_veins/) | growth | ready | 680 | 3.9 x 0.1 x 3.5 | 40 KB | Claude, Blender script | original, made for this project |
 | [Hatchling](factions/aliens/hatchling/) | enemy | ready | 394 | 0.9 x 0.4 x 1.1 | 35 KB | Claude, Blender script | original, made for this project |
 | [Hatched eggs](factions/aliens/husks/) | prop | ready | 1,696 | 2.5 x 0.4 x 3.0 | 95 KB | Claude, Blender script | original, made for this project |
+| [Ink cloud](factions/aliens/ink_cloud/) | effect | ready |  |  | 1 KB | Claude, Godot shader | original, made for this project |
 | [Matriarch](factions/aliens/matriarch/) | enemy | ready | 6,192 | 5.1 x 2.0 x 4.8 | 353 KB | Claude, Blender script | original, made for this project |
 | [Shard](factions/aliens/shard/) | enemy | ready | 352 | 1.7 x 0.6 x 0.9 | 28 KB | Claude, Blender script | original, made for this project |
 | [Spines](factions/aliens/spines/) | growth | ready | 412 | 0.8 x 1.4 x 0.8 | 27 KB | Claude, Blender script | original, made for this project |

@@ -10,6 +10,10 @@ const VIEWS := {
 	"game": [Vector3.ZERO, Vector3(0, 36, 17), 34.0],
 	"crowd": [Vector3.ZERO, Vector3(0, 36, 17), 34.0],
 	"boss": [Vector3.ZERO, Vector3(0, 36, 17), 34.0],
+	"hiding": [Vector3.ZERO, Vector3(0, 36, 17), 34.0],
+	"hiding_close": [Vector3(0.6, 0.4, 3.4), Vector3(0, 11.5, 7.0), 46.0],
+	"ink_stages": [Vector3.ZERO, Vector3(0, 36, 17), 34.0],
+	"vanish": [Vector3(0, 0.4, -0.2), Vector3(0, 6.6, 4.6), 42.0],
 	"close": [Vector3(-1.5, 0.4, 0.4), Vector3(0, 8.2, 6.4), 42.0],
 	"lineup": [Vector3(0, 0.6, -0.2), Vector3(0, 6.4, 8.6), 42.0],
 	"hatch": [Vector3(0, 0.4, 0), Vector3(0, 3.6, 4.6), 36.0],
@@ -82,6 +86,28 @@ func _show(view: String) -> void:
 					_part(egg, "Yolk").hide()
 			for at: Vector3 in [Vector3(1.4, 0, 1.0), Vector3(2.3, 0, 0.95), Vector3(2.7, 0, 0.1)]:
 				_add("hatchling", at, Vector3(-3, 0, 5))
+		"vanish":
+			for i in 5:
+				_cloak(_add("shard", Vector3(-3.6 + i * 1.8, 0, 1.0), Vector3(-3.6 + i * 1.8, 0, 9)), i / 4.0)
+				_cloak(_add("hatchling", Vector3(-3.6 + i * 1.8, 0, -0.9), Vector3(-3.6 + i * 1.8, 0, 9)), i / 4.0)
+		"ink_stages":
+			# bursting out along the back, thinning away along the front, and the boss hidden in the middle
+			for i in 3:
+				_ink(Vector3(-7.2 + i * 7.2, 0, -7.0), 0.3).set_instance_shader_parameter("grow", [0.3, 0.6, 1.0][i])
+				_ink(Vector3(-7.2 + i * 7.2, 0, 7.2), 0.3).set_instance_shader_parameter("fade", [0.3, 0.6, 0.85][i])
+			_cloak(_add("matriarch", Vector3.ZERO, PLAYER), 1.0)
+		"hiding", "hiding_close":
+			_crowd({"egg": 5, "hatchling": 9, "shard": 2, "trine": 2, "brooder": 1}, 5)
+			_add("brooder", Vector3(3.4, 0, 6.6), PLAYER)
+			for at: Vector3 in [Vector3(2.4, 0, 8.2), Vector3(4.6, 0, 5.4), Vector3(4.9, 0, 7.8)]:
+				_add("egg", at, PLAYER)
+			for at: Vector3 in [Vector3(-1.4, 0, 2.2), Vector3(-0.4, 0, 0.6), Vector3(1.8, 0, 0.8), Vector3(-6.2, 0, -0.6)]:
+				_cloak(_add("shard", at, PLAYER), 1.0)
+			_ink(Vector3(3.2, 0, 6.2), 0.3)
+			_ink(Vector3(-7.0, 0, -7.6), 0.8)
+			_fight()
+			for b: Array in [[4.0, 7.2, -.6, -1, 1], [2.0, 6.6, 1, -.4, 1], [5.6, 6.2, -1, -.2, 0], [3.4, 5.2, -1, -.6, 2], [-6.6, -8.0, 1, .6, 1], [-7.6, -6.4, .4, 1, 2]]:
+				_bullet(b)
 		"mother":
 			_add("matriarch", Vector3.ZERO, Vector3(-2, 0, 8))
 			_marine(Vector3(-3.6, 0, 2.8), Vector3(1, 0, -0.8))
@@ -150,6 +176,23 @@ func _add(type: String, at: Vector3, look_at_point: Vector3) -> Node3D:
 	node.rotation.y = atan2(-way.x, -way.z)
 	_moving.append({"node": node, "type": type, "offset": at.x * 1.7 + at.z * 2.3})
 	return node
+
+
+## Swaps in the hiding material and says how hidden it is. Put the usual material back by clearing the override.
+func _cloak(model: Node3D, amount: float) -> void:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var usual: String = mesh.mesh.surface_get_material(0).resource_name
+		mesh.material_override = load(SET + "materials/%s_cloak.tres" % usual)
+		mesh.set_instance_shader_parameter("cloak", amount)
+
+
+func _ink(at: Vector3, seed_number: float) -> MeshInstance3D:
+	var cloud: MeshInstance3D = load(SET + "ink_cloud/ink_cloud.tscn").instantiate()
+	_things.add_child(cloud)
+	cloud.position = at
+	cloud.set_instance_shader_parameter("seed", seed_number)
+	cloud.set_instance_shader_parameter("player_at", PLAYER)
+	return cloud
 
 
 func _posts(count: int) -> void:

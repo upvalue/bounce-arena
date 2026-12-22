@@ -27,6 +27,43 @@ player should be able to guess what a new alien will do.
 - **Eggs block nothing.** Everyone can walk through them, but bullets hit them.
 - **New arrivals wait:** 0.4 s after hatching or splitting before they move or can hurt you.
 
+## Hiding
+
+From Phil's suggestion: "aliens go temporarily invisible, or release clouds that obscure vision". Which aliens do it, and
+all the numbers, are proposals. It makes the act's question harder: you still choose what to kill first, but now you have
+to remember where it was.
+
+| Enemy | What it hides |
+|---|---|
+| **Shard** | When a trine splits, its three shards fade out over 0.4 s and stay hidden for up to 2 s while they curve round you. They are back in full view 0.5 s before they can hurt you |
+| **Brooder** | Lets out a cloud of ink the first time it is hit, and another when it dies, which covers the eggs it spills |
+| **Matriarch** | Each plate lost lets out a bigger cloud (scale it by 1.5). She fades out inside it for 3 s, moves, then comes back into view 0.8 s before she attacks |
+
+Hatchlings, eggs, trines and spires never hide, so there is always something plain to shoot at. A later extra, if this
+works: some spire shots burst into ink instead of landing an egg.
+
+**Keeping it fair**
+
+- **Bullets and the player always show.** Bullets are drawn over the ink. The player pushes it aside and can see about
+  2.3 m around themself.
+- **Cover stands out of the ink**, so you can still judge a bounce.
+- **Ink does no damage.** Goblin poison is olive, lies on the floor and hurts. Ink is dark violet, swirls, and covers things.
+- **Clouds last 6 s**, with at most two in the room. A third waits, or replaces the oldest.
+- **Hidden aliens can still be hit**, and a hit brings them back into view.
+- **What gives them away:** their violet light stays lit, with a thin teal rim and a ripple running along it. They cast no
+  shadow. To someone red-green colour blind the light is a faint pale dot, so for them hidden shards are harder to find.
+- **Nothing attacks unseen.** Anything hidden, or standing in ink, shows itself 0.5 s before it can hurt you.
+
+**Using the effects**
+
+- **Ink:** `assets/factions/aliens/ink_cloud/ink_cloud.tscn`, about 7 m across. Set these on it with
+  `set_instance_shader_parameter`: `grow` 0 to 1 over 0.4 s, `fade` 0 to 1 over the last 1.5 s, `seed` (0 to 1, so two
+  clouds differ), and `player_at` (the player's position, **every frame**, or the player cannot see out).
+- **Fading out:** put `alien_enemies_cloak.tres` (or `alien_boss_cloak.tres`) in `material_override` on each mesh, then
+  move `cloak` from 0 to 1. Clear the override afterwards. `_cloak()` in `art/aliens/scene.gd` does this.
+- **To bring an alien out of the ink before it attacks**, raise its `render_priority` above the ink's 5, on its own copy
+  of the material. This has not been tried yet.
+
 ## Boss: the Matriarch
 
 5 m across with her legs, about 2 minutes. Health: 3 plates of 50, then 100 for the body. Tune it.

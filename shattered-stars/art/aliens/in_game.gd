@@ -15,6 +15,21 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out + "/in_game.png")
+	# the game's own bullets over an ink cloud with the player inside it, and two brooders hidden further in
+	var cloud: MeshInstance3D = load("res://assets/factions/aliens/ink_cloud/ink_cloud.tscn").instantiate()
+	arena.add_child(cloud)
+	cloud.position = Vector3(1.4, 0, 0.6)
+	cloud.set_instance_shader_parameter("player_at", arena.player.global_position)
+	for at: Vector3 in [Vector3(3.4, 0, 1.2), Vector3(2.0, 0, -2.0)]:
+		var brooder: Node3D = load("res://assets/factions/aliens/brooder/brooder.tscn").instantiate()
+		arena.add_child(brooder)
+		brooder.position = at
+	for i in 14:
+		arena.bullets.fire(arena.player, Vector3.FORWARD.rotated(Vector3.UP, TAU * i / 14 + 0.1), 14.0, 1)
+	for i in 75:
+		await get_tree().physics_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out + "/in_game_ink.png")
 	# every direction from the middle must reach a wall, and the posts must be clear
 	var space := arena.get_world_3d().direct_space_state
 	for post: Node3D in arena.get_node("Posts").get_children():

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/factions/aliens/materials/cloak.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_enemies_colour.png" id="colour"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_enemies_surface.png" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_enemies_normal.png" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_enemies_glow.png" id="glow"]
+
+[resource]
+resource_name = "alien_enemies_cloak"
+render_priority = 4
+shader = ExtResource("shader")
+shader_parameter/colour = ExtResource("colour")
+shader_parameter/surface = ExtResource("surface")
+shader_parameter/relief = ExtResource("normal")
+shader_parameter/glow = ExtResource("glow")
