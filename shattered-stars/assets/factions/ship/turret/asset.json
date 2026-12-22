@@ -5,6 +5,6 @@
   "source": "source/build_enemies.py",
   "made_by": "Claude, Blender script",
   "licence": "original, made for this project",
-  "status": "draft",
+  "status": "in_game",
   "notes": "Turn Head to aim, slide Barrels back to recoil. Fires from MuzzleL and MuzzleR, 1.2 m up."
 }

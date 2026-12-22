@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chaser.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/scrubber_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/scrubber/scrubber.tscn" id="model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 1.2, 1)
+
+[node name="Scrubber" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

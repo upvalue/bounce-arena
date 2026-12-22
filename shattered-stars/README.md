@@ -34,7 +34,7 @@ A room for quickly trying loadouts. Enemies and turrets keep arriving, and the f
 
 - **Loadouts** are the files in `loadouts/`. Duplicate one and change its numbers in the Inspector, and it appears in the arena. They only cover the gun for now, as a stand-in until equipment is designed.
 - **Enemies:** set `Spawn Scenes`, `Spawn Every`, `Max Enemies` and `Max Turrets` on the arena's root node in `scenes/test_rooms/arena.tscn`. Turrets appear at the markers under `TurretSpots`.
-- **Look:** the arena uses models and textures from `art/hifi/` as placeholders, through the materials in `assets/materials/`. To swap a character, set `Model` on its `Visual` node (`scenes/arena/` has the arena's versions). A turret model needs a part named `Head`, which turns.
+- **Look:** the enemies are the ship robots in `assets/factions/ship/`. The player, floor and walls use `art/hifi/` as placeholders, through the materials in `assets/materials/`. To swap a character, set `Model` on its `Visual` node (`scenes/arena/` has the arena's enemies). A turret model needs a part named `Head`, which turns.
 
 ## Test rooms
 
@@ -63,7 +63,7 @@ To add a room to the full game, put it in `scenes/rooms/` and add it to the `roo
 - `scenes/`: the full game, the base room, the player and enemies
 - `scenes/rooms/`: rooms used by the full game
 - `scenes/test_rooms/`: the arena, and rooms for trying one thing at a time
-- `scenes/arena/`: enemies with the newer models
+- `scenes/arena/`: enemies used by the arena
 - `loadouts/`: guns to try in the arena
 - `scripts/`: game code
 - `tests/`: automated checks

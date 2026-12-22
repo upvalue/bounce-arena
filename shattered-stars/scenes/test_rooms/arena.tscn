@@ -3,8 +3,8 @@
 [ext_resource type="PackedScene" path="res://scenes/room.tscn" id="room"]
 [ext_resource type="Script" path="res://scripts/arena.gd" id="script"]
 [ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
-[ext_resource type="PackedScene" path="res://scenes/arena/chaser.tscn" id="chaser"]
-[ext_resource type="PackedScene" path="res://scenes/arena/shooter.tscn" id="shooter"]
+[ext_resource type="PackedScene" path="res://scenes/arena/scrubber.tscn" id="scrubber"]
+[ext_resource type="PackedScene" path="res://scenes/arena/guard.tscn" id="guard"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="turret"]
 [ext_resource type="PackedScene" path="res://art/hifi/models/marine.glb" id="marine"]
 [ext_resource type="Material" path="res://assets/materials/deck.tres" id="deck"]
@@ -22,7 +22,7 @@ script = ExtResource("script")
 turret_scene = ExtResource("turret")
 title = "Arena"
 spawn_every = 1.6
-spawn_scenes = Array[PackedScene]([ExtResource("chaser"), ExtResource("chaser"), ExtResource("shooter")])
+spawn_scenes = Array[PackedScene]([ExtResource("scrubber"), ExtResource("scrubber"), ExtResource("guard")])
 max_enemies = 8
 
 [node name="WorldEnvironment" parent="." index="0"]

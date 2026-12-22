@@ -10,7 +10,7 @@ const FLASH_TIME := 0.06
 const FALL_TIME := 0.6
 const BODY_STAYS := 5.0
 
-## Replaces the usual model with a newer one from art/. The joints must have the same names.
+## Replaces the usual model with a newer one. The joints must have the same names.
 @export var model: PackedScene
 ## How far the body leans forward, in radians.
 @export var lean := 0.1
