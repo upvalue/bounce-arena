@@ -67,7 +67,7 @@ To add a room to the full game, put it in `scenes/rooms/` and add it to the `roo
 - `loadouts/`: guns to try in the arena
 - `scripts/`: game code
 - `tests/`: automated checks
-- `assets/`: graphics. `models/characters/` and `textures/` are used by the game
+- `assets/`: graphics. `models/characters/` and `textures/` are used by the game, and `ui/crosshair.svg` is the mouse pointer in rooms
 
 The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking, recoil and falling over; it finds the joints by name and leaves a model without them still. Room surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets are drawn together by `scripts/bullets.gd`. `scripts/warm_up.gd` draws a room's enemies and bullets once behind a black screen, so their shaders aren't compiled mid-fight. It covers `Spawn Scenes`, turrets and enemies placed in the room; anything else that appears later needs adding to `_scenes_to_warm_up()`.
 

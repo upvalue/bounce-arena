@@ -6,6 +6,8 @@ extends Node3D
 signal cleared
 signal failed
 
+const CROSSHAIR := preload("res://assets/ui/crosshair.svg")
+
 @export var title := "Room"
 @export_group("Endless spawning")
 ## Seconds between new enemies. 0 means only the enemies placed in the scene.
@@ -25,6 +27,7 @@ var _spawn_left := 0.0
 
 
 func _ready() -> void:
+	Input.set_custom_mouse_cursor(CROSSHAIR, Input.CURSOR_ARROW, CROSSHAIR.get_size() / 2.0)
 	player.health_changed.connect(func(_health: int) -> void: _update_stats())
 	player.died.connect(_on_player_died)
 	for enemy in enemies():
@@ -32,6 +35,10 @@ func _ready() -> void:
 	_spawn_left = spawn_every
 	_update_stats()
 	WarmUp.run(self, _scenes_to_warm_up())
+
+
+func _exit_tree() -> void:
+	Input.set_custom_mouse_cursor(null) # menus use the normal pointer
 
 
 func _physics_process(delta: float) -> void:
