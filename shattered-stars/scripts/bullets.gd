@@ -1,9 +1,13 @@
 class_name Bullets
 extends MultiMeshInstance3D
-## Moves, bounces and draws every bullet in a room.
+## Moves, bounces and draws every bullet in a room, with its flashes and sparks.
 ## Bullets are plain data rather than nodes, which keeps hundreds of them cheap.
+## This node draws the bullets, and one made in _ready() draws the effects just beneath them, so
+## a flash never hides a bullet. How each looks is in assets/effects/shots.gdshader.
 
 enum SelfHit { NEVER, AFTER_BOUNCE, ALWAYS }
+## What a card shows. The shader has the same list.
+enum Card { SHOT, ARMED, ENEMY, TAIL, MUZZLE, SPARK, BOUNCE, HIT, FIZZLE }
 
 const MAX_BULLETS := 1000
 ## Level with the characters' guns.
@@ -21,10 +25,20 @@ const STEER_EVERY := 4
 ## Targets are sorted into squares this wide, so each bullet only checks the ones nearby.
 const SQUARE := 2.0
 
-const PLAYER_COLOR := Color("22d8f5")
-const ENEMY_COLOR := Color("ff5a26")
+const PLAYER_COLOR := Color("40b8ff")
+const ENEMY_COLOR := Color("ff210f")
 ## The player's own bullet, once it is able to hurt them.
-const ARMED_COLOR := Color("ffe14d")
+const ARMED_COLOR := Color("ffdb0f")
+
+const SHADER := preload("res://assets/effects/shots.gdshader")
+## Once there are this many effects, new ones replace the oldest.
+const MAX_EFFECTS := 2048
+## Seconds of flight that a bullet's tail covers.
+const TAIL_TIME := 0.11
+## Bullets start in the middle of the shooter, so they are first drawn this far out, at the gun.
+const MUZZLE := 1.0
+## With this many bullets about, there are fewer sparks and less glow.
+const CROWD := 250.0
 
 @export_group("Rules")
 ## When a bullet can hurt whoever fired it.
@@ -54,6 +68,9 @@ class Bullet:
 	var homing := 0.0
 	var size := 1.0
 	var steer_in := randi() % STEER_EVERY
+	## How far it has gone since it was fired or last bounced. Only used for drawing.
+	var gone := 0.0
+	var seed := randf()
 	## Who it has gone through since the last bounce.
 	var passed: Array[int] = []
 
@@ -69,56 +86,49 @@ class Bullet:
 
 var live: Array[Bullet] = []
 var _targets_near: Dictionary[Vector2i, Array] = {}
+var _effects: MultiMeshInstance3D
+var _materials: Array[ShaderMaterial] = []
+var _next_effect := 0
+## The kind of bullet each card last showed, to change its colour only when needed.
+var _drawn_as := PackedInt32Array()
+## Seconds of play so far, for the shader.
+var _now := 0.0
 
 
 func _ready() -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.5
-	mesh.height = 1.0
-	mesh.radial_segments = 8
-	mesh.rings = 4
-	mesh.material = material
-	var drawn := ArrayMesh.new()
-	drawn.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.get_mesh_arrays())
-	drawn.surface_set_material(0, material)
-	_add_halo(drawn)
-	multimesh = MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	multimesh.mesh = drawn
-	multimesh.instance_count = MAX_BULLETS
+	var material := ShaderMaterial.new()
+	material.shader = SHADER
+	material.render_priority = 10
+	var card := PlaneMesh.new()
+	card.size = Vector2.ONE
+	card.material = material
+	_draw_with(self, card, MAX_BULLETS)
 	multimesh.visible_instance_count = 0
-	custom_aabb = AABB(Vector3(-500, -10, -500), Vector3(1000, 20, 1000))
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_drawn_as.resize(MAX_BULLETS)
+	_drawn_as.fill(-1)
+	_effects = MultiMeshInstance3D.new()
+	_effects.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_draw_with(_effects, card, MAX_EFFECTS)
+	var beneath: ShaderMaterial = material.duplicate()
+	beneath.render_priority = 9
+	_effects.material_override = beneath
+	add_child(_effects)
+	_materials = [material, beneath]
+	var nothing := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
+	for i in MAX_EFFECTS:
+		_effects.multimesh.set_instance_transform(i, nothing)
+		_effects.multimesh.set_instance_custom_data(i, Color(Card.FIZZLE, 0.0, 0.0, 0.0))
 
 
-## A soft glow around each bullet, so they stand out from the textured floor.
-func _add_halo(mesh: ArrayMesh) -> void:
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(1, 1, 1, 0.55))
-	gradient.set_color(1, Color(1, 1, 1, 0))
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	texture.width = 64
-	texture.height = 64
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.albedo_texture = texture
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * 3.5
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane.get_mesh_arrays())
-	mesh.surface_set_material(1, material)
+func _draw_with(node: MultiMeshInstance3D, card: Mesh, most: int) -> void:
+	node.multimesh = MultiMesh.new()
+	node.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	node.multimesh.use_colors = true
+	node.multimesh.use_custom_data = true
+	node.multimesh.mesh = card
+	node.multimesh.instance_count = most
+	node.custom_aabb = AABB(Vector3(-500, -10, -500), Vector3(1000, 20, 1000))
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Fires a bullet from the middle of the shooter. `bounces` below 0 uses max_bounces.
@@ -154,19 +164,132 @@ func _physics_process(delta: float) -> void:
 			live.pop_back()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_now += delta
+	for material in _materials:
+		material.set_shader_parameter("now", _now)
+	_materials[0].set_shader_parameter("crowd", _crowd())
 	# Physics runs at a fixed rate, so draw each bullet part-way between its last two positions.
 	var fraction := Engine.get_physics_interpolation_fraction()
-	multimesh.visible_instance_count = live.size()
-	for i in live.size():
-		var bullet := live[i]
-		var armed := bullet.from_player and _can_hit_shooter(bullet)
-		var shape := Vector3(0.34, 0.34, 0.34) if armed else Vector3(0.2, 0.2, 0.6)
-		var facing := Basis.looking_at(bullet.direction).scaled_local(shape * bullet.size)
-		multimesh.set_instance_transform(
-				i, Transform3D(facing, bullet.previous.lerp(bullet.position, fraction)))
-		var color := PLAYER_COLOR if bullet.from_player else ENEMY_COLOR
-		multimesh.set_instance_color(i, ARMED_COLOR if armed else color)
+	# Later ones are drawn on top, so the bullets that can hurt the player are filled in from the end.
+	var showing := 0
+	for bullet in live:
+		if bullet.bounces > 0 or bullet.gone > MUZZLE:
+			showing += 1
+	multimesh.visible_instance_count = showing
+	var first := 0
+	var last := showing - 1
+	for bullet in live:
+		if bullet.bounces == 0 and bullet.gone <= MUZZLE:
+			continue
+		var card := _card_for(bullet)
+		var i := first
+		if card == Card.SHOT:
+			first += 1
+		else:
+			i = last
+			last -= 1
+		var way := bullet.direction
+		# The same layout as in _write(), which is too slow to call for every bullet.
+		multimesh.set_instance_transform(i, Transform3D(Vector3(way.x, way.z, _tail_of(bullet)),
+				Vector3(0.0, 0.0, bullet.size), Vector3.ZERO,
+				bullet.previous.lerp(bullet.position, fraction)))
+		multimesh.set_instance_custom_data(i, Color(card, bullet.seed, 0.0, 1.0))
+		if _drawn_as[i] != card:
+			_drawn_as[i] = card
+			multimesh.set_instance_color(i, _color_for(card))
+
+
+func _card_for(bullet: Bullet) -> Card:
+	if not bullet.from_player:
+		return Card.ENEMY
+	return Card.ARMED if _can_hit_shooter(bullet) else Card.SHOT
+
+
+func _color_for(card: Card) -> Color:
+	match card:
+		Card.SHOT:
+			return PLAYER_COLOR
+		Card.ARMED:
+			return ARMED_COLOR
+	return ENEMY_COLOR
+
+
+## Short at first, so that it doesn't reach back through the gun or the wall.
+func _tail_of(bullet: Bullet) -> float:
+	var clear := bullet.gone if bullet.bounces > 0 else bullet.gone - MUZZLE
+	return clampf(clear, 0.0, bullet.speed * TAIL_TIME) / bullet.size
+
+
+## 0 with few bullets about, 1 with a great many.
+func _crowd() -> float:
+	return minf(live.size() / CROWD, 1.0)
+
+
+## The shader explains what goes where.
+func _write(into: MultiMesh, index: int, card: Card, at: Vector3, way: Vector3, color: Color,
+		tail: float, size: float, lasts: float, seed: float, speed: float, strength: float,
+		drift := Vector3.ZERO, slowing := 6.0) -> void:
+	into.set_instance_transform(index, Transform3D(Basis(Vector3(way.x, way.z, tail),
+			Vector3(_now, lasts, size), Vector3(drift.x, drift.z, slowing)), at))
+	into.set_instance_color(index, color)
+	into.set_instance_custom_data(index, Color(card, seed, speed, strength))
+
+
+func _add_effect(card: Card, at: Vector3, way: Vector3, color: Color, size: float, lasts: float,
+		strength := 1.0, tail := 0.0, drift := Vector3.ZERO) -> void:
+	_write(_effects.multimesh, _next_effect, card, at, way, color, tail, size, lasts, randf(), 0.0,
+			strength, drift)
+	_next_effect = (_next_effect + 1) % MAX_EFFECTS
+
+
+## Throws sparks out in a fan. `spread` is how far to each side, in radians.
+func _add_sparks(count: int, at: Vector3, way: Vector3, spread: float, speed: float,
+		color: Color, size: float) -> void:
+	for i in ceili(count * (1.0 - 0.7 * _crowd())):
+		_write(_effects.multimesh, _next_effect, Card.SPARK, at,
+				way.rotated(Vector3.UP, randf_range(-spread, spread)), color, 0.0, size,
+				randf_range(0.15, 0.4), randf(), speed * randf_range(0.35, 1.0), 1.0)
+		_next_effect = (_next_effect + 1) % MAX_EFFECTS
+
+
+func _show_firing(bullet: Bullet) -> void:
+	var shooter := instance_from_id(bullet.shooter_id) as CharacterBody3D
+	var drift := shooter.velocity if shooter != null else Vector3.ZERO
+	var color := _color_for(_card_for(bullet))
+	var at := bullet.position + bullet.direction * MUZZLE
+	_add_effect(Card.MUZZLE, at, bullet.direction, color, sqrt(bullet.size), 0.09, 1.0, 0.0, drift)
+	_add_sparks(2, at, bullet.direction, 0.5, 9.0, color, 0.8)
+
+
+## Call before the bullet turns, but once it counts as bounced.
+func _show_bounce(bullet: Bullet, normal: Vector3) -> void:
+	var color := _color_for(_card_for(bullet))
+	var before := PLAYER_COLOR if bullet.from_player else ENEMY_COLOR
+	if bullet.bounces > 1:
+		before = color
+	_add_effect(Card.TAIL, bullet.position, bullet.direction, before, bullet.size, 0.12, 1.0,
+			_tail_of(bullet))
+	_add_effect(Card.BOUNCE, bullet.position, normal, color, sqrt(bullet.size), 0.3,
+			1.0 - 0.5 * _crowd())
+	_add_sparks(7, bullet.position, bullet.direction.bounce(normal).lerp(normal, 0.4).normalized(),
+			0.9, 11.0, color, sqrt(bullet.size))
+
+
+## `at` is the closest it came to the middle of the target.
+func _show_hit(bullet: Bullet, target: Node3D, from: Vector3, at: Vector3) -> void:
+	var color := _color_for(_card_for(bullet))
+	var back := minf(target.hit_radius * 0.45, from.distance_to(at) + RADIUS)
+	var spot := at - bullet.direction * back
+	var size := sqrt(bullet.size) * (1.7 if target is Player else 1.0)
+	_add_effect(Card.HIT, spot, bullet.direction, color, size, 0.2)
+	_add_sparks(8, spot, -bullet.direction, 1.5, 13.0, color, size)
+
+
+## It ran out of time or bounces.
+func _show_end(bullet: Bullet) -> void:
+	_add_effect(Card.FIZZLE, bullet.position, bullet.direction, _color_for(_card_for(bullet)),
+			sqrt(bullet.size), 0.35)
 
 
 ## Lists each target under every square a bullet could hit it from this frame.
@@ -193,7 +316,10 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D) -> bool:
 	bullet.time_left -= delta
 	if bullet.time_left <= 0.0:
+		_show_end(bullet)
 		return false
+	if bullet.gone == 0.0 and bullet.bounces == 0:
+		_show_firing(bullet)
 	bullet.previous = bullet.position
 	if bullet.homing > 0.0:
 		bullet.steer_in -= 1
@@ -213,11 +339,13 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		if not wall.is_empty():
 			travel = clampf(from.distance_to(wall.position) - radius, 0.0, distance)
 		bullet.position = from + bullet.direction * travel
+		bullet.gone += travel
 		if _hit_target(bullet, from, near):
 			return false
 		if wall.is_empty():
 			return true
 		if bullet.bounces >= bullet.bounces_allowed:
+			_show_end(bullet)
 			return false
 		var normal: Vector3 = wall.normal
 		normal.y = 0.0
@@ -229,12 +357,15 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 			bullet.position = wall.collider.in_front(bullet.position, radius)
 			if bullet.direction.dot(normal) > 0.0:
 				return true
-		bullet.direction = bullet.direction.bounce(normal.normalized())
+		normal = normal.normalized()
 		bullet.bounces += 1
+		_show_bounce(bullet, normal)
+		bullet.gone = 0.0
+		bullet.direction = bullet.direction.bounce(normal)
 		bullet.speed *= bounce_speed
 		bullet.passed.clear()
 		if bullet.splits > 0:
-			_split(bullet, normal.normalized())
+			_split(bullet, normal)
 		# Always use up some distance, so a tight corner can't loop forever.
 		distance -= maxf(travel, 0.01)
 	return true
@@ -266,6 +397,7 @@ func _split(bullet: Bullet, normal: Vector3) -> void:
 		if live.size() >= MAX_BULLETS:
 			return
 		var other := bullet.copy()
+		other.seed = randf()
 		@warning_ignore("integer_division")
 		var angle := SPLIT_ANGLE * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0)
 		other.direction = bullet.direction.rotated(Vector3.UP, angle)
@@ -287,6 +419,7 @@ func _hit_target(bullet: Bullet, from: Vector3, targets: Array) -> bool:
 		var closest := Geometry3D.get_closest_point_to_segment(centre, from, bullet.position)
 		var reach: float = target.hit_radius + RADIUS * bullet.size
 		if closest.distance_squared_to(centre) <= reach * reach:
+			_show_hit(bullet, target, from, closest)
 			if is_shooter:
 				target.take_damage(self_damage)
 				return true

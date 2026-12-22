@@ -131,7 +131,11 @@ Bullets are the most important thing on screen. The player's own shots become da
 - Bullets look the same in every dungeon. Nothing else may look like one: no bright yellow, blue or red glow of that size in scenery.
 - Always change the shape as well as the colour. With red-green colour blindness the enemy shot looks yellowish too, so shape is what tells them apart.
 - Each bullet lights the floor around it and has a soft dark patch behind it, so it shows on pale ground.
-- In the game, bullets are plain data drawn by `scripts/bullets.gd`, not nodes. The test scene uses a node per bullet, so moving the look into the game means drawing it in batches.
+- In the game, bullets are plain data drawn by `scripts/bullets.gd`, not nodes. The look, and every muzzle flash, spark, bounce and hit, is in `assets/effects/shots.gdshader`. To add an effect, add a kind to `Card` in the script and to the list in the shader, in the same place.
+- **Effects are always drawn beneath bullets**, and the bullets that can hurt the player are drawn last. All of them show over walls and characters, so nothing hides one.
+- **Effects are short and thin,** 0.1 to 0.4 seconds, so a spark is never mistaken for a bullet. Glow and sparks shrink as the arena fills up.
+- Phil asked for much better bullet effects on 2026-12-22 and has not yet commented on these.
+- An even ring of points round the bounced shot looked like a cartoon star. Keep the pieces uneven and tumbling.
 
 ## Making an asset for the ship
 

@@ -23,8 +23,6 @@ shape = SubResource("shape")
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("visual")
 model = ExtResource("newer_model")
-muzzle = Vector3(0.13, 0.27, -1.1)
-flash_color = Color(0.72, 0.96, 1, 1)
 
 [node name="Model" parent="Visual" instance=ExtResource("model")]
 
