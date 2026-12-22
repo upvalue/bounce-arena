@@ -92,6 +92,28 @@ Bullets are the most important thing on screen. The player's own shots become da
 
 **New factions.** Only when Phil asks. `art/renders/` has earlier sketches of Slagworks, Drowned hull and Bonefield. Change the stone, metal, glass and light. Keep the player, bullets and pickups the same.
 
+## Filing an asset
+
+Anything the game may load goes in `assets/factions/<faction>/`, whoever or whatever made it. Factions so far: `ship` and `goblins`.
+
+    <asset>/<asset>.tscn    what the game loads, named like its folder in snake_case
+    <asset>/<asset>.glb     the model
+    <asset>/asset.json      what it is and where it came from
+    materials/              textures and materials the faction shares
+    source/                 build scripts and preview pictures, with an empty .gdignore
+
+`asset.json` has these fields, all of them required (`notes` may be empty):
+
+    {"name": "Sentry turret", "faction": "ship", "type": "enemy",
+     "source": "source/build_ship.py", "made_by": "Claude, Blender script",
+     "licence": "original, made for this project", "status": "draft", "notes": ""}
+
+- `type`: enemy, prop, structure, growth, hazard, pickup or effect.
+- `status`: draft (not checked in Godot), ready, in_game or retired.
+- `source` is relative to the faction folder. `made_by` names the tool and model. For anything downloaded, put the web address in `notes` and the real licence in `licence`.
+
+Then run `python3 assets/catalog.py`. It reports anything missing and rewrites `assets/CATALOG.md`, the list of every asset with its triangles, size and origin. Test scenes that the game never loads stay in `art/`.
+
 ## Technical limits
 
 - GDScript only, Compatibility renderer, single-threaded web export, no native add-ons.
@@ -106,6 +128,7 @@ Bullets are the most important thing on screen. The player's own shots become da
 - [ ] Compare with `art/renders/hifi/game.png`. That picture averages 12% brightness. Yours should be close.
 - [ ] Put a bounced bullet on top of the asset. Check it in greyscale and with red-green colour blindness, as in `art/renders/hifi/vision_check.png`.
 - [ ] Check that you can tell which way a character faces from above.
+- [ ] Run `python3 assets/catalog.py` and commit `assets/CATALOG.md` with the asset.
 - [ ] Run the smoke test if you touched anything outside `art/`.
 
 Show Phil pictures from the engine rather than descriptions. When Phil decides something, update this file, and keep what Phil decided separate from what we only proposed.
