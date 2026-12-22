@@ -38,5 +38,6 @@ func _physics_process(_delta: float) -> void:
 		offset.y = 0.0
 		if offset.length() <= REACH and player.is_alive() and player.can_take(item):
 			player.take(item)
+			Sounds.play("pickup")
 			queue_free()
 			return

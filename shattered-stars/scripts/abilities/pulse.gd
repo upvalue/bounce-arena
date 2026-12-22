@@ -19,5 +19,6 @@ func _use() -> bool:
 		bullet.passed.clear()
 		bullet.gone = Bullets.MUZZLE + 0.01 # a bullet still inside the gun isn't drawn
 	if caught:
+		Sounds.play("ability_pulse")
 		AbilityEffect.add(_player.get_parent(), AbilityEffect.Kind.PULSE, global_position, radius, 0.45)
 	return caught

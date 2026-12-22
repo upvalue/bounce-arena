@@ -49,6 +49,7 @@ func _act(target: Player, delta: float) -> void:
 	_head.global_rotation.y = _aim
 	if _cooldown == 0.0 and absf(angle_difference(_aim, wanted)) < 0.05 and _can_see(target):
 		_windup_left = windup
+		Sounds.play("enemy_warn")
 		_pulse(1.35, windup)
 
 

@@ -43,6 +43,7 @@ func _run() -> void:
 	await _test_screenshot_mode()
 	await _test_display()
 	await _test_wizard_mode()
+	await _test_sounds()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -863,6 +864,43 @@ func _test_wizard_mode() -> void:
 	player.take_damage(999)
 	await _steps(90)
 	_check(arena.ended and not paused, "dying is final without wizard mode")
+
+
+## Nothing is heard, since tests run without a sound device.
+func _test_sounds() -> void:
+	var quoted := RegEx.create_from_string('"([^"]*)"')
+	var folders := ["res://scripts/", "res://scripts/abilities/"]
+	for folder: String in folders:
+		for file in DirAccess.get_files_at(folder):
+			if not file.ends_with(".gd") or file == "sounds.gd":
+				continue
+			for line in FileAccess.get_file_as_string(folder + file).split("\n"):
+				if "Sounds.play(" in line:
+					for found in quoted.search_all(line.get_slice("Sounds.play(", 1)):
+						_check(Sounds.ALL.has(found.get_string(1)), "%s plays a real sound, %s" % [file, found.get_string(1)])
+
+	var arena := await _practice()
+	arena.player.global_position = Vector3(5, 0, 0)
+	var sounds: Dictionary[String, Sounds.Sound] = root.get_node("SoundPlayer")._sounds
+	for id in sounds:
+		sounds[id].last = -1000.0
+	arena.bullets.fire(arena.player, Vector3.RIGHT, 14.0, 1)
+	await _steps(60)
+	for id in ["player_shot", "bullet_bounce", "bullet_arm", "player_hit"]:
+		_check(sounds[id].last > 0.0, "a shot that comes back plays %s" % id)
+
+	await _press_start()
+	var before := Sounds.volume
+	var entry: Button = arena.get_node("PauseScreen/Menu/volume")
+	entry.grab_focus()
+	await _press_button(JOY_BUTTON_DPAD_LEFT)
+	_check(is_equal_approx(Sounds.volume, before - 0.1), "the pause screen changes the volume")
+	arena.get_node("PauseScreen/Menu/mute").button_pressed = true
+	_check(AudioServer.is_bus_mute(0), "and mutes")
+	arena.get_node("PauseScreen/Menu/mute").button_pressed = false
+	_check(not AudioServer.is_bus_mute(0), "and unmutes")
+	Sounds.set_volume(before)
+	await _press_start()
 
 
 ## Lets the moment pass in which the upgrade menu ignores presses. It uses real time.

@@ -70,6 +70,7 @@ func _warn() -> void:
 	if _charges_left == 0:
 		_charges_left = charges
 	state = State.WARN
+	Sounds.play("enemy_warn", 0.8)
 	_left = windup
 	_pulse(1.0 + (hit_pulse - 1.0) * 1.4, windup)
 	_slide_ram(0.35, windup * 0.8)

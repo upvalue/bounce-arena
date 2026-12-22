@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 Launcher="*res://scripts/launcher.gd"
+SoundPlayer="*res://scripts/sounds.gd"
 
 [display]
 

@@ -328,6 +328,7 @@ func cover() -> Array[Node3D]:
 
 ## Smashes a piece of cover. It is back at the start of the next wave.
 func break_cover(piece: Node3D) -> void:
+	Sounds.play("bomb_blast", 0.8)
 	piece.hide()
 	piece.process_mode = Node.PROCESS_MODE_DISABLED # which also takes it out of the way
 	var rubble: Node3D = load(RUBBLE).instantiate()
@@ -365,6 +366,7 @@ func _use_plain_look(plain: bool) -> void:
 
 func _begin_wave() -> void:
 	$HUD/Message.hide()
+	Sounds.play("wave_start")
 	stage = Stage.FIGHT
 	_wave_time = 0.0
 	_wave_began = run_time
@@ -528,6 +530,7 @@ func _on_wave_cleared() -> void:
 	bullets.live.clear()
 	for bomb: Bomb in get_tree().get_nodes_in_group("bombs"):
 		bomb.fizzle()
+	Sounds.play("win" if wave_number == Waves.ALL.size() else "wave_clear")
 	if wave_number == Waves.ALL.size():
 		_finish("You won\n\n%d kills in %s" % [kills, clock()])
 		return
@@ -550,6 +553,7 @@ func _offer_upgrades() -> bool:
 
 
 func _on_upgrade_chosen(item: Item) -> void:
+	Sounds.play("upgrade")
 	player.take(item)
 	_choices.clear()
 	if item.ability.is_empty():

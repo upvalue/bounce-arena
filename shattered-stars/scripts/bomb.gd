@@ -45,6 +45,8 @@ func use_model(model: Node3D) -> void:
 
 
 func set_off(after := FLASHES_FOR) -> void:
+	if _fuse < 0.0 and after >= FLASHES_FOR:
+		Sounds.play("bomb_fuse")
 	if _fuse < 0.0 or after < _fuse:
 		_fuse = after
 
@@ -100,6 +102,7 @@ func _player_is_near() -> bool:
 
 func _blow_up() -> void:
 	_gone = true
+	Sounds.play("bomb_blast")
 	var blast: Node3D = load(BLAST).instantiate()
 	blast.position = position
 	get_parent().add_child(blast)

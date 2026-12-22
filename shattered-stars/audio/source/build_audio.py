@@ -6,8 +6,10 @@
 
 Run with:  uv run audio/source/build_audio.py
 It overwrites sfx/*.wav, ambient/*.ogg and source/preview_mix.wav.
+Add names, such as  bomb_fuse win , to make only those effects.
 """
 from pathlib import Path
+import sys
 import zlib
 
 import numpy as np
@@ -242,6 +244,138 @@ def upgrade():
     return finish(room(mix(d, *layers, (0.1, .12, air), (0.3, .16, pad)), 0.35, size=0.4), -15, 1.4)
 
 
+# ---------- bombs, enemy guns, abilities and waves ----------
+
+def bomb_fuse():
+    """Five beeps, rising and in step with the bomb's flashes. It goes off as they end."""
+    d = 0.6
+    beeps = [(k * 0.12, 0.6 + 0.1 * k,
+              square(TAU * 620 * 1.09 ** k * t(0.07), 7) * decay(0.07, 0.03, 0.002)) for k in range(5)]
+    return finish(room(drive(mix(d, *beeps), 1.6), 0.12), -17, 0.62)
+
+
+def bomb_blast(i):
+    """A deep burst with debris. Shorter than a real explosion, since they come in chains."""
+    r = rng(f"bomb_blast{i}")
+    p = (1.0, 0.88)[i]
+    d = 0.8
+    noise = r.standard_normal(len(t(d)))
+    crack = band(noise, 900, 6000) * decay(d, 0.018, 0.0004)
+    body = band(noise, 90, 900) * decay(d, 0.09)
+    boom = np.sin(sweep(d, 240 * p, 58 * p, 14)) * decay(d, 0.12)
+    return finish(room(drive(mix(d, (0, .7, crack), (0, 1.2, body), (0, 1.2, boom)), 2.4), 0.25), -12, 0.95)
+
+
+def enemy_shot(i):
+    """Lower and rougher than the player's, so the two are easy to tell apart."""
+    r = rng(f"enemy_shot{i}")
+    p = (1.0, 0.92, 1.08)[i]
+    d = 0.18
+    bark = saw(sweep(d, 520 * p, 130 * p, 30)) * decay(d, 0.03)
+    grit = band(r.standard_normal(len(t(d))), 500, 2600) * decay(d, 0.014, 0.0004)
+    return finish(room(drive(mix(d, (0, .8, bark), (0, .6, grit)), 2.2), 0.14), -18, 0.22)
+
+
+def enemy_warn():
+    """Something is about to shoot or charge: a rough whine winding up."""
+    d = 0.34
+    x = t(d)
+    whine = saw(TAU * np.cumsum(170 + 330 * (x / d) ** 1.6) / SR, 9)
+    shape = np.minimum(x / 0.05, 1) * np.minimum((d - x) / 0.03, 1) * (0.4 + 0.6 * x / d)
+    flutter = 0.75 + 0.25 * np.sin(TAU * 38 * x)
+    return finish(room(band(drive(whine, 1.8) * shape * flutter, high=3500), 0.12), -20, 0.4)
+
+
+def player_death():
+    """The hit's thud, then everything running down."""
+    r = rng("player_death")
+    d = 1.4
+    thud = np.sin(sweep(d, 300, 55, 14)) * decay(d, 0.12)
+    crunch = band(r.standard_normal(len(t(d))), 300, 3000) * decay(d, 0.06)
+    down = saw(sweep(d, 620, 48, 3.2), 10) * decay(d, 0.28, 0.02)
+    return finish(room(drive(mix(d, (0, 1, thud), (0, .6, crunch), (0.05, .5, down)), 2.0), 0.3, size=0.34), -11, 1.6)
+
+
+def boss_death():
+    """Small bursts, then a big one."""
+    r = rng("boss_death")
+    d = 2.2
+    layers = []
+    for at, level in ((0, .5), (.18, .45), (.34, .55), (.55, .5), (.8, 1.3)):
+        length = 1.2 if level > 1 else 0.35
+        half = 0.16 if level > 1 else 0.045
+        layers.append((at, level, band(r.standard_normal(int(length * SR)), 90, 1800) * decay(length, half)))
+        layers.append((at, level, np.sin(sweep(length, 220, 45, 10)) * decay(length, half * 1.3)))
+    layers.append((.1, .3, saw(sweep(1.0, 400, 60, 2.5), 10) * decay(1.0, 0.4, 0.05)))
+    return finish(room(drive(mix(d, *layers), 2.2), 0.3, size=0.4), -11, 2.4)
+
+
+def ability_ready():
+    """Two soft notes, the second higher. Quiet, since it comes round every few seconds."""
+    x = mix(0.4, (0, .6, bell(784, .2, .05)), (0.08, 1, bell(1175, .3, .07)))
+    return finish(room(x, 0.2), -20, 0.45)
+
+
+def ability_shield():
+    """A hum swelling up around you."""
+    d = 0.6
+    x = t(d)
+    hum = sum(np.sin(TAU * f * x + k) for k, f in enumerate((196, 197.5, 294, 392.6)))
+    rise = np.sin(sweep(d, 300, 1200, 9)) * decay(d, 0.09, 0.03)
+    shape = np.minimum(x / 0.06, 1) * 0.5 ** (x / 0.2)
+    return finish(room(mix(d, (0, .4, hum * shape), (0, .5, rise)), 0.25), -16, 0.7)
+
+
+def ability_warp():
+    """Sucked in, then out again somewhere else."""
+    r = rng("ability_warp")
+    n = int(0.12 * SR)
+    suck = band(r.standard_normal(n), 600, 5000) * np.linspace(0, 1, n) ** 2
+    pop = np.sin(sweep(0.35, 1500, 180, 24)) * decay(0.35, 0.05)
+    air = band(r.standard_normal(int(.35 * SR)), 1200, 7000) * decay(0.35, 0.03)
+    return finish(room(mix(0.5, (0, .5, suck), (0.1, 1, pop), (0.1, .35, air)), 0.25), -16, 0.55)
+
+
+def ability_pulse():
+    """A ring of force going outwards."""
+    r = rng("ability_pulse")
+    d = 0.5
+    push = np.sin(sweep(d, 520, 95, 12)) * decay(d, 0.09)
+    air = band(r.standard_normal(len(t(d))), 400, 2500) * decay(d, 0.07, 0.02)
+    shine = bell(1319, 0.4, 0.06)
+    return finish(room(mix(d, (0, 1, push), (0, .5, air), (0.02, .2, shine)), 0.25), -15, 0.6)
+
+
+def wave_start():
+    """Two low blasts of a ship's horn."""
+    d = 0.95
+
+    def horn(freq, seconds):
+        x = t(seconds)
+        tone = saw(TAU * freq * x, 12) + saw(TAU * freq * 1.006 * x, 12)
+        return band(tone, high=1600) * np.minimum(x / 0.02, 1) * np.minimum((seconds - x) / 0.06, 1)
+
+    x = mix(d, (0, .7, horn(147, .22)), (0.3, 1, horn(220, .5)))
+    return finish(room(drive(x, 1.5), 0.3, size=0.34), -16, 1.2)
+
+
+def wave_clear():
+    """The horn's notes turned upwards and brighter: it's over, breathe out."""
+    x = mix(1.1, *((k * 0.13, .8, square(TAU * f * t(.6), 5) * decay(.6, .11, .006))
+                   for k, f in enumerate((294, 440, 587))))
+    return finish(room(band(x, high=4000), 0.35, size=0.4), -16, 1.3)
+
+
+def win():
+    """A longer version of the wave being cleared."""
+    d = 2.6
+    notes = [(k * 0.16, .7, square(TAU * f * t(.9), 5) * decay(.9, .16, .006))
+             for k, f in enumerate((294, 440, 587, 740, 880))]
+    x = t(1.7)
+    chord = sum(square(TAU * f * x, 5) for f in (294, 440, 587, 740)) * decay(1.7, .4, .03)
+    return finish(room(band(mix(d, *notes, (.8, .35, chord)), high=4500), 0.35, size=0.45), -14, 2.8)
+
+
 # ---------- ambience ----------
 
 def ambient_station(seconds=24):
@@ -353,6 +487,18 @@ def main():
     sounds |= {f"enemy_death_{i + 1}": enemy_death(i) for i in range(2)}
     sounds |= {"door_lock": door(False), "door_unlock": door(True),
                "pickup": pickup(), "upgrade": upgrade()}
+    sounds |= {f"bomb_blast_{i + 1}": bomb_blast(i) for i in range(2)}
+    sounds |= {f"enemy_shot_{i + 1}": enemy_shot(i) for i in range(3)}
+    for make in (bomb_fuse, enemy_warn, player_death, boss_death, ability_ready, ability_shield,
+                 ability_warp, ability_pulse, wave_start, wave_clear, win):
+        sounds[make.__name__] = make()
+    only = sys.argv[1:]
+    if only:
+        for name in only:
+            sf.write(AUDIO / "sfx" / f"{name}.wav", sounds[name], SR, subtype="PCM_16")
+            print(f"{name}: {len(sounds[name]) / SR:.2f} s, {loudest_rms(sounds[name]):.1f} dB, "
+                  f"peak {20 * np.log10(np.abs(sounds[name]).max()):.1f} dB")
+        return
     for folder in ("sfx", "ambient"):
         (AUDIO / folder).mkdir(exist_ok=True)
     for name, x in sounds.items():

@@ -176,6 +176,7 @@ func take_damage(amount: int) -> void:
 	armor -= blocked
 	health = maxi(health - amount + blocked, 0)
 	changed.emit()
+	Sounds.play("player_hit" if health > 0 else "player_death")
 	if health == 0:
 		$Visual.show() # its body stays behind
 		hide()

@@ -56,11 +56,13 @@ func take_damage(amount: int) -> void:
 		return
 	health -= amount
 	if not is_alive():
+		Sounds.play("boss_death" if boss else "enemy_death", _pitch())
 		if breaks_apart:
 			_break_apart()
 		killed.emit()
 		queue_free()
 		return
+	Sounds.play("enemy_hit", _pitch())
 	_pulse(hit_pulse, 0.12)
 
 
@@ -76,6 +78,11 @@ func take_bullet(amount: int, at: Vector3) -> void:
 ## A bomb went off nearby.
 func take_blast(amount: int) -> void:
 	take_damage(amount)
+
+
+## Big enemies sound deeper than small ones.
+func _pitch() -> float:
+	return 1.0 if boss else clampf(sqrt(0.6 / hit_radius), 0.75, 1.3)
 
 
 func _break_apart() -> void:

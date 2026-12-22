@@ -78,6 +78,8 @@ func _fill_menu() -> void:
 			close).grab_focus()
 	if DebugOptions.wizard_mode:
 		_add_wizard_entries()
+	_add_volume()
+	_add_switch("mute", "Mute", Sounds.muted, Sounds.set_muted)
 	_add_switch("wizard_mode", "Wizard mode", DebugOptions.wizard_mode, func(on: bool) -> void:
 		DebugOptions.set_wizard_mode(on)
 		_wave_chosen = _arena.wave_number
@@ -111,6 +113,16 @@ func _add_wizard_entries() -> void:
 	for option in DebugOptions.LABELS:
 		_add_switch(option, DebugOptions.LABELS[option], values.get(option),
 				func(on: bool) -> void: values.set(option, on))
+
+
+## In steps of a tenth. Plays a shot at the new volume, to judge it by.
+func _add_volume() -> void:
+	_add(ChoiceButton.create(func(by: int) -> String:
+		if by != 0:
+			var tenths := roundi(Sounds.volume * 10.0) + by
+			Sounds.set_volume(wrapi(tenths, 1, 11) / 10.0)
+			Sounds.play("player_shot")
+		return "Volume: %d%%" % roundi(Sounds.volume * 100.0))).name = "volume"
 
 
 ## The upgrades you have and what each does, down the left side.
