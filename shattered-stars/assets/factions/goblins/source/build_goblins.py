@@ -36,7 +36,9 @@ def vertex_tint(name,mat,point):
         warmth=.87*ramp((-z-.295)/.142)
     elif name.startswith('Grip'):
         warmth=.75*ramp((z+.143)/.12)*ramp((y-.295)/.16)
-    return (.72+.28*warmth,1-.65*warmth,1-.28*warmth)
+    if name=="Head" and y>.243:
+        return (.96-.25*warmth,.91-.37*warmth,.78-.22*warmth)
+    return (.96+.04*warmth,.91-.56*warmth,.78-.06*warmth)
 
 def export(objects,name):
     for obj in scene.objects:
@@ -339,10 +341,11 @@ def main():
         paint(atlas)
         lineup()
 
-try:
-    main()
-except Exception:
-    traceback.print_exc()
-    sys.stdout.flush()
-    os._exit(1)
-sys.stdout.flush(); os._exit(0)
+if __name__=="__main__":
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.stdout.flush()
+        os._exit(1)
+    sys.stdout.flush(); os._exit(0)

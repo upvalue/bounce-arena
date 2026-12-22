@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c4oarh8ehu813"
-path="res://.godot/imported/mat_m.png-2bf1d96c3959d793425e9d50874e7210.ctex"
+path.s3tc="res://.godot/imported/mat_m.png-2bf1d96c3959d793425e9d50874e7210.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/factions/goblins/materials/mat_m.png"
-dest_files=["res://.godot/imported/mat_m.png-2bf1d96c3959d793425e9d50874e7210.ctex"]
+dest_files=["res://.godot/imported/mat_m.png-2bf1d96c3959d793425e9d50874e7210.s3tc.ctex"]
 
 [params]
 

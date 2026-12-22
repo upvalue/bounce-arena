@@ -4,14 +4,28 @@ Written by `python3 assets/catalog.py`. Edit each asset's `asset.json`, not this
 
 ## goblins
 
-Shared materials: 8.9 MB as PNG.
+Shared materials: 12.4 MB as PNG.
 
 | Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
 |---|---|---|---|---|---|---|---|
+| [Bone Pile](factions/goblins/bone_pile/) | prop | ready | 2,880 | 1.2 x 0.7 x 1.1 | 355 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Brood Pit](factions/goblins/brood_pit/) | prop | ready | 3,082 | 3.2 x 1.2 x 3.2 | 484 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Burst conduit](factions/goblins/burst_conduit/) | growth | ready | 3,958 | 2.8 x 1.3 x 1.4 | 392 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Chief Throne](factions/goblins/chief_throne/) | prop | ready | 3,504 | 2.9 x 3.1 x 2.0 | 445 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Cook Fire](factions/goblins/cook_fire/) | prop | ready | 1,632 | 1.8 x 1.8 x 1.8 | 244 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Corner In](factions/goblins/corner_in/) | structure | ready | 204 | 0.9 x 2.7 x 0.9 | 31 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Corner Out](factions/goblins/corner_out/) | structure | ready | 880 | 2.1 x 2.7 x 2.1 | 134 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor Bones](factions/goblins/floor_bones/) | structure | ready | 412 | 2.0 x 0.1 x 2.0 | 60 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor Dirt](factions/goblins/floor_dirt/) | structure | ready | 12 | 2.0 x 0.1 x 2.0 | 5 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor Drain](factions/goblins/floor_drain/) | structure | ready | 964 | 2.0 x 0.3 x 2.0 | 154 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Floor growth](factions/goblins/floor_growth/) | growth | ready | 3,200 | 3.1 x 0.1 x 3.1 | 114 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor Mycelium](factions/goblins/floor_mycelium/) | structure | ready | 824 | 2.0 x 0.1 x 2.0 | 104 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Floor Patched](factions/goblins/floor_patched/) | structure | ready | 648 | 2.0 x 0.1 x 2.0 | 74 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Gate](factions/goblins/gate/) | structure | ready | 810 | 4.0 x 2.6 x 0.8 | 136 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Grunt](factions/goblins/grunt/) | enemy | ready | 4,960 | 1.3 x 1.4 x 1.6 | 522 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Hut](factions/goblins/hut/) | prop | ready | 2,484 | 2.9 x 2.4 x 2.7 | 281 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Mushroom cluster](factions/goblins/mushroom_cluster/) | growth | ready | 3,392 | 1.1 x 0.8 x 1.1 | 208 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Mushroom Farm](factions/goblins/mushroom_farm/) | prop | ready | 3,684 | 4.0 x 1.5 x 2.0 | 271 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Overgrown terminal](factions/goblins/overgrown_terminal/) | prop | ready | 3,426 | 1.3 x 1.8 x 1.4 | 355 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Puffcap](factions/goblins/puffcap/) | enemy | ready | 5,050 | 1.8 x 1.7 x 1.8 | 545 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Scrap barricade](factions/goblins/scrap_barricade/) | prop | ready | 1,724 | 2.5 x 1.2 x 0.8 | 247 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
@@ -19,7 +33,13 @@ Shared materials: 8.9 MB as PNG.
 | [Spore still](factions/goblins/spore_still/) | prop | ready | 3,450 | 1.7 x 2.0 x 1.5 | 451 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Sporeback](factions/goblins/sporeback/) | enemy | ready | 5,226 | 1.4 x 1.7 x 1.5 | 452 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Totem](factions/goblins/totem/) | prop | ready | 2,716 | 1.8 x 2.1 x 0.9 | 230 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Burrow](factions/goblins/wall_burrow/) | structure | ready | 1,010 | 2.0 x 2.6 x 0.9 | 160 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Diagonal](factions/goblins/wall_diagonal/) | structure | ready | 1,069 | 2.8 x 2.7 x 2.8 | 163 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Wall growth](factions/goblins/wall_growth/) | growth | ready | 3,148 | 3.0 x 2.5 x 1.3 | 263 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Hides](factions/goblins/wall_hides/) | structure | ready | 974 | 2.0 x 2.9 x 0.9 | 152 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Lantern](factions/goblins/wall_lantern/) | structure | ready | 854 | 2.0 x 2.6 x 1.1 | 126 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Overgrown](factions/goblins/wall_overgrown/) | structure | ready | 1,166 | 2.0 x 2.7 x 1.0 | 130 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
+| [Wall Scrap](factions/goblins/wall_scrap/) | structure | ready | 822 | 2.0 x 2.6 x 0.8 | 122 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 
 ## ship
 

@@ -1,0 +1,45 @@
+{
+  "plan": [
+    "               ",
+    "     dbbbd     ",
+    "     .bpb.     ",
+    "   d..p.p.  mm ",
+    "   ..b...p  mm ",
+    " ssspp...pggmm ",
+    " ssspp..b..pmm ",
+    "   ..b.p..  mm ",
+    "   d...pp.  mm ",
+    "       pp      ",
+    "       pp      ",
+    "               "
+  ],
+  "letters": {
+    ".":["floor_dirt","floor_dirt","floor_patched","floor_dirt","floor_bones"],
+    "s":["ship/floor_plate","ship/floor_split","ship/floor_panels"],
+    "p":["floor_patched"], "b":["floor_bones"],
+    "m":["floor_mycelium"], "g":["floor_drain"]
+  },
+  "walls":["wall_scrap","wall_hides","wall_scrap","wall_overgrown","wall_scrap","wall_burrow","wall_overgrown"],
+  "wall_at":[[6,0,"wall_lantern"],[7,0,"wall_hides"],[8,0,"wall_lantern"],
+    [12,2,"wall_lantern"],[13,2,"wall_overgrown"],
+    [14,5,"wall_burrow"],[12,9,"wall_lantern"],[4,9,"wall_burrow"],[6,10,"wall_scrap"],[9,10,"wall_scrap"]],
+  "props":[
+    ["chief_throne",0,-8.17,180],
+    ["totem",-3.83,-6.74,165],["totem",3.83,-6.74,195],
+    ["bone_pile",-2.19,-7.54,0],["bone_pile",2.19,-7.54,0],
+    ["mushroom_farm",11.61,-3.34,90],["mushroom_cluster",9.86,-4.57,0],
+    ["brood_pit",11.05,3.89,0],["spore_still",-5.94,3.03,15],
+    ["hut",-6.47,-2.46,180],["cook_fire",-3.53,-2.7,25],
+    ["bone_pile",-7.85,2.67,15],["burst_conduit",-4.91,5.05,5],
+    ["overgrown_terminal",4.0,4.94,0],["mushroom_cluster",2.35,5.18,11],
+    ["scrap_barricade",2.43,2.91,190],["ship/console",-11.48,-0.83,180],["mushroom_cluster",-7.89,1.31,34],["gate",1,9,0]
+  ],
+  "lamps":[[-2,1.89,-9.13,"#ffda9e",1.59,5.9],[2,1.89,-9.13,"#ffe2b3",1.59,5.9],
+    [-11,2.19,0,"#d5ede9",1.27,5.9],[-6.84,2.71,-2.21,"#ffdeb4",1.32,5.7],
+    [-3.53,1.02,-2.7,"#efaa69",1.05,4.51],[10,1.84,-5.31,"#ffdaab",1.05,5.77],
+    [11,1.65,2.17,"#afc67e",0.8,5.4],[10,1.8,5.31,"#ffe5c7",0.95,5.53],
+    [-4.87,1.56,4.96,"#b0bf86",0.74,4.8],[1,2.4,6,"#ffdaae",1.15,5.7],[0,3.8,-1,"#fff1db",1.35,5.8]],
+  "enemies":[["grunt",-1.96,-5.06,153],["sporeback",2.08,-4.55,201],["puffcap",3.61,-2.94,83],
+             ["grunt",-5.4,1.44,-72],["sporeback",5.29,0.41,64],["grunt",0.29,5.17,7]],
+  "player":[-1.3,1.38,0]
+}

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/floor_dirt/floor_dirt.glb" id="model"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/warren.tres" id="mat"]
+
+[node name="FloorDirt" instance=ExtResource("model")]
+
+[node name="Tile" parent="."]
+material_override = ExtResource("mat")

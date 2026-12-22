@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/bone_pile/bone_pile.glb" id="model"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/warren.tres" id="mat"]
+
+[node name="BonePile" instance=ExtResource("model")]
+
+[node name="Scrap" parent="."]
+material_override = ExtResource("mat")

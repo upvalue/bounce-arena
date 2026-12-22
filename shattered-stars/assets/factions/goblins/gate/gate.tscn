@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/gate/gate.glb" id="model"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/warren.tres" id="mat"]
+
+[sub_resource type="BoxShape3D" id="box0"]
+size = Vector3(4, 2, 0.5)
+
+[node name="Gate" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Frame" parent="Model"]
+material_override = ExtResource("mat")
+
+[node name="LeafL" parent="Model"]
+material_override = ExtResource("mat")
+
+[node name="LeafR" parent="Model"]
+material_override = ExtResource("mat")
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+rotation = Vector3(0, 0, 0)
+shape = SubResource("box0")
+
+[editable path="Model"]

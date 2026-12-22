@@ -148,7 +148,7 @@ def mycelium():
     dy,dx=np.gradient(relief)
     normal=np.stack((-dx,dy,np.ones_like(dx)),2)
     surface=np.stack((.62+.38*clip(coverage),.43+.3*patch-.19*vein-.13*swell,.025+0*x),2)
-    m.write('mat_a',np.dstack((base,alpha)))
+    m.write('mat_a',np.dstack((base*.75,alpha)))
     m.write('mat_n',.5+.5*normal/np.linalg.norm(normal,axis=2,keepdims=True))
     m.write('mat_m',surface)
 

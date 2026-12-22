@@ -4,9 +4,10 @@ Read this before making or changing any art for shattered-stars. It describes th
 
 The game is set on a worldship hijacked by a rogue AI, with a different faction rampaging across each level. So each level has its own setting and enemies, while the player, bullets and pickups stay the same everywhere.
 
-There are two settings so far:
+There are three settings so far:
 
 - **The failing spaceship** (`assets/factions/ship/`) is the basic level and the one to build on. Its models load in the game. Phil asked for it on 2026-12-21 and has not yet commented on how it looks.
+- **The goblin warren** (`assets/factions/goblins/`) is a deck of the same ship that goblins have taken over. Phil asked for it on 2026-12-21, made by GPT-6.3-Astra through Codex, and has not yet commented on how it looks.
 - **Star reliquary** (`art/hifi/`) is the earlier cathedral. Phil called it "good enough as a stand in for now". It exists only in a test scene. It set the level of detail and the bullets.
 
 ## Start here
@@ -65,6 +66,18 @@ All of this is proposed, not yet confirmed by Phil. A research deck the AI has t
 | Emergency lamps | `#B0641A` |
 | Robot plating | `#3C3E40` to `#74756C` |
 | Robot paint | `#4A2A18` to `#8A4E2E`, lights `#E8560E` |
+
+## The look: goblin warren
+
+Phil asked for goblins, poisonous mushroom spores, organic growths in the spaceship, and an environment as well as enemies. The rest is proposed. Goblins have stripped, patched, farmed and burrowed into the ship. Pictures are in `art/renders/goblins/`, and `godot --path . res://art/goblins/walk.tscn` opens the sample level.
+
+- **Shapes:** scrap plates, struts, bones, tusks and hides over the ship's own walls, with roots and shelf fungus growing through. Rounded mushroom caps with rolled rims, never flat jagged slabs.
+- **Colour:** brown-black dirt, dark steel, umber roots, dirty hide, bone. Caps are bruised mauve and mossy olive. Goblin skin is olive with dull red ears. Early versions came out hot pink all over, then grey-mauve all over.
+- **Surfaces:** medium-sized wear and dirt. Fine speckle over everything looks like sponge and shimmers from the game's camera. Blank surfaces look like plastic.
+- **Spores:** a murky olive cloud with a rolling edge and dark specks. It never glows, and bullets show clearly through it.
+- **Watch for** lanterns that go yellow, embers that go red and floor plates that go pale blue. Each looked like a bullet in an early version.
+- **Tiles** use the ship's 2 m grid, facing and collision boxes, so a level can mix both sets. `source/level_plan.json` describes the sample level, and `art/goblins/make_level.gd` builds it and the shared tile set.
+- `source/brief.md` and `source/brief_environment.md` are the briefs Codex worked from. `source/WARREN.md` says how to rebuild everything.
 
 ## The look: Star reliquary
 
