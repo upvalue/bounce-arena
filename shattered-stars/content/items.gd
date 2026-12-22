@@ -4,6 +4,8 @@ class_name Items
 ##
 ## `add` and `times` change any setting in scripts/gun.gd. Items stack: every `add` is applied
 ## first and then every `times`, so the order you find them in doesn't matter.
+## Items with `projectile` on are a new kind of shot, and are only offered after a boss. They
+## stack with each other and with everything else.
 ## `heal`, `max_health` and `armor` help the player instead. Items with `offered` off are never
 ## a choice after a wave, and only drop from enemies. The rest is in scripts/item.gd.
 ##
@@ -30,6 +32,25 @@ const ALL: Dictionary[String, Dictionary] = {
 		"most": 2},
 	"trigger": {"title": "Hair trigger", "text": "Fires 25% faster",
 		"times": {"fire_interval": 0.8}, "most": 4},
+	"pinball": {"title": "Pinball", "text": "Bullets bounce off enemies too",
+		"add": {"pinball": 1}, "most": 1},
+	"superball": {"title": "Superball", "text": "Bullets speed up at each bounce, and bounce once more",
+		"add": {"bounce_boost": 0.3, "bounces": 1}, "most": 1},
+	"shrapnel": {"title": "Shrapnel", "text": "Kills with a bounced bullet throw out 4 yellow fragments",
+		"add": {"shrapnel": 4}, "most": 2},
+	"backfire": {"title": "Backfire", "text": "Every shot also fires one behind you",
+		"add": {"backfire": 1}, "most": 3},
+	"close_call": {"title": "Close call", "text": "A dangerous bullet that just misses you makes your next shot hit harder",
+		"add": {"close_call": 3}, "most": 3},
+	"scatter": {"title": "Scatter", "text": "Fires a wide fan of bullets, but less often",
+		"add": {"bullets_per_shot": 4, "spread_degrees": 36.0, "fire_interval": 0.2},
+		"projectile": true, "most": 2},
+	"saw": {"title": "Saw", "text": "Slow, wide blades that cut through every enemy in their way",
+		"add": {"cutting": 4.0, "size": 1.2, "fire_interval": 0.18}, "times": {"bullet_speed": 0.65},
+		"projectile": true, "most": 2},
+	"shell": {"title": "Shell", "text": "Heavy shots that explode. Yellow blasts can hurt you",
+		"add": {"damage": 2, "blast": 1.8, "fire_interval": 0.18}, "times": {"size": 1.4, "bullet_speed": 0.85},
+		"projectile": true, "most": 2},
 	"medkit": {"title": "Medkit", "text": "Heals 4", "heal": 4, "offered": false},
 	"heart": {"title": "Spare heart", "text": "+3 health for good", "max_health": 3, "offered": false},
 	"plating": {"title": "Plating", "text": "Blocks the next 3 damage", "armor": 3, "offered": false},

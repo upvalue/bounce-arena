@@ -5,6 +5,9 @@ extends CharacterBody3D
 signal changed
 signal died
 
+## Between bullets fired backwards by the Backfire upgrade, in radians.
+const BACKFIRE_ANGLE := 0.3
+
 @export var acceleration := 60.0
 ## The most health that can be lost in a second, however many enemies are close. Each hit is
 ## followed by a moment when nothing else hurts, and a bigger hit gives a longer one.
@@ -13,6 +16,8 @@ signal died
 @export var longest_immunity := 1.5
 ## How close a bullet must pass to hit.
 @export var hit_radius := 0.45
+## Near misses that count towards one shot, with the Close call upgrade.
+@export var most_close_calls := 3
 
 var speed := 7.0
 var max_health := 10
@@ -27,6 +32,7 @@ var gun := Gun.new()
 var _starting_gun := gun
 var _fire_cooldown := 0.0
 var _immunity_left := 0.0
+var _close_calls := 0
 # Whichever device was touched last decides how aiming works.
 var _using_mouse := true
 
@@ -195,6 +201,11 @@ func take_blast(amount: int) -> void:
 	take_damage(amount)
 
 
+## A bullet that could have hurt went past; see scripts/bullets.gd.
+func just_missed() -> void:
+	_close_calls = mini(_close_calls + 1, most_close_calls)
+
+
 ## Shoves the player for a moment.
 func push(speed_and_way: Vector3) -> void:
 	velocity = speed_and_way
@@ -224,20 +235,34 @@ func _aim_direction(move_direction: Vector3) -> Vector3:
 
 func _shoot() -> void:
 	_fire_cooldown = gun.fire_interval
-	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
+	var bonus := gun.close_call * _close_calls
+	_close_calls = 0
 	for i in gun.bullets_per_shot:
 		var across := randf() if gun.bullets_per_shot == 1 else i / float(gun.bullets_per_shot - 1)
 		var angle := deg_to_rad(gun.spread_degrees) * (across - 0.5)
-		var bullet := bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
-				gun.bullet_speed, gun.damage, gun.bounces)
-		if bullet == null:
-			break
-		bullet.bounce_damage = gun.bounce_damage
-		bullet.splits = gun.splits
-		bullet.pierce = gun.pierce
-		bullet.homing = deg_to_rad(gun.homing)
-		bullet.size = gun.size
+		_fire(angle, bonus)
+	for i in gun.backfire:
+		_fire(PI + BACKFIRE_ANGLE * (i - (gun.backfire - 1) / 2.0), bonus)
 	$Visual.attack()
+
+
+## Fires one bullet at this angle from straight ahead, in radians.
+func _fire(angle: float, bonus: int) -> void:
+	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
+	var bullet := bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
+			gun.bullet_speed, gun.damage + bonus, gun.bounces)
+	if bullet == null:
+		return
+	bullet.bounce_damage = gun.bounce_damage
+	bullet.bounce_boost = gun.bounce_boost
+	bullet.splits = gun.splits
+	bullet.pierce = gun.pierce
+	bullet.homing = deg_to_rad(gun.homing)
+	bullet.size = gun.size * (1.5 if bonus > 0 else 1.0)
+	bullet.cutting = gun.cutting
+	bullet.blast = gun.blast
+	bullet.shrapnel = gun.shrapnel
+	bullet.pinball = gun.pinball > 0
 
 
 func _set_using_mouse(value: bool) -> void:

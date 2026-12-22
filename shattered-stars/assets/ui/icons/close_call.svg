@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A bullet going just past someone -->
+  <circle stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" cx="24" cy="24" r="9"/>
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 56 C8 42 40 42 40 56"/>
+  <path stroke="#b48cff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M52 60 V8 M44 17 L52 8 L60 17"/>
+</svg>

@@ -88,7 +88,7 @@ static func set_up(first_wave := 1, character := "standard", items: Array[String
 static func random_items(first_wave: int) -> Array[String]:
 	var player_so_far := Player.new()
 	for i in first_wave - 1:
-		var choices := _choices_for(player_so_far, 1, Wave.create(i + 1).include)
+		var choices := _choices_for(player_so_far, 1, Wave.create(i + 1))
 		if not choices.is_empty():
 			player_so_far.take(choices[0])
 	var found: Array[String] = []
@@ -98,16 +98,20 @@ static func random_items(first_wave: int) -> Array[String]:
 	return found
 
 
-static func _choices_for(who: Player, count: int, include: Array[String] = []) -> Array[Item]:
+## A new kind of shot after a boss, and anything else after other waves.
+static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 	var choices: Array[Item] = []
+	var others: Array[Item] = []
 	for id in Items.ALL:
 		var item := Item.create(id)
 		if item.offered and who.can_take(item):
-			choices.append(item)
+			(choices if item.projectile == after.has_boss() else others).append(item)
+	if choices.is_empty():
+		choices = others
 	choices.shuffle()
 	# Something from the list goes first, unless the player can't take any of it.
 	for item in choices:
-		if item.id in include:
+		if item.id in after.include:
 			choices.erase(item)
 			choices.push_front(item)
 			break
@@ -159,8 +163,12 @@ func _physics_process(delta: float) -> void:
 			_break_left -= delta
 			if _break_left <= 0.0 and not _choices.is_empty() and not upgrades.visible:
 				$HUD/Message.hide()
-				upgrades.open("Choose an upgrade" if _choices[0].ability.is_empty() else ABILITY_HEADING,
-						_choices, player)
+				var heading := "Choose an upgrade"
+				if not _choices[0].ability.is_empty():
+					heading = ABILITY_HEADING
+				elif _choices[0].projectile:
+					heading = "Choose a new kind of shot"
+				upgrades.open(heading, _choices, player)
 		Stage.FIGHT:
 			_wave_time += delta
 			_hurry()
@@ -565,7 +573,7 @@ func _on_wave_cleared() -> void:
 
 ## Goes straight to the next wave, and returns false, when there is nothing to choose.
 func _offer_upgrades() -> bool:
-	_choices = _choices_for(player, wave.offers, wave.include)
+	_choices = _choices_for(player, wave.offers, wave)
 	if _choices.is_empty():
 		_announce(wave_number + 1)
 	return not _choices.is_empty()

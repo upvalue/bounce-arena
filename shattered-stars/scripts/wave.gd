@@ -26,6 +26,10 @@ var most := 25
 var groups: Array[Group] = []
 
 
+func has_boss() -> bool:
+	return groups.any(func(group: Group) -> bool: return group.from == "boss")
+
+
 ## Waves count from 1.
 static func create(number: int) -> Wave:
 	var settings := Waves.ALL[number - 1].duplicate()

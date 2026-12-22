@@ -16,6 +16,8 @@ var ability := ""
 var settings := {}
 ## Not offered again once you have this many. 0 means no limit.
 var most := 0
+## A new kind of shot. These are the choice after a boss, and at no other time.
+var projectile := false
 ## Whether it can be one of the choices after a wave. Health items only drop from enemies.
 var offered := true
 

@@ -36,6 +36,8 @@ func _run() -> void:
 	await _test_hauler()
 	await _test_characters()
 	await _test_gun_items()
+	await _test_strange_gun_items()
+	await _test_projectiles()
 	await _test_health_items()
 	await _test_abilities()
 	await _test_every_wave()
@@ -565,6 +567,100 @@ func _test_gun_items() -> void:
 		_check(row.map(func(enemy: Enemy) -> int: return enemy.health)
 				== ([49, 49, 50] if piercing else [49, 50, 50]),
 				"bullets stop at the %s enemy" % ("second" if piercing else "first"))
+
+
+func _test_strange_gun_items() -> void:
+	for id in ["", "pinball", "pinball,splitter"]:
+		var arena := await _practice("standard", Array(id.split(",", false)))
+		arena.player.global_position = Vector3(0, 0, 9)
+		var enemy := _dummy(arena, Vector3(5, 0, 0))
+		_shoot_from(arena, Vector3.ZERO, Vector3.RIGHT)
+		await _steps(30)
+		var live := arena.bullets.live
+		_check(enemy.health == 49 and live.size() == id.split(",", false).size() and live.all(
+				func(bullet: Bullets.Bullet) -> bool: return bullet.bounces == 1 and bullet.position.x < 4.5),
+				"bullets %s enemies" % ("stop at" if id == "" else "bounce off with %s" % id))
+
+	var arena := await _practice("standard", ["superball"])
+	arena.player.global_position = Vector3(8, 0, 0)
+	_shoot_from(arena, Vector3(0, 0, -7), Vector3.FORWARD)
+	await _steps(30)
+	_check(arena.bullets.live[0].bounces == 1 and arena.bullets.live[0].speed > 15.0, "Superball speeds bullets up")
+
+	for bounced in [false, true]:
+		arena = await _practice("standard", ["shrapnel"])
+		arena.player.global_position = Vector3(8, 0, 0)
+		_dummy(arena, Vector3(0, 0, 4)).health = 1
+		_shoot_from(arena, Vector3(0, 0, -4 if bounced else 0), Vector3.FORWARD if bounced else Vector3.BACK)
+		var most := 0
+		for i in 180:
+			await _steps(1)
+			most = maxi(most, arena.bullets.live.size())
+		_check(most == (4 if bounced else 1), "%s kills %s" % [
+				"bounced" if bounced else "direct", "throw fragments" if bounced else "don't throw any"])
+		_check(arena.bullets.live.is_empty(), "nothing is left flying afterwards")
+
+	arena = await _practice("standard", ["backfire"])
+	_shoot_from(arena, Vector3.ZERO, Vector3.RIGHT)
+	_check(arena.bullets.live.size() == 2 and arena.bullets.live[1].direction.dot(Vector3.LEFT) > 0.99,
+			"Backfire shoots backwards too")
+
+	for gap: float in [0.9, 3.0]:
+		arena = await _practice("standard", ["close_call"])
+		arena.player.global_position = Vector3.ZERO
+		_bounced_shot(arena, Vector3(-3, 0, gap), Vector3.RIGHT)
+		await _steps(30)
+		_check(arena.player.health == 10, "a near miss doesn't hurt")
+		arena.bullets.live.clear()
+		_shoot_from(arena, Vector3.ZERO, Vector3.FORWARD)
+		_shoot_from(arena, Vector3.ZERO, Vector3.FORWARD)
+		var damage := arena.bullets.live.map(func(bullet: Bullets.Bullet) -> int: return bullet.damage)
+		_check(damage == ([4, 1] if gap < 1.0 else [1, 1]),
+				"a bullet %.1f m away %s the next shot" % [gap, "strengthens" if gap < 1.0 else "doesn't change"])
+
+
+func _test_projectiles() -> void:
+	var arena := await _practice("standard", ["saw"])
+	arena.player.global_position = Vector3(0, 0, 9)
+	var row: Array[Enemy] = []
+	for i in 3:
+		row.append(_dummy(arena, Vector3(2 + i * 2, 0, 0)))
+	_shoot_from(arena, Vector3.ZERO, Vector3.RIGHT)
+	await _steps(70)
+	_check(row.all(func(enemy: Enemy) -> bool: return enemy.health < 50) and arena.bullets.live.size() == 1,
+			"a saw blade cuts through everyone")
+
+	arena = await _practice("standard", ["scatter", "saw", "shell"])
+	arena.player._shoot()
+	_check(arena.bullets.live.size() == 5 and arena.bullets.live.all(func(bullet: Bullets.Bullet) -> bool:
+			return bullet.cutting > 0.0 and bullet.blast > 0.0), "kinds of shot combine")
+
+	# Straight at an enemy with another beside it and the player close by, then the same after a bounce.
+	for bounced in [false, true]:
+		arena = await _practice("standard", ["shell"])
+		arena.player.global_position = Vector3(1.5, 0, 0)
+		var enemy := _dummy(arena, Vector3.ZERO)
+		var beside := _dummy(arena, Vector3(-1.5, 0, 0))
+		if bounced:
+			_bounced_shot(arena, Vector3(0, 0, 3), Vector3.FORWARD)
+			arena.bullets.live[-1].damage = 3
+			arena.bullets.live[-1].blast = 1.6
+		else:
+			_shoot_from(arena, Vector3(0, 0, 3), Vector3.FORWARD)
+		await _steps(40)
+		_check(enemy.health == beside.health and enemy.health < 50, "a shell also hurts whoever is beside its target")
+		_check(arena.player.health == (9 if bounced else 10),
+				"a %s explosion %s the player" % ["yellow" if bounced else "blue", "hurts" if bounced else "spares"])
+
+	var player := arena.player
+	var after_boss := Wave.create(5)
+	_check(after_boss.has_boss() and Arena._choices_for(player, 3, after_boss).all(
+			func(item: Item) -> bool: return item.projectile), "a boss gives a choice of new shots")
+	var usual := true
+	for i in 20:
+		usual = usual and Arena._choices_for(player, 3, Wave.create(2)).all(
+				func(item: Item) -> bool: return not item.projectile)
+	_check(usual, "other waves don't")
 
 
 func _test_health_items() -> void:

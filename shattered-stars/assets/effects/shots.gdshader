@@ -7,7 +7,8 @@ shader_type spatial;
 //   column 0: direction x, direction z, tail length in metres
 //   column 1: when it began, how long it lasts (0 for bullets), size
 //   column 2: drift x, drift z, how quickly it slows down
-//   custom:   kind, seed, speed, strength
+//   custom:   kind, seed, speed, strength. For the player's bullets, speed is the form instead:
+//             1 for a saw blade, 2 for one that explodes, 3 for both
 // Colour is laid over a soft dark patch, so it shows on pale ground as well as dark.
 render_mode unshaded, skip_vertex_transform, blend_premul_alpha, depth_draw_never,
 		depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
@@ -37,6 +38,7 @@ varying flat float seed;
 varying flat float age; // 0 to 1
 varying flat float tail;
 varying flat float strength;
+varying flat float form;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.99, 78.23)) + seed * 61.7) * 43758.5);
@@ -58,6 +60,7 @@ void vertex() {
 	kind = int(INSTANCE_CUSTOM.x + 0.5);
 	seed = INSTANCE_CUSTOM.y;
 	strength = INSTANCE_CUSTOM.w;
+	form = kind <= ARMED ? INSTANCE_CUSTOM.z : 0.0;
 	tail = a.z;
 	float size = b.z;
 	float seconds = 0.0;
@@ -95,6 +98,9 @@ void vertex() {
 	} else if (kind >= HIT) {
 		reach = vec3(1.0);
 	}
+	if (form > 0.5) {
+		reach = vec3(0.75, max(tail, 0.3) + 0.45, 0.75);
+	}
 	at += vec3(c.x, 0.0, c.y) * seconds;
 	spot = vec2(mix(-reach.x, reach.x, UV.x), mix(reach.z, -reach.y, UV.y));
 	VERTEX = (VIEW_MATRIX * vec4(at + (right * spot.x + forward * spot.y) * size, 1.0)).xyz;
@@ -116,7 +122,40 @@ void fragment() {
 	float dark = 0.0;
 	float glow = mix(1.0, 0.35, crowd);
 
-	if (kind == SHOT) {
+	if (form > 0.5) {
+		// A spinning toothed blade, a heavy round shell, or a blade with the shell as its hub.
+		// Yellow ones burn round the edge, like any other bullet that can hurt the player.
+		bool blade = mod(form + 0.5, 2.0) > 1.0;
+		bool shell = form > 1.5;
+		float armed = kind == ARMED ? 1.0 : 0.0;
+		float back = clamp(-p.y / max(tail, 0.05), 0.0, 1.0);
+		vec2 line = streak(p.x, back, 0.11) * step(p.y, 0.0);
+		light = tint * line.y * 0.5;
+		dark = line.y * 0.5;
+		float churn = noise(p * 9.0 + vec2(0.0, now * 7.0));
+		float flame = smoothstep(0.62, 0.25, r + (churn - 0.5) * 0.35) * armed;
+		light += tint * (flame * 0.55 + exp(-r * r * 9.0) * 0.4 * glow);
+		dark = max(dark, max(flame * 0.6, exp(-r * r * 8.0) * 0.8));
+		if (blade) {
+			float turn = fract((atan(p.x, p.y) + now * 16.0 + seed * 6.28) / TAU * 9.0);
+			float edge = 0.25 + 0.09 * turn;
+			float body = smoothstep(edge + 0.012, edge - 0.012, r);
+			float rim = body * smoothstep(edge - 0.09, edge - 0.03, r);
+			float hole = smoothstep(0.07, 0.09, r);
+			light = mix(light, tint * (0.3 + 0.25 * turn), body) + core * rim * 0.9;
+			light = mix(tint * 0.1, light, hole);
+			dark = max(dark, body);
+		}
+		if (shell) {
+			float wide = blade ? 0.13 : 0.24;
+			float beat = 0.5 + 0.5 * sin(now * mix(9.0, 22.0, armed) + seed * 6.28);
+			float body = smoothstep(wide + 0.012, wide - 0.012, r);
+			float rim = body * smoothstep(wide * 0.6, wide * 0.85, r);
+			float heart = smoothstep(wide * (0.35 + 0.25 * beat), wide * 0.2, r);
+			light = mix(light, tint * 0.18, body) + core * (rim * 0.85 + heart);
+			dark = max(dark, body);
+		}
+	} else if (kind == SHOT) {
 		// A thin needle with a long smooth tail.
 		float ahead = max(p.y, 0.0);
 		float back = clamp(-p.y / max(tail, 0.05), 0.0, 1.0);

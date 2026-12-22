@@ -39,6 +39,13 @@ const SHAPE_SIZE: Dictionary[Shape, float] = {
 ## The pellets that a bursting shell breaks into.
 const FRAGMENT_SPEED := 6.0
 const FRAGMENT_REACH := 7.0
+## The smaller bullets thrown out by the Shrapnel upgrade.
+const SHRAPNEL_SPEED := 13.0
+const SHRAPNEL_TIME := 0.6
+## A dangerous bullet passing this close to the player without hitting is a near miss.
+const NEAR_MISS := 1.1
+## Bullets that speed up as they bounce stop at this.
+const MOST_SPEED := 26.0
 
 const SHADER := preload("res://assets/effects/shots.gdshader")
 ## Once there are this many effects, new ones replace the oldest.
@@ -85,6 +92,17 @@ class Bullet:
 	var pierce := 0
 	var homing := 0.0
 	var size := 1.0
+	var bounce_boost := 0.0
+	var cutting := 0.0
+	var blast := 0.0
+	var shrapnel := 0
+	var pinball := false
+	## Until it can hit the same enemies again, when it is cutting.
+	var cut_in := 0.0
+	## The enemy it last bounced off, which it can't hit again until its next bounce.
+	var left_enemy := 0
+	## Getting closer to the player, so it may turn out to be a near miss.
+	var nearing := false
 	var steer_in := randi() % STEER_EVERY
 	## How far it has gone since it was fired or last bounced. Only used for drawing.
 	var gone := 0.0
@@ -209,10 +227,16 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.new()
 	query.collision_mask = WORLD_LAYER | SHIELD_LAYER
 	query.hit_from_inside = true
+	var watching := get_tree().get_nodes_in_group("players").filter(
+			func(player: Player) -> bool: return player.gun.close_call > 0)
 	for i in range(live.size() - 1, -1, -1):
 		if not _step(live[i], delta, targets, space, query):
 			live[i] = live[-1]
 			live.pop_back()
+			continue
+		for player: Player in watching:
+			if live[i].bounces > 0 or not live[i].from_player:
+				_watch_for_miss(live[i], player)
 
 
 func _process(delta: float) -> void:
@@ -245,7 +269,8 @@ func _process(delta: float) -> void:
 		multimesh.set_instance_transform(i, Transform3D(Vector3(way.x, way.z, _tail_of(bullet)),
 				Vector3(0.0, 0.0, bullet.size), Vector3.ZERO,
 				bullet.previous.lerp(bullet.position, fraction)))
-		multimesh.set_instance_custom_data(i, Color(card, bullet.seed, 0.0, 1.0))
+		var form := (1.0 if bullet.cutting > 0.0 else 0.0) + (2.0 if bullet.blast > 0.0 else 0.0)
+		multimesh.set_instance_custom_data(i, Color(card, bullet.seed, form, 1.0))
 		if _drawn_as[i] != card:
 			_drawn_as[i] = card
 			multimesh.set_instance_color(i, _color_for(card))
@@ -350,6 +375,8 @@ func _show_end(bullet: Bullet) -> void:
 ## It ran out of time, or hit a wall for the last time.
 func _end(bullet: Bullet, normal := Vector3.ZERO) -> void:
 	_show_end(bullet)
+	if bullet.blast > 0.0:
+		_explode(bullet)
 	if bullet.bursts == 0:
 		return
 	_add_effect(Card.HIT, bullet.position, bullet.direction, ENEMY_COLOR, 2.2, 0.3)
@@ -397,6 +424,11 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 	if bullet.gone == 0.0 and bullet.bounces == 0:
 		_show_firing(bullet)
 	bullet.previous = bullet.position
+	if bullet.cutting > 0.0:
+		bullet.cut_in -= delta
+		if bullet.cut_in <= 0.0:
+			bullet.cut_in = 1.0 / bullet.cutting
+			bullet.passed.clear()
 	if bullet.homing > 0.0:
 		bullet.steer_in -= 1
 		if bullet.steer_in < 0:
@@ -418,8 +450,11 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 			travel = clampf(from.distance_to(wall.position) - radius, 0.0, distance)
 		bullet.position = from + bullet.direction * travel
 		bullet.gone += travel
+		var bounces := bullet.bounces
 		if _hit_target(bullet, from, near):
 			return false
+		if bullet.bounces > bounces:
+			return true # off an enemy
 		if wall.is_empty():
 			return true
 		var normal: Vector3 = wall.normal
@@ -438,20 +473,96 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		normal = normal.normalized()
 		if wall.collider is Shield:
 			wall.collider.struck.emit(bullet.damage + bullet.bounce_damage * bullet.bounces)
-		bullet.bounces += 1
-		_show_bounce(bullet, normal)
-		bullet.gone = 0.0
+		_bounce(bullet, normal)
 		if not bullet.ignores.is_empty():
 			bullet.ignores = []
 			query.exclude = []
-		bullet.direction = bullet.direction.bounce(normal)
-		bullet.speed *= bounce_speed
-		bullet.passed.clear()
-		if bullet.splits > 0:
-			_split(bullet, normal)
 		# Always use up some distance, so a tight corner can't loop forever.
 		distance -= maxf(travel, 0.01)
 	return true
+
+
+## `off` is the enemy it bounced off, if it wasn't a wall.
+func _bounce(bullet: Bullet, normal: Vector3, off: Node3D = null) -> void:
+	bullet.bounces += 1
+	_show_bounce(bullet, normal)
+	bullet.gone = 0.0
+	bullet.nearing = false
+	bullet.direction = bullet.direction.bounce(normal)
+	bullet.speed *= bounce_speed + bullet.bounce_boost
+	if bullet.bounce_boost > 0.0:
+		bullet.speed = minf(bullet.speed, MOST_SPEED)
+	bullet.passed.clear()
+	bullet.left_enemy = off.get_instance_id() if off != null else 0
+	if bullet.splits > 0:
+		_split(bullet, normal)
+
+
+## Hurts everything close by. It only hurts the player if the bullet itself could have, so blue
+## explosions are always safe. `spared` has already been hit by the bullet.
+func _explode(bullet: Bullet, spared: Node3D = null) -> void:
+	var color := _color_for(_card_for(bullet))
+	_add_effect(Card.HIT, bullet.position, bullet.direction, color, bullet.blast * 1.7, 0.3)
+	_add_effect(Card.FIZZLE, bullet.position, bullet.direction, color, bullet.blast * 2.0, 0.3, 2.5)
+	_add_sparks(14, bullet.position, bullet.direction, PI, bullet.blast * 8.0, color, 1.2)
+	Sounds.play("bomb_blast", 1.4 / sqrt(bullet.blast / 1.6))
+	for group in ["players", "enemies", "bombs"]:
+		for target: Node3D in get_tree().get_nodes_in_group(group):
+			if target == spared or not target.is_alive():
+				continue
+			var offset := target.global_position - bullet.position
+			offset.y = 0.0
+			if offset.length() > bullet.blast + target.hit_radius * 0.5:
+				continue
+			if target is Player:
+				if _can_hit_shooter(bullet):
+					target.take_damage(self_damage)
+			else:
+				_strike(bullet, target, bullet.position)
+
+
+## Hurts an enemy or sets off a bomb.
+func _strike(bullet: Bullet, target: Node3D, at: Vector3) -> void:
+	target.take_bullet(bullet.damage + bullet.bounce_damage * bullet.bounces, at)
+	if bullet.shrapnel > 0 and bullet.bounces > 0 and target is Enemy and not target.is_alive():
+		_throw_shrapnel(bullet, target.global_position)
+
+
+## The fragments count as bounced, so they can hurt the player and set each other off.
+func _throw_shrapnel(bullet: Bullet, at: Vector3) -> void:
+	var turned := randf() * TAU
+	for i in bullet.shrapnel:
+		if live.size() >= MAX_BULLETS:
+			return
+		var piece := Bullet.new()
+		piece.position = Vector3(at.x, HEIGHT, at.z)
+		piece.previous = piece.position
+		piece.direction = Vector3.FORWARD.rotated(Vector3.UP, turned + TAU * i / bullet.shrapnel)
+		piece.speed = SHRAPNEL_SPEED
+		piece.damage = 1
+		piece.bounces = 1
+		piece.bounces_allowed = 2
+		piece.time_left = SHRAPNEL_TIME
+		piece.shooter_id = bullet.shooter_id
+		piece.from_player = true
+		piece.size = 0.7
+		piece.bounce_damage = bullet.bounce_damage
+		piece.homing = bullet.homing
+		piece.shrapnel = bullet.shrapnel
+		live.append(piece)
+
+
+## Tells the player once a dangerous bullet has come close and gone past.
+func _watch_for_miss(bullet: Bullet, player: Player) -> void:
+	var offset := player.global_position - bullet.position
+	offset.y = 0.0
+	if offset.dot(bullet.direction) > 0.0:
+		bullet.nearing = true
+	elif bullet.nearing:
+		bullet.nearing = false
+		if offset.length() < NEAR_MISS + RADIUS * bullet.size and player.is_alive():
+			player.just_missed()
+			_add_sparks(6, bullet.position, offset.normalized(), 0.5, 9.0, PLAYER_COLOR, 1.2)
 
 
 ## Turns towards the nearest enemy that isn't behind it.
@@ -496,7 +607,7 @@ func _hit_target(bullet: Bullet, from: Vector3, targets: Array) -> bool:
 		var is_shooter := target.get_instance_id() == bullet.shooter_id
 		if is_shooter and not _can_hit_shooter(bullet):
 			continue
-		if target.get_instance_id() in bullet.passed:
+		if target.get_instance_id() in bullet.passed or target.get_instance_id() == bullet.left_enemy:
 			continue
 		var centre := Vector3(target.global_position.x, HEIGHT, target.global_position.z)
 		var closest := Geometry3D.get_closest_point_to_segment(centre, from, bullet.position)
@@ -506,11 +617,29 @@ func _hit_target(bullet: Bullet, from: Vector3, targets: Array) -> bool:
 			if is_shooter:
 				target.take_damage(self_damage)
 				return true
-			target.take_bullet(bullet.damage + bullet.bounce_damage * bullet.bounces, closest)
-			if bullet.pierce <= bullet.passed.size():
+			if not bullet.from_player:
+				target.take_bullet(bullet.damage, closest)
+				return true
+			_strike(bullet, target, closest)
+			if bullet.cutting == 0.0 and bullet.pierce <= bullet.passed.size():
+				if bullet.pinball and target is Enemy and bullet.bounces < bullet.bounces_allowed:
+					_bounce_off(bullet, target, from, closest, reach)
+					return false
+				if bullet.blast > 0.0:
+					bullet.position = closest
+					_explode(bullet, target)
 				return true
 			bullet.passed.append(target.get_instance_id())
 	return false
+
+
+## Goes back to where it touched the enemy, and off at an angle as if they were round.
+func _bounce_off(bullet: Bullet, target: Node3D, from: Vector3, closest: Vector3, reach: float) -> void:
+	var centre := Vector3(target.global_position.x, HEIGHT, target.global_position.z)
+	var back := sqrt(maxf(reach * reach - closest.distance_squared_to(centre), 0.0))
+	var touched := closest - bullet.direction * back
+	bullet.position = from + bullet.direction * maxf((touched - from).dot(bullet.direction), 0.0)
+	_bounce(bullet, (touched - centre).normalized(), target)
 
 
 func _can_hit_shooter(bullet: Bullet) -> bool:

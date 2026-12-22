@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- One shot ahead and one behind -->
+  <circle stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" cx="32" cy="32" r="8"/>
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M32 18 V6 M25 13 L32 6 L39 13"/>
+  <path stroke="#b48cff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M32 46 V58 M23 49 L32 58 L41 49"/>
+</svg>

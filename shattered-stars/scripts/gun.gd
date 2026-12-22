@@ -12,6 +12,11 @@ const LABELS: Dictionary[String, String] = {
 	"splits": "Extra bullets on bouncing",
 	"pierce": "Enemies passed through",
 	"homing": "Turning speed",
+	"cutting": "Cuts a second",
+	"blast": "Blast radius",
+	"shrapnel": "Fragments a kill",
+	"backfire": "Bullets behind you",
+	"close_call": "Near-miss damage",
 }
 
 ## Seconds between shots.
@@ -32,6 +37,20 @@ var pierce := 0
 var homing := 0.0
 ## Times the usual width.
 var size := 1.0
+## Above 0, bullets pass through every enemy, hitting this many times a second on the way.
+var cutting := 0.0
+## Above 0, bullets explode where they end, hurting everything within this many metres.
+var blast := 0.0
+## Small bullets thrown out when a bounced bullet kills.
+var shrapnel := 0
+## Extra bullets fired out of the player's back with each shot.
+var backfire := 0
+## Extra damage on the next shot each time a dangerous bullet just misses the player.
+var close_call := 0
+## Above 0, bullets bounce off enemies as well as walls.
+var pinball := 0
+## Added to how much of its speed a bullet keeps at each bounce, which is usually 0.85.
+var bounce_boost := 0.0
 
 
 static func create(settings: Dictionary) -> Gun:
