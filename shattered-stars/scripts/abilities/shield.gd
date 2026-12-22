@@ -39,4 +39,5 @@ func _act(delta: float) -> void:
 		bullet.gone = 0.0
 		bullet.direction = bullet.direction.bounce(normal)
 		bullet.passed.clear()
-		_bubble.flash()
+		if is_instance_valid(_bubble): # it can fade just before the shield ends
+			_bubble.flash()

@@ -219,7 +219,7 @@ anchor_right = 0.5
 offset_left = -260.0
 offset_top = 150.0
 offset_right = 260.0
-theme_override_constants/separation = 8
+theme_override_constants/separation = 4
 
 [node name="Upgrades" type="VBoxContainer" parent="PauseScreen"]
 offset_left = 40.0

@@ -8,10 +8,10 @@ extends Node
 const FILE := "res://audio/sfx/%s.wav"
 const SAVED := "user://sound.cfg"
 ## Each repeat in quick succession is this much quieter, down to QUIETEST. In decibels.
-const QUIETER := 1.0
-const QUIETEST := -9.0
+const QUIETER := 1.5
+const QUIETEST := -12.0
 ## Repeats a second that count as normal, and don't get quieter.
-const CALM := 5.0
+const CALM := 4.0
 
 ## `versions`: how many files there are, ending in _1, _2 and so on. One is picked at random.
 ## `most`: how many can be heard at once. After that, a new one replaces the oldest.
@@ -41,7 +41,7 @@ const ALL: Dictionary[String, Dictionary] = {
 }
 
 ## From 0 to 1. Kept between games, like `muted`. Change them with set_volume() and set_muted().
-static var volume := 0.8
+static var volume := 0.7
 static var muted := false
 static var _playing: Sounds
 
