@@ -67,6 +67,18 @@ loadout_next={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":69), Object(InputEventJoypadButton,"device":-1,"button_index":14)]
 }
+next_level={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":78), Object(InputEventJoypadButton,"device":-1,"button_index":11)]
+}
+previous_level={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":66), Object(InputEventJoypadButton,"device":-1,"button_index":12)]
+}
+level_type={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":84), Object(InputEventJoypadButton,"device":-1,"button_index":13)]
+}
 pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":4194305), Object(InputEventKey,"device":-1,"physical_keycode":80), Object(InputEventJoypadButton,"device":-1,"button_index":6)]

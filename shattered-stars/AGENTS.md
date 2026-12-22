@@ -36,7 +36,7 @@ Run the smoke test after changing scripts or scenes. It opens every room and exi
 - `scripts/enemy.gd`: shared enemy behaviour. Each type extends it and fills in `_act()`.
 - `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
 - `scripts/arena.gd` is arena mode, and `loadouts/` holds the guns it offers. See "Arena" in the README.
-- `levelgen/`: makes levels from settings and a seed, with a 2D viewer. Not used by the game yet. See its README.
+- `levelgen/`: makes levels from settings and a seed, with a 2D viewer. `scripts/generated_level.gd` plays one: `--room=generated`. See its README.
 - `design/enemies.md`: proposed enemy roster. Only the chaser (Clawer) and shooter (Rifleman) exist, plus a turret that is not in it.
 - `art/PROMPT.md`: **read this first for any art, model, texture, shader or effects work.** It describes the look to match and Phil's feedback so far. The look is a stand-in and only exists in the test scene in `art/`.
 - `assets/STYLE.md`: notes on the models the game uses today. For new art, `art/PROMPT.md` replaces it.

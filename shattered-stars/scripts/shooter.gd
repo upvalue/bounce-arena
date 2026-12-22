@@ -37,5 +37,4 @@ func _act(target: Player, delta: float) -> void:
 	var gap := offset.length() - preferred_distance
 	if can_see and absf(gap) < 1.0:
 		return
-	var toward := 1.0 if gap > 0.0 or not can_see else -1.0
-	_walk(offset * toward, delta)
+	_walk(_way_to(target) if gap > 0.0 or not can_see else -offset, delta)

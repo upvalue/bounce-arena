@@ -1,6 +1,6 @@
 # Level generator
 
-Makes a floor plan from a set of rules and a seed. The same two always give the same level. The game doesn't use it yet.
+Makes a floor plan from a set of rules and a seed. The same two always give the same level. To play one, see "Generated levels" in the main README.
 
     godot --path . res://levelgen/viewer.tscn
 
@@ -43,6 +43,8 @@ Green is the start and red the exit. Grey rooms are on the shortest way between 
 The generator also keeps a way at least 4 m wide between all of a room's doorways.
 
 ## For the 3D step
+
+Generated levels are playable now, but only with plain blocks. To use the ship and goblin pieces:
 
 - Partitions and pillars need new pieces, as the ship set only has walls that face one way.
 - Light can't be worked out ahead of time as in the cathedral scene in `art/hifi/`. The ship pieces use ordinary Godot lights, which suit generated rooms.

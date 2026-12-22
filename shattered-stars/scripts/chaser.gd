@@ -18,5 +18,6 @@ func _act(target: Player, delta: float) -> void:
 			target.take_damage(damage)
 			$Visual.attack()
 		return
-	_face(offset)
-	_walk(offset, delta)
+	var way := _way_to(target)
+	_face(way)
+	_walk(way, delta)

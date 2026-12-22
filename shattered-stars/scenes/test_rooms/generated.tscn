@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="room"]
+[ext_resource type="Script" path="res://scripts/generated_level.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/level_walls.gd" id="walls"]
+[ext_resource type="PackedScene" path="res://scenes/arena/scrubber.tscn" id="scrubber"]
+[ext_resource type="PackedScene" path="res://scenes/arena/guard.tscn" id="guard"]
+[ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="turret"]
+[ext_resource type="PackedScene" path="res://art/hifi/models/marine.glb" id="marine"]
+[ext_resource type="Material" path="res://assets/materials/deck.tres" id="deck"]
+[ext_resource type="Material" path="res://assets/materials/panel.tres" id="panel"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.012, 0.012, 0.018, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.74, 0.88, 1)
+ambient_light_energy = 0.5
+
+[node name="Generated" instance=ExtResource("room")]
+script = ExtResource("script")
+turret_scene = ExtResource("turret")
+title = "Generated level"
+spawn_scenes = Array[PackedScene]([ExtResource("scrubber"), ExtResource("scrubber"), ExtResource("guard")])
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("env")
+
+[node name="Sun" parent="." index="1"]
+light_energy = 0.6
+
+[node name="Walls" parent="." index="2"]
+script = ExtResource("walls")
+floor_material = ExtResource("deck")
+wall_material = ExtResource("panel")
+
+[node name="Visual" parent="Player" index="1"]
+model = ExtResource("marine")
+
+[node name="Keys" type="Label" parent="HUD" index="2"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -60.0
+offset_bottom = -20.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "N / B or D-pad up / down: other levels    T or D-pad left: ship or goblin layout"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[editable path="Player"]

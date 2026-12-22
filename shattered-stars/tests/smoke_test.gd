@@ -7,6 +7,7 @@ const CHASER := preload("res://scenes/chaser.tscn")
 const SHOOTER := preload("res://scenes/shooter.tscn")
 const TURRET := preload("res://scenes/turret.tscn")
 const ARENA := "res://scenes/test_rooms/arena.tscn"
+const GENERATED := "res://scenes/test_rooms/generated.tscn"
 
 var failures := 0
 
@@ -24,6 +25,7 @@ func _run() -> void:
 	await _test_turret()
 	await _test_walking_round_cover()
 	await _test_arena()
+	await _test_generated_level()
 	await _test_full_game()
 	await _test_pausing()
 	await _test_debug_options()
@@ -192,6 +194,52 @@ func _test_arena() -> void:
 	await _press_key(KEY_R)
 	_check(current_scene.player.fire_interval == current_scene.loadouts[-1].fire_interval,
 			"restarting keeps the loadout")
+
+
+func _test_generated_level() -> void:
+	for rules: String in LevelRules.find():
+		GeneratedLevel._rules = rules
+		GeneratedLevel._seed = 3
+		var level: GeneratedLevel = await _open(GENERATED)
+		var name := "%s level" % rules
+		await _steps(60)
+		_check(not level.enemies().is_empty() and level.enemies().all(func(enemy: Enemy) -> bool:
+				return enemy.asleep), "%s has enemies, waiting" % name)
+		level.player.health = 10000
+
+		# an enemy at the far end has to find its way through every room to the player
+		var chaser: Enemy = level.add_enemy(CHASER, level._exit_at)
+		chaser.paths = level._paths
+		chaser.speed = 9.0
+		for i in 60 * 60:
+			await _steps(1)
+			if chaser.global_position.distance_to(level.player.global_position) < 2.0:
+				break
+		_check(chaser.global_position.distance_to(level.player.global_position) < 2.0,
+				"%s: enemy walks from the exit to the start" % name)
+		chaser.queue_free()
+
+		# walk the player to the exit the same way an enemy would
+		var paths := LevelPaths.new(level._level_walls)
+		level.player.set_physics_process(false)
+		var woke := false
+		for i in 60 * 60:
+			var way := paths.way(level.player, level._exit_at)
+			level.player.velocity = way.normalized() * 9.0
+			level.player.move_and_slide()
+			await _steps(1)
+			for enemy in level.enemies():
+				if not enemy.asleep:
+					woke = true
+					enemy.take_damage(99) # out of the way, since bodies block the path
+			if level.finished:
+				break
+		_check(woke, "%s: enemies wake when their room is entered" % name)
+		_check(level.finished and level.player.is_alive(), "%s: reaching the exit ends it" % name)
+		await _press_key(KEY_R)
+		_check(current_scene.layout.seed_used == 4, "%s: restarting afterwards moves on to the next" % name)
+		await _press_key(KEY_B)
+		_check(current_scene.layout.seed_used == 3, "%s: B goes back a level" % name)
 
 
 func _test_full_game() -> void:

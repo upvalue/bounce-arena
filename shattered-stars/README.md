@@ -45,6 +45,22 @@ A room for quickly trying loadouts. Enemies and turrets keep arriving, and the f
 - **Enemies:** set `Spawn Scenes`, `Spawn Every`, `Max Enemies` and `Max Turrets` on the arena's root node in `scenes/test_rooms/arena.tscn`. Turrets appear at the markers under `TurretSpots`.
 - **Look:** the enemies are the ship robots in `assets/factions/ship/`. The player, floor and walls use `art/hifi/` as placeholders, through the materials in `assets/materials/`. To swap a character, set `Model` on its `Visual` node (`scenes/arena/` has the arena's enemies). A turret model needs a part named `Head`, which turns.
 
+## Generated levels
+
+A level made by the generator in `levelgen/`, built from plain blocks with the arena's enemies in it. Get from the start on the left to the exit on the right, marked by a red disc. Enemies wait until you enter their room or hit one of them. Purple discs in side rooms give back health.
+
+    godot --path . -- --room=generated --seed=5 --rules=goblins
+
+Without `--seed` and `--rules` it starts with the spaceship, seed 1. On the web, use `?room=generated&seed=5&rules=goblins`.
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Next or previous seed | N / B | D-pad up / down |
+| Ship or goblin layout | T | D-pad left |
+| Same level again | R | |
+
+Finishing a level moves on to the next seed. `scripts/generated_level.gd` places the enemies, `scripts/level_walls.gd` builds the blocks, and `scripts/level_paths.gd` helps enemies find their way.
+
 ## Test rooms
 
 Any room can be played by itself:
@@ -57,6 +73,7 @@ Any room can be played by itself:
 | Test room         | What it is for                                       |
 |-------------------|------------------------------------------------------|
 | `bounce_room`     | Bouncing bullets against two shooters and a chaser   |
+| `generated`       | A generated level, described above                   |
 | `target_practice` | No enemies, for getting the feel of moving and shots |
 
 To make a new one:

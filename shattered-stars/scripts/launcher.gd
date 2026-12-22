@@ -8,7 +8,7 @@ const MENU := "res://scenes/room_menu.tscn"
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS # the room list also opens while paused
-	var wanted := _requested_room()
+	var wanted := LaunchOptions.read("room")
 	if wanted.is_empty():
 		return
 	var rooms := RoomList.find()
@@ -27,14 +27,3 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open_room_list() -> void:
 	get_tree().change_scene_to_file(MENU)
-
-
-func _requested_room() -> String:
-	if OS.has_feature("web"):
-		var value: Variant = JavaScriptBridge.eval(
-				"new URLSearchParams(location.search).get('room') || ''")
-		return value if value is String else ""
-	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--room="):
-			return argument.trim_prefix("--room=")
-	return ""
