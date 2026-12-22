@@ -1,0 +1,10 @@
+{
+  "name": "Diagonal wall",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_structure.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "Cuts a room's corner at 45 degrees, floor included. The room is towards front right."
+}

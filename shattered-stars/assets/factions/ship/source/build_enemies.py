@@ -117,8 +117,8 @@ def scrubber():
 
 
 start()
-surface("paint", "3e2417", "74432a", .1, .6, bare=("5c5a55", .9, .42), wear=1., rust=.45, dirt=1.1)  # worn orange service paint
-surface("shell", "35373a", "66675f", .35, .55, bare=("85857d", .9, .36), wear=1., rust=.3, dirt=1.1)
+surface("paint", "4a2a18", "8a4e2e", .1, .6, bare=("5c5a55", .9, .42), wear=1., rust=.45, dirt=1.1)  # worn orange service paint
+surface("shell", "3c3e40", "74756c", .35, .55, bare=("85857d", .9, .36), wear=1., rust=.3, dirt=1.1)
 surface("wire", "401a12", "6a2c1c", 0, .6, wear=0, rust=0, bumps=.2)
 surface("blade", "585c5e", "9a9e9e", .9, .28, wear=.5, rust=.3)
 surface("eye", "1c0c04", "2c1408", 0, .3, wear=0, rust=0, dirt=0, glow=("e8560e", 1.))

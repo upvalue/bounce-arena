@@ -1,0 +1,10 @@
+{
+  "name": "Floor with warning edge",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_structure.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "The stripe is along the front. Use it at doors."
+}

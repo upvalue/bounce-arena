@@ -1,0 +1,10 @@
+{
+  "name": "Wall terminal",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "A free-standing public screen."
+}

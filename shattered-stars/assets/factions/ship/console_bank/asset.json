@@ -1,0 +1,10 @@
+{
+  "name": "Command station",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "Curved desk for the middle of a control room."
+}

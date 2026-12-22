@@ -1,0 +1,10 @@
+{
+  "name": "Outer corner",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_structure.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "For a wall that sticks out into the room. Faces front and right."
+}

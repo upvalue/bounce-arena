@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/corner_in/corner_in.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="box0"]
+size = Vector3(0.8, 2, 0.8)
+
+[node name="CornerIn" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+position = Vector3(0.6, 1, -0.6)
+shape = SubResource("box0")

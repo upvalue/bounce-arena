@@ -1,0 +1,10 @@
+{
+  "name": "Loose wreckage",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "Lies flat, so it doesn't block anything."
+}

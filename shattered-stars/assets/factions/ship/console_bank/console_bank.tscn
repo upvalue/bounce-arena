@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/console_bank/console_bank.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="box0"]
+size = Vector3(2.2, 2, 1)
+
+[sub_resource type="BoxShape3D" id="box1"]
+size = Vector3(0.9, 2, 1.1)
+
+[sub_resource type="BoxShape3D" id="box2"]
+size = Vector3(0.9, 2, 1.1)
+
+[node name="ConsoleBank" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0.05)
+shape = SubResource("box0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+position = Vector3(1.35, 1, -0.35)
+shape = SubResource("box1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+position = Vector3(-1.35, 1, -0.35)
+shape = SubResource("box2")

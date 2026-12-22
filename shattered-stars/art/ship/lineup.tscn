@@ -28,6 +28,7 @@ light_energy = 1.1
 shadow_enabled = true
 
 [node name="Floor" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.01, 0)
 mesh = SubResource("floor")
 surface_material_override/0 = SubResource("grey")
 

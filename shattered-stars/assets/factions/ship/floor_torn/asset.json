@@ -1,0 +1,10 @@
+{
+  "name": "Torn floor",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_structure.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "A plate has blown out. Looks like a hole, but nothing falls in."
+}

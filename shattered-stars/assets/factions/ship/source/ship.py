@@ -166,24 +166,74 @@ def common():
 
 
 # ------------------------------------------------------------------ baking and saving
-def meshes(roots):
-    return [o for r in roots for o in (r, *r.children_recursive) if o.type == "MESH"]
+def meshes(roots, clear=False):
+    """The solid meshes, or with clear=True the see-through ones, which are not baked."""
+    return [o for r in roots for o in (r, *r.children_recursive) if o.type == "MESH" and bool(o.get("clear")) == clear]
 
 
-def unwrap(obs, size):
+def trim(roots, below=.02):
+    """Drops faces that rest on the floor and can never be seen."""
+    for o in meshes(roots):
+        bm = bmesh.new(); bm.from_mesh(o.data); m = o.matrix_world
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.9 and (m @ f.calc_center_median()).z < below], context="FACES")
+        bm.to_mesh(o.data); bm.free()
+
+
+def drop_hidden(roots, ground=True):
+    """Removes faces buried inside other parts, so no triangles or picture space go to waste."""
+    import random
+    from mathutils.bvhtree import BVHTree
+    rnd = random.Random(1); rays = []
+    while len(rays) < 40:
+        v = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized(); rays.append(v)
+    before = after = 0
+    for r in roots:
+        obs = meshes([r]); verts, faces = [], []
+        for o in obs:
+            n = len(verts); verts += [o.matrix_world @ v.co for v in o.data.vertices]; faces += [[n + i for i in p.vertices] for p in o.data.polygons]
+        if ground:
+            n = len(verts); verts += [Vector((x, y, -.45)) for x, y in ((-9, -9), (9, -9), (9, 9), (-9, 9))]; faces.append([n, n + 1, n + 2, n + 3])
+        tree = BVHTree.FromPolygons(verts, faces)
+        for o in obs:
+            m = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); gone = []
+            for f in bm.faces:
+                nor = (m.to_3x3() @ f.normal).normalized(); c = f.calc_center_median(); seen = False
+                spots = [c] + [c.lerp(v.co, .93) for v in f.verts]
+                for _ in range(min(80, int(f.calc_area() * 300))):  # big faces may show only in part
+                    a, b = sorted((rnd.random(), rnd.random())); q = rnd.randrange(len(f.verts)); spots.append(c * a + f.verts[q].co * (b - a) + f.verts[q - 1].co * (1 - b))
+                for p in spots:
+                    p = m @ p + nor * .002
+                    if any(tree.ray_cast(p, d if d.dot(nor) > 0 else -d)[0] is None for d in rays): seen = True; break
+                if not seen: gone.append(f)
+            before += len(bm.faces); after += len(bm.faces) - len(gone)
+            bmesh.ops.delete(bm, geom=gone, context="FACES"); bm.to_mesh(o.data); bm.free()
+    print("HIDDEN faces dropped: %d of %d" % (before - after, before))
+
+
+def shrink(obs, sizes):
+    """Gives surfaces nobody looks at closely a smaller share of the picture. sizes: material -> scale."""
+    for o in obs:
+        small = {i: sizes[m.name] for i, m in enumerate(o.data.materials) if m.name in sizes}; uv = o.data.uv_layers.active.data
+        for f in o.data.polygons:
+            if f.material_index in small:
+                for i in f.loop_indices: uv[i].uv *= small[f.material_index]
+
+
+def unwrap(obs, size, sizes):
     bpy.ops.object.select_all(action="DESELECT")
     for o in obs: o.select_set(True)
     bpy.context.view_layer.objects.active = obs[0]
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0, area_weight=0)
     bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale()
+    bpy.ops.object.mode_set(mode="OBJECT"); shrink(obs, sizes); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=8 / size, shape_method="CONCAVE" if not QUICK else "AABB")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def bake(sheet, roots, size=1024, ground=(), density=None):
+def bake(sheet, roots, size=1024, ground=(), sizes={}):
     """roots: the finished models. ground: those that stand on a floor and should be shaded by it."""
-    obs = meshes(roots); unwrap(obs, size)
+    obs = meshes(roots); unwrap(obs, size, sizes)
     # a joined copy with the models set apart, so they don't shade one another
     side = math.ceil(len(roots) ** .5); copies, spare = [], []
     bpy.context.view_layer.update()
@@ -238,12 +288,12 @@ def write_material(sheet, glows):
     out = ['[gd_resource type="ORMMaterial3D" format=3]\n']
     out += ['[ext_resource type="Texture2D" path="%s_%s.png" id="%s"]' % (T, a, a) for a, _ in maps]
     out += ['\n[resource]', 'resource_name = "%s"' % sheet, 'texture_filter = 5', 'normal_enabled = true', 'normal_scale = 1.0', 'ao_light_affect = 0.45'] + ['%s = ExtResource("%s")' % (b, a) for a, b in maps]
-    if glows: out += ['emission_enabled = true', 'emission_energy_multiplier = 1.4']
+    if glows: out += ['emission_enabled = true', 'emission_energy_multiplier = 1.0']
     path = os.path.join(SHARED, sheet + ".tres")
     if not os.path.exists(path):  # edited by hand in Godot after the first run
         open(path, "w").write("\n".join(out) + "\n")
     for a, _ in maps:  # compressed on the graphics card, with smaller copies for distance
-        settings(os.path.join(SHARED, "%s_%s.png" % (sheet, a)), "texture", {"compress/mode": 2, "compress/normal_map": 1 if a == "normal" else 0, "mipmaps/generate": True, "process/size_limit": 256 if a == "glow" else 0, "detect_3d/compress_to": 0})
+        settings(os.path.join(SHARED, "%s_%s.png" % (sheet, a)), "texture", {"compress/mode": 2, "compress/normal_map": 1 if a == "normal" else 0, "mipmaps/generate": True, "process/size_limit": {"glow": 512, "surface": 1024}.get(a, 0), "detect_3d/compress_to": 0})
 
 
 def settings(path, importer, params):
@@ -263,10 +313,12 @@ def save(root, name, sheet, title, kind, notes="", solid=None):
         bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()
         for p in o.data.polygons: p.material_index = 0
         o.data.calc_loop_triangles(); tris += len(o.data.loop_triangles)
+    for o in meshes([root], True):
+        o.data.materials.clear(); o.data.materials.append(bpy.data.materials.get("ship_glass") or bpy.data.materials.new("ship_glass"))
     folder = os.path.join(FACTION, name); os.makedirs(folder, exist_ok=True)
     m.name = sheet; kit.MODELS = folder; kit.export([root, *root.children_recursive], name); m.name = "SHEET_" + sheet
     settings(os.path.join(folder, name + ".glb"), "scene", {"meshes/generate_lods": True, "animation/import": False,
-             "_subresources": {"materials": {sheet: {"use_external/enabled": True, "use_external/path": RES + "materials/%s.tres" % sheet}}}})
+             "_subresources": {"materials": {n: {"use_external/enabled": True, "use_external/path": RES + "materials/%s.tres" % n} for n in [sheet] + ["ship_glass"] * bool(meshes([root], True))}}})
     write_scene(folder, name, solid)
     path = os.path.join(folder, "asset.json"); old = json.load(open(path)) if os.path.exists(path) else {}
     data = dict(name=title, faction="ship", type=kind, source="source/" + os.path.basename(sys.argv[sys.argv.index("-P") + 1]), made_by="Claude, Blender script",
@@ -280,7 +332,10 @@ def write_scene(folder, name, solid):
     (x, y, wide, deep). Every box is 2 m tall, so a bullet at 1.2 m always bounces off it."""
     title = "".join(w.capitalize() for w in name.split("_")); path = os.path.join(folder, name + ".tscn")
     out = ['[gd_scene format=3]\n', '[ext_resource type="PackedScene" path="%s%s/%s.glb" id="model"]\n' % (RES, name, name)]
-    if not solid:
+    if solid == "diagonal":
+        out += ['[sub_resource type="BoxShape3D" id="box"]\nsize = Vector3(2.83, 2, 0.8)\n', '[node name="%s" type="StaticBody3D"]\ncollision_mask = 0\n' % title, '[node name="Model" parent="." instance=ExtResource("model")]\n',
+                '[node name="Shape" type="CollisionShape3D" parent="."]\nposition = Vector3(-0.283, 1, 0.283)\nrotation = Vector3(0, -0.7853982, 0)\nshape = SubResource("box")\n']
+    elif not solid:
         out += ['[node name="%s" instance=ExtResource("model")]' % title]
     else:
         boxes = solid if isinstance(solid, list) else [(0, 0, *solid)]
@@ -293,6 +348,11 @@ def write_scene(folder, name, solid):
 def empty(name, parent=None, loc=(0, 0, 0)):
     o = bpy.data.objects.new(name, None); bpy.context.scene.collection.objects.link(o); o.parent, o.location = parent, loc
     return o
+
+
+def clear(k, name, parent):
+    """A see-through part, made with its own Kit."""
+    o = k.object(name, parent); o["clear"] = True; return o
 
 
 def start():
