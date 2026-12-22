@@ -67,7 +67,7 @@ nodes with these exact names.
 | `mite` | 0.8 m | `LegsA`, `LegsB` (swing opposite ways about the upright axis to scuttle) |
 | `scrubber` | 1.1 m | `SawL`, `SawR`, `Lamp` |
 | `minelayer` | 1.4 m | `Drum` (turns about the upright axis as it drops one), `Drop` (empty: where the bomb appears) |
-| `bomb` | 0.6 m | `Lamp` (scale it or hide it to blink) |
+| `bomb` | 0.8 m | `Lamp` (scale it or hide it to blink) |
 | `walking_bomb` | 1.3 m tall | `LegL`, `LegR` (swing forward and back), `Lamp` |
 | `rammer` | 1.5 m | `Ram` (slides back along +Z while it warns), `WheelL`, `WheelR` (roll about the sideways axis) |
 | `hauler` | 3 x 4 m | `Plough`, `HatchL`, `HatchR` (swing up about the front-to-back axis), `Engine`, `Drop` |

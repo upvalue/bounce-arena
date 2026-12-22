@@ -1,0 +1,10 @@
+{
+  "name": "Robot factory arena",
+  "faction": "ship",
+  "type": "structure",
+  "source": "../../../art/ship/make_arena.gd",
+  "made_by": "Claude, Godot script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "Loaded by waves with faction ship. Only the four pieces of cover have collision."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Assembly cell",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_factory.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "Cover, 2.5 x 2.5 m. Two arms building a guard."
+}

@@ -55,11 +55,11 @@ def mite():
 
 
 def bomb():
-    root = empty("Bomb"); k = Kit(); bombshell(k, (0, 0, .24), .25)
+    root = empty("Bomb"); k = Kit(); bombshell(k, (0, 0, .30), .32)  # large for its kind: it has to be spotted in a crowd
     for i in range(3):
-        t = i * math.tau / 3 + .5; f = Vector((math.cos(t), math.sin(t), 0)); k.rod(f * .20 + Vector((0, 0, .16)), f * .33 + Vector((0, 0, .02)), .028, "steel", 6); k.lathe(f * .33, [(.06, 0), (.05, .03)], "dark", 8)
+        t = i * math.tau / 3 + .5; f = Vector((math.cos(t), math.sin(t), 0)); k.rod(f * .26 + Vector((0, 0, .20)), f * .41 + Vector((0, 0, .02)), .035, "steel", 6); k.lathe(f * .41, [(.075, 0), (.06, .035)], "dark", 8)
     k.object("BombShell", root)
-    lamp = empty("Lamp", root, (0, 0, .45)); k = Kit(); k.lathe((0, 0, 0), [(.085, 0), (.085, .035), (.05, .065)], "eye", 14); k.object("BombLamp", lamp)
+    lamp = empty("Lamp", root, (0, 0, .57)); k = Kit(); k.lathe((0, 0, 0), [(.12, 0), (.12, .045), (.07, .085)], "eye", 14); k.object("BombLamp", lamp)
     return root
 
 

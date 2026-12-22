@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/floor_charger/floor_charger.glb" id="model"]
+
+[node name="FloorCharger" instance=ExtResource("model")]
