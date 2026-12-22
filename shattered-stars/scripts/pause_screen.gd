@@ -85,7 +85,7 @@ func _fill_menu() -> void:
 		_wave_chosen = _arena.wave_number
 		_fill_menu()
 		_menu.get_node("wizard_mode").grab_focus())
-	_add_button("Screenshot mode (C or Y)", _arena.get_node("ScreenshotMode").open).name = "screenshot"
+	_add_button("Screenshot mode", _arena.get_node("ScreenshotMode").open).name = "screenshot"
 	_add_button("Leave (Tab or View)", _arena.leave)
 
 

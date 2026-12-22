@@ -24,11 +24,12 @@ You fight waves of enemies in one square arena. After each wave you choose one o
 | Ability   | Right click or E    | Left trigger or left bumper   |
 | Pause     | Esc or P            | Start / Menu                  |
 | Restart   | R, once it is over  | Start / Menu, once it is over |
-| Screenshot | C (again to hide the top row too); Esc goes back | Y; B or Start goes back |
 | Leave     | Tab, when paused or over | Back / View, when paused or over |
 | Menus     | Mouse, or arrows and Enter; Esc goes back | D-pad or left stick, A; B goes back |
 
 While playtesting, R and Tab work at any time.
+
+**Screenshot mode**, on the pause screen, clears everything off the screen while the game stays frozen. Esc, Enter or a click brings the menu back, or A, B or Start on a gamepad.
 
 ## Wizard mode
 
