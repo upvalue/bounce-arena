@@ -15,6 +15,8 @@ signal failed
 
 var kills := 0
 var finished := false
+## True once there is nothing left to play, so Start restarts rather than pauses.
+var ended := false
 var _spawn_left := 0.0
 
 @onready var player: Player = $Player
@@ -42,7 +44,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_standalone() and Input.is_action_just_pressed("restart"):
+	if not is_standalone() or not Input.is_action_just_pressed("restart"):
+		return
+	# Start is both pause and restart. It only restarts once the room is over.
+	if ended or not Input.is_action_just_pressed("pause"):
 		get_tree().reload_current_scene()
 
 
@@ -95,6 +100,7 @@ func _on_enemy_killed() -> void:
 	if spawn_every <= 0.0 and enemies().is_empty() and not finished:
 		finished = true
 		if is_standalone():
+			ended = true
 			show_message("Room cleared\n\nR or Start: play again\nTab or View: room list")
 		cleared.emit()
 
@@ -104,6 +110,7 @@ func _on_player_died() -> void:
 		return
 	finished = true
 	if is_standalone():
+		ended = true
 		show_message("You died\n\nR or Start: try again\nTab or View: room list")
 	failed.emit()
 

@@ -39,7 +39,7 @@ func _on_room_cleared() -> void:
 		_end_run("You made it\n\nR or Start: new run")
 		return
 	room.show_message("Room cleared")
-	await get_tree().create_timer(ROOM_PAUSE).timeout
+	await get_tree().create_timer(ROOM_PAUSE, false).timeout
 	if is_inside_tree() and room.player.is_alive():
 		_next_room()
 	elif is_inside_tree():
@@ -52,4 +52,5 @@ func _on_room_failed() -> void:
 
 func _end_run(message: String) -> void:
 	_run_over = true
+	room.ended = true
 	room.show_message(message)

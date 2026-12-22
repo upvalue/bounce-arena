@@ -19,10 +19,11 @@ That plays the full game: a few rooms in order, with health carried between them
 | Move      | WASD or arrows      | Left stick                    |
 | Aim       | Mouse               | Right stick                   |
 | Shoot     | Left click or Space | Right trigger or right bumper |
-| Restart   | R                   | Start / Menu                  |
+| Pause     | Esc or P            | Start / Menu                  |
+| Restart   | R                   | Start / Menu, once it is over |
 | Room list | Tab                 | Back / View                   |
 
-In a single room, restart works at any time. In the full game it works once the run is over.
+In a single room, R restarts at any time except while paused. In the full game, restart works once the run is over.
 
 ## Test rooms
 

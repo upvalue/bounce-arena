@@ -7,6 +7,7 @@ const MENU := "res://scenes/room_menu.tscn"
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS # the room list also opens while paused
 	var wanted := _requested_room()
 	if wanted.is_empty():
 		return

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/bullets.gd" id="bullets"]
 [ext_resource type="Script" path="res://scripts/follow_camera.gd" id="camera"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/pause_screen.gd" id="pause_screen"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -58,5 +59,31 @@ anchor_bottom = 1.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseScreen" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 2
+visible = false
+script = ExtResource("pause_screen")
+
+[node name="Dim" type="ColorRect" parent="PauseScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Label" type="Label" parent="PauseScreen"]
+anchor_right = 1.0
+anchor_bottom = 0.5
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+text = "Paused
+
+Esc, P or Start: resume
+Tab or View: room list"
 horizontal_alignment = 1
 vertical_alignment = 1

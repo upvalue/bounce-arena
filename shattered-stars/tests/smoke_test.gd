@@ -19,6 +19,7 @@ func _run() -> void:
 	await _test_bouncing()
 	await _test_enemy_bullets()
 	await _test_full_game()
+	await _test_pausing()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -130,6 +131,71 @@ func _test_full_game() -> void:
 	Input.action_release("restart")
 	await _steps(3)
 	_check(current_scene.room_index == 0, "dying starts a new run")
+
+
+func _test_pausing() -> void:
+	var room := await _open(PRACTICE)
+	var chaser: Enemy = room.add_enemy(CHASER, Vector3(4, 0, 3))
+	chaser.start_delay = 0.0
+	room.bullets.fire(room.player, Vector3.RIGHT, 14.0, 1)
+	await _steps(5)
+	await _press_start()
+	_check(paused and room.get_node("PauseScreen").visible, "Start pauses")
+	var chaser_at := chaser.global_position
+	var bullet_at: Vector3 = room.bullets.live[0].position
+	await _steps(30)
+	_check(chaser.global_position == chaser_at and room.bullets.live[0].position == bullet_at,
+			"enemies and bullets stop while paused")
+	await _press_start()
+	await _steps(5)
+	_check(not paused and not room.get_node("PauseScreen").visible, "Start resumes")
+	_check(current_scene == room, "Start doesn't restart mid-room")
+	_check(chaser.global_position != chaser_at, "enemies move again after resuming")
+
+	await _press_key(KEY_ESCAPE)
+	_check(paused, "Esc pauses")
+	await _press_key(KEY_TAB)
+	_check(not paused and current_scene.name == "RoomMenu", "room list opens from pause")
+
+	room = await _open(PRACTICE)
+	room.player.take_damage(99)
+	await _steps(3)
+	await _press_start()
+	_check(not paused and current_scene.player.is_alive(), "Start restarts after dying")
+
+	var game := await _open("res://scenes/game.tscn")
+	for enemy: Enemy in game.room.enemies():
+		enemy.take_damage(99)
+	await _steps(5)
+	await _press_key(KEY_P)
+	await _steps(120)
+	_check(paused and game.room_index == 0, "next room waits while paused")
+	await _press_key(KEY_P)
+	await _steps(100)
+	_check(game.room_index == 1, "next room starts after resuming")
+	game.room.player.take_damage(99)
+	await _steps(3)
+	await _press_start()
+	_check(not paused and current_scene.room_index == 0, "Start begins a new run after dying")
+
+
+func _press_start() -> void:
+	for down in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = JOY_BUTTON_START
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _steps(3)
+
+
+func _press_key(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = down
+		Input.parse_input_event(event)
+		await _steps(3)
 
 
 func _open(scene: String) -> Node:
