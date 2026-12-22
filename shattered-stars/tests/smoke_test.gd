@@ -1,0 +1,149 @@
+extends SceneTree
+## Plays rooms and the full game with simulated input and checks the basics work.
+## See "Testing" in the README for how to run it.
+
+const PRACTICE := "res://scenes/test_rooms/target_practice.tscn"
+const CHASER := preload("res://scenes/chaser.tscn")
+const SHOOTER := preload("res://scenes/shooter.tscn")
+
+var failures := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	await _test_every_room_runs()
+	await _test_moving_and_shooting()
+	await _test_bouncing()
+	await _test_enemy_bullets()
+	await _test_full_game()
+	print("%d failure(s)" % failures)
+	quit(1 if failures > 0 else 0)
+
+
+func _test_every_room_runs() -> void:
+	var rooms := RoomList.find()
+	_check(rooms.has("bounce_room") and rooms.has("room_1"), "room list finds both folders")
+	for room_name in rooms:
+		var room := await _open(rooms[room_name])
+		await _steps(120)
+		_check(is_instance_valid(room) and room.player != null, "%s runs" % room_name)
+
+
+func _test_moving_and_shooting() -> void:
+	var room := await _open(PRACTICE)
+	var start: Vector3 = room.player.global_position
+	Input.action_press("move_right")
+	await _steps(20)
+	Input.action_release("move_right")
+	_check(room.player.global_position.x > start.x + 1.0, "player moves right")
+	await _steps(15)
+
+	room.player.global_position = Vector3(-6, 0, 3)
+	var chaser: Enemy = room.add_enemy(CHASER, Vector3(4, 0, 3))
+	await _steps(75)
+	_check(chaser.global_position.x < 3.5, "chaser moves toward player")
+	Input.action_press("aim_right")
+	Input.action_press("shoot")
+	await _steps(80)
+	Input.action_release("shoot")
+	Input.action_release("aim_right")
+	_check(room.kills == 1, "shooting kills an enemy")
+	_check(room.finished, "killing every enemy clears the room")
+
+	room = await _open(PRACTICE)
+	room.add_enemy(CHASER, room.player.global_position + Vector3(1.5, 0, 0))
+	await _steps(600)
+	_check(not room.player.is_alive() and room.finished, "chaser can kill the player")
+	Input.action_press("restart")
+	await _steps(3)
+	Input.action_release("restart")
+	await _steps(3)
+	_check(current_scene.player.is_alive(), "restart works in a single room")
+
+
+func _test_bouncing() -> void:
+	# The player stands 6 m from the right wall, so a straight shot comes back at them.
+	for rule: Bullets.SelfHit in [Bullets.SelfHit.AFTER_BOUNCE, Bullets.SelfHit.NEVER]:
+		var room := await _open(PRACTICE)
+		var player: Player = room.player
+		player.global_position = Vector3(3, 0, 3)
+		await _steps(2)
+		room.bullets.self_hit = rule
+		room.bullets.fire(player, Vector3.RIGHT, 14.0, 5)
+		await _steps(15)
+		_check(player.health == player.max_health, "own bullet is safe before it bounces")
+		await _steps(45)
+		if rule == Bullets.SelfHit.NEVER:
+			_check(player.health == player.max_health, "self-damage can be turned off")
+		else:
+			_check(player.health == player.max_health - room.bullets.self_damage,
+					"own bullet does self-damage after a bounce")
+
+	var room := await _open(PRACTICE)
+	room.player.global_position = Vector3(0, 0, -4)
+	room.bullets.fire(room.player, Vector3.RIGHT, 14.0, 1)
+	room.player.global_position = Vector3(0, 0, 4)
+	var most_bounces := 0
+	for i in 360:
+		await _steps(1)
+		if not room.bullets.live.is_empty():
+			most_bounces = maxi(most_bounces, room.bullets.live[0].bounces)
+	_check(most_bounces == room.bullets.max_bounces, "bullet bounces up to the limit")
+	_check(room.bullets.live.is_empty(), "bullet disappears at the end")
+
+
+func _test_enemy_bullets() -> void:
+	var room := await _open(PRACTICE)
+	room.player.global_position = Vector3(-6, 0, 3)
+	var shooter: Enemy = room.add_enemy(SHOOTER, Vector3(2, 0, 3))
+	await _steps(240)
+	_check(room.player.health < room.player.max_health, "shooter hits the player")
+	_check(shooter.health == 3, "shooter isn't hurt by its own direct shot")
+
+	room = await _open(PRACTICE)
+	room.player.global_position = Vector3(0, 0, -5)
+	var first: Enemy = room.add_enemy(SHOOTER, Vector3(-5, 0, 4))
+	var second: Enemy = room.add_enemy(SHOOTER, Vector3(0, 0, 4))
+	first.set_physics_process(false)
+	second.set_physics_process(false)
+	room.bullets.fire(first, Vector3.RIGHT, 9.0, 1)
+	await _steps(60)
+	_check(second.health == 2, "enemies can shoot each other")
+
+
+func _test_full_game() -> void:
+	var game := await _open("res://scenes/game.tscn")
+	game.room.player.set_health(7)
+	for enemy: Enemy in game.room.enemies():
+		enemy.take_damage(99)
+	await _steps(100)
+	_check(game.room_index == 1, "clearing a room starts the next one")
+	_check(game.room.player.health == 7, "health carries over")
+	_check(not game.room.is_standalone(), "room knows it is part of the full game")
+	game.room.player.take_damage(99)
+	await _steps(5)
+	Input.action_press("restart")
+	await _steps(3)
+	Input.action_release("restart")
+	await _steps(3)
+	_check(current_scene.room_index == 0, "dying starts a new run")
+
+
+func _open(scene: String) -> Node:
+	change_scene_to_file(scene)
+	await _steps(3)
+	return current_scene
+
+
+func _steps(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func _check(passed: bool, what: String) -> void:
+	print(("PASS  " if passed else "FAIL  ") + what)
+	if not passed:
+		failures += 1

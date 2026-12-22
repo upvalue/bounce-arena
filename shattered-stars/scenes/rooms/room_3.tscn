@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
+[ext_resource type="PackedScene" path="res://scenes/chaser.tscn" id="chaser"]
+[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="shooter"]
+
+[node name="Room3" instance=ExtResource("room")]
+title = "Room 3"
+
+[node name="Walls" parent="." index="2"]
+size = Vector2(24, 16)
+
+[node name="Player" parent="." index="4"]
+position = Vector3(-10, 0, 0)
+
+[node name="Cover1" parent="." instance=ExtResource("cover")]
+position = Vector3(-3, 1, 0)
+size = Vector3(1.5, 2, 5)
+
+[node name="Cover2" parent="." instance=ExtResource("cover")]
+position = Vector3(4, 1, -4)
+size = Vector3(3, 2, 1.5)
+
+[node name="Cover3" parent="." instance=ExtResource("cover")]
+position = Vector3(4, 1, 4)
+size = Vector3(3, 2, 1.5)
+
+[node name="Chaser1" parent="." instance=ExtResource("chaser")]
+position = Vector3(9, 0, -2)
+
+[node name="Chaser2" parent="." instance=ExtResource("chaser")]
+position = Vector3(9, 0, 2)
+
+[node name="Chaser3" parent="." instance=ExtResource("chaser")]
+position = Vector3(2, 0, 6)
+
+[node name="Shooter1" parent="." instance=ExtResource("shooter")]
+position = Vector3(10, 0, -6)
+
+[node name="Shooter2" parent="." instance=ExtResource("shooter")]
+position = Vector3(10, 0, 6)
+
+[node name="Shooter3" parent="." instance=ExtResource("shooter")]
+position = Vector3(3, 0, 0)

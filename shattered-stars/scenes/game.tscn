@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/room_1.tscn" id="room_1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/room_2.tscn" id="room_2"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/room_3.tscn" id="room_3"]
+
+[node name="Game" type="Node"]
+script = ExtResource("script")
+rooms = Array[PackedScene]([ExtResource("room_1"), ExtResource("room_2"), ExtResource("room_3")])

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
+
+[node name="TargetPractice" instance=ExtResource("room")]
+title = "Target practice"
+
+[node name="Walls" parent="." index="2"]
+size = Vector2(18, 12)
+
+[node name="Player" parent="." index="4"]
+position = Vector3(0, 0, 3)
+
+[node name="Cover1" parent="." instance=ExtResource("cover")]
+position = Vector3(-4, 1, -1)
+size = Vector3(2, 2, 2)
+
+[node name="Cover2" parent="." instance=ExtResource("cover")]
+position = Vector3(4, 1, -1)
+size = Vector3(2, 2, 2)

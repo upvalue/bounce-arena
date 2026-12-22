@@ -1,0 +1,35 @@
+# AGENTS.md
+
+shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce off walls, and your own can hurt you after a bounce, so you build your own bullet hell. It is a prototype. Some files still use the old name, `untitled-game`.
+
+Read `README.md` first for controls, layout and how to add rooms.
+
+## Commands
+
+    godot --path .                              # play the full game
+    godot --path . -- --room=bounce_room        # play one room
+    godot --headless --import                   # once, before the first test run
+    godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
+
+Run the smoke test after changing scripts or scenes. It opens every room and exits non-zero on failure.
+
+## Constraints
+
+- It must run in a browser and on Steam Deck: GDScript only, Compatibility renderer, single-threaded web export, no native add-ons.
+- 1 unit = 1 metre. Models face -Z with their base at y = 0.
+- Support both mouse and keyboard and gamepad for anything the player does.
+
+## Where things are
+
+- `scripts/bullets.gd`: all bullet movement, bouncing, hits and drawing. Bullets are plain data, not nodes; keep it that way.
+- `scripts/enemy.gd`: shared enemy behaviour. Each type extends it and fills in `_act()`.
+- `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
+- `design/enemies.md`: proposed enemy roster. Only the chaser (Clawer) and shooter (Rifleman) exist.
+- `assets/STYLE.md`: art direction. The note at the top supersedes the "bright toy" look.
+- `audio/README.md`: what each sound is for. Neither sounds nor models are used by the game yet.
+- `rival/`: a separate Godot project, an alternative art take kept for comparison. Not part of the game.
+
+## Generated files
+
+- `assets/models/` and `audio/sfx/` come from `assets/source/build_assets.py` and `audio/source/build_audio.py`. Edit the scripts, not the outputs.
+- `build/` is the web export and is not committed.

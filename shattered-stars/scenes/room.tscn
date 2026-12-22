@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/walls.gd" id="walls"]
+[ext_resource type="Script" path="res://scripts/bullets.gd" id="bullets"]
+[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="camera"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.09, 0.1, 0.13, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.68, 0.8, 1)
+ambient_light_energy = 0.6
+
+[node name="Room" type="Node3D"]
+script = ExtResource("room")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.0, 0.6, 0)
+shadow_enabled = true
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("walls")
+
+[node name="Bullets" type="MultiMeshInstance3D" parent="." groups=["bullets"]]
+physics_interpolation_mode = 2
+script = ExtResource("bullets")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+physics_interpolation_mode = 2
+current = true
+fov = 45.0
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Stats" type="Label" parent="HUD"]
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 632.0
+offset_bottom = 144.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+
+[node name="Message" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1

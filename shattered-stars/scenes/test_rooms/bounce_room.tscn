@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/room.tscn" id="room"]
+[ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
+[ext_resource type="PackedScene" path="res://scenes/chaser.tscn" id="chaser"]
+[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="shooter"]
+
+[node name="BounceRoom" instance=ExtResource("room")]
+title = "Bounce room"
+
+[node name="Walls" parent="." index="2"]
+size = Vector2(20, 14)
+
+[node name="Player" parent="." index="4"]
+position = Vector3(-7, 0, 0)
+
+[node name="Cover1" parent="." instance=ExtResource("cover")]
+position = Vector3(0, 1, -3)
+size = Vector3(2.5, 2, 2.5)
+
+[node name="Cover2" parent="." instance=ExtResource("cover")]
+position = Vector3(1, 1, 4)
+size = Vector3(4, 2, 1.5)
+
+[node name="Chaser1" parent="." instance=ExtResource("chaser")]
+position = Vector3(7, 0, 0)
+
+[node name="Shooter1" parent="." instance=ExtResource("shooter")]
+position = Vector3(7, 0, -5)
+
+[node name="Shooter2" parent="." instance=ExtResource("shooter")]
+position = Vector3(7, 0, 5)
