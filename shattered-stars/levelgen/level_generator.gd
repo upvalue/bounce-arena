@@ -2,10 +2,11 @@ class_name LevelGenerator
 extends RefCounted
 ## Turns a set of LevelRules and a seed into a LevelLayout. The same two always give the same level.
 ##
-## 1. Put down a room, then keep joining new rooms to the ones already there. Rooms sit back to back
-##    with a doorway through the wall, so hallways only appear where the rules ask for them.
-## 2. Open extra doorways between rooms that ended up close together, to make circuits.
-## 3. Pick the start and exit as the two rooms furthest apart.
+## 1. Build the main path: a room at the left end, then one room after another until the right end.
+##    Rooms sit back to back with a doorway through the wall, so hallways only appear where the rules
+##    ask for them.
+## 2. Join side rooms on wherever there is space above, below and between.
+## 3. Open extra doorways between rooms that ended up close together, to make circuits.
 ## 4. Arrange partitions, pillars and cover inside each room.
 ##
 ## Each step has its own random numbers, so changing what goes inside rooms leaves the rooms alone.
@@ -24,12 +25,17 @@ const TRIES_PER_OUTLINE := 60
 const SPOTS_TO_COMPARE := 10
 ## Squares you can see across, wall to wall, before new rooms are steered out of line.
 const LONG_VIEW := 14
+## A main path is good enough once it ends this close to the right end.
+const CLOSE_TO_END := 6
+const PATHS_TO_TRY := 12
 
 var _rules: LevelRules
 var _plan: LevelLayout
 var _dice := RandomNumberGenerator.new()
 ## Which room each square belongs to. Hallway and doorway squares are -1.
 var _owner: Dictionary[Vector2i, int] = {}
+## Where rooms may go. Shortened to the end of the main path once that is built.
+var _space := Rect2i()
 
 
 static func generate(rules: LevelRules, level_seed: int) -> LevelLayout:
@@ -38,15 +44,13 @@ static func generate(rules: LevelRules, level_seed: int) -> LevelLayout:
 
 func _generate(rules: LevelRules, level_seed: int) -> LevelLayout:
 	_rules = rules
-	_plan = LevelLayout.new()
-	_plan.seed_used = level_seed
-	_use_dice(1)
-	_add_room(_random_outline(), Vector2i.ZERO)
-	while _plan.rooms.size() < rules.rooms and _attach_room():
+	_build_main_path(level_seed)
+	var exit_room := _plan.rooms.size() - 1
+	while _plan.rooms.size() < rules.rooms and _attach_room(false):
 		pass
 	_use_dice(2)
 	_add_circuits()
-	_choose_route()
+	_mark_route(0, exit_room)
 	for i in _plan.rooms.size():
 		_use_dice(100 + i)
 		_furnish(i)
@@ -80,6 +84,7 @@ func _random_outline() -> Outline:
 		long = maxi(long, 9)
 		short = maxi(short, 8)
 	outline.size = Vector2i(long, short) if _dice.randf() < 0.58 else Vector2i(short, long)
+	outline.size = outline.size.min(Vector2i(_rules.width, _rules.height))
 	for y in outline.size.y:
 		for x in outline.size.x:
 			outline.cells[Vector2i(x, y)] = FLOOR
@@ -152,6 +157,52 @@ func _bite_corner(outline: Outline, corner: int, bite: Vector2i) -> void:
 # --- Placing and joining rooms -----------------------------------------------------------------------
 
 
+## Tries a few paths and keeps the first that gets close to the right end, or else the longest.
+func _build_main_path(level_seed: int) -> void:
+	var best_attempt := 0
+	var best_end := -1
+	for attempt in PATHS_TO_TRY:
+		var end := _try_main_path(level_seed, attempt)
+		if end >= _rules.width - CLOSE_TO_END:
+			best_end = end
+			best_attempt = attempt
+			break
+		if end > best_end:
+			best_end = end
+			best_attempt = attempt
+	_try_main_path(level_seed, best_attempt)
+	_space.size.x = best_end
+
+
+## Returns how far right the path got.
+func _try_main_path(level_seed: int, attempt: int) -> int:
+	_plan = LevelLayout.new()
+	_plan.seed_used = level_seed
+	_owner.clear()
+	_space = Rect2i(0, 0, _rules.width, _rules.height)
+	_use_dice(1000 + attempt)
+	var first := _random_outline()
+	_add_room(first, Vector2i(0, _dice.randi_range(0, _rules.height - first.size.y)))
+	while _plan.rooms.size() < _rules.rooms and _attach_room(true):
+		if _plan.rooms[-1].area.end.x >= _rules.width - CLOSE_TO_END:
+			break
+	# the exit has to be the furthest right, so drop any rooms after the one that got there
+	var end := 0
+	for room in _plan.rooms:
+		end = maxi(end, room.area.end.x)
+	while _plan.rooms[-1].area.end.x < end:
+		_remove_last_room()
+	return end
+
+
+func _remove_last_room() -> void:
+	var room: LevelLayout.RoomPlan = _plan.rooms.pop_back()
+	var link: LevelLayout.Link = _plan.links.pop_back()
+	for cell in room.cells + _cells_in(link.area):
+		_plan.cells.erase(cell)
+		_owner.erase(cell)
+
+
 func _add_room(outline: Outline, at: Vector2i) -> void:
 	var room := LevelLayout.RoomPlan.new()
 	room.outline = outline.kind
@@ -164,23 +215,27 @@ func _add_room(outline: Outline, at: Vector2i) -> void:
 
 
 ## Joins one more room on. False if there is no space for it.
-func _attach_room() -> bool:
+## Main path rooms follow on from the last one. Others can go anywhere.
+func _attach_room(on_path: bool) -> bool:
 	# settle on a room first, then find it a place, or small rooms would win for being easier to fit
 	for attempt in OUTLINES_TO_TRY:
-		if _attach(_random_outline()):
+		if _attach(_random_outline(), on_path):
 			return true
 	return false
 
 
-func _attach(outline: Outline) -> bool:
+func _attach(outline: Outline, on_path: bool) -> bool:
 	var best_score := -INF
 	var best_at: Vector2i
 	var best_link: LevelLayout.Link
-	var middle := _middle()
 	var spots := 0
 	for attempt in TRIES_PER_OUTLINE:
-		var parent := _pick_parent()
+		var parent := _plan.rooms.size() - 1 if on_path else _dice.randi() % _plan.rooms.size()
 		var side: Vector2i = SIDES[_dice.randi() % 4]
+		if on_path:
+			side = Vector2i.RIGHT
+			if _dice.randf() < _rules.wander:
+				side = Vector2i.UP if _dice.randf() < 0.5 else Vector2i.DOWN
 		var width := _doorway_width(side, _plan.rooms[parent].area.size, outline.size)
 		var length := _connection_length()
 		var doors_out := _door_spots(_plan.cells, _plan.rooms[parent].cells, side, width)
@@ -196,8 +251,7 @@ func _attach(outline: Outline) -> bool:
 		var link := _make_link(parent, _plan.rooms.size(), out, side, width, length)
 		if not _link_fits(link, outline, at):
 			continue
-		var centre := Vector2(at) + Vector2(outline.size) / 2.0
-		var score := -centre.distance_to(middle) * lerpf(1.0, -1.0, _rules.sprawl) + _dice.randf() * 6.0
+		var score := _dice.randf() * 6.0
 		# doorways lined up across several rooms make one long view, which feels like a hallway
 		var view := _open_line(out, -side) + length + (outline.size.x if side.x != 0 else outline.size.y)
 		score -= maxi(0, view - LONG_VIEW) * 1.5
@@ -213,19 +267,6 @@ func _attach(outline: Outline) -> bool:
 	_add_room(outline, best_at)
 	_add_link(best_link)
 	return true
-
-
-func _pick_parent() -> int:
-	if _dice.randf() < _rules.sprawl * 0.7:
-		return _plan.rooms.size() - 1
-	return _dice.randi() % _plan.rooms.size()
-
-
-func _middle() -> Vector2:
-	var total := Vector2.ZERO
-	for room in _plan.rooms:
-		total += Vector2(room.area.get_center())
-	return total / _plan.rooms.size()
 
 
 ## Always narrower than both rooms, so that two of them don't run together into one long one.
@@ -292,8 +333,10 @@ func _cells_in(area: Rect2i) -> Array[Vector2i]:
 	return found
 
 
-## True if there is room for a wall on both sides of every gap.
+## True if it is inside the level's limits, with space for a wall on both sides of every gap.
 func _room_fits(outline: Outline, at: Vector2i) -> bool:
+	if not _space.encloses(Rect2i(at, outline.size)):
+		return false
 	for cell in outline.cells:
 		for y in range(-WALLS, WALLS + 1):
 			for x in range(-WALLS, WALLS + 1):
@@ -388,19 +431,7 @@ func _neighbours(room: int) -> Array[int]:
 	return found
 
 
-func _choose_route() -> void:
-	var from := 0
-	var to := 0
-	var best := -INF
-	for a in _plan.rooms.size():
-		var steps := _steps_from(a)
-		for b in steps:
-			# prefer to start somewhere small and finish somewhere big
-			var score := steps[b] * 100.0 + _plan.rooms[b].cells.size() - _plan.rooms[a].cells.size()
-			if score > best:
-				best = score
-				from = a
-				to = b
+func _mark_route(from: int, to: int) -> void:
 	var steps := _steps_from(from)
 	var here := to
 	_plan.route = [to]
@@ -414,15 +445,16 @@ func _choose_route() -> void:
 		_plan.rooms[room].role = LevelLayout.Role.ROUTE
 	_plan.rooms[from].role = LevelLayout.Role.START
 	_plan.rooms[to].role = LevelLayout.Role.EXIT
-	_plan.start = _far_corner(from)
-	_plan.exit = _far_corner(to)
+	_plan.start = _far_corner(from, Vector2i.LEFT)
+	_plan.exit = _far_corner(to, Vector2i.RIGHT)
 	for i in _plan.rooms.size():
 		if _plan.rooms[i].role == LevelLayout.Role.SIDE:
 			_plan.items.append(_far_corner(i))
 
 
 ## The square furthest from a room's doorways, but not hard against a wall if that can be helped.
-func _far_corner(room: int) -> Vector2i:
+## `towards` pulls it to one end of the room.
+func _far_corner(room: int, towards := Vector2i.ZERO) -> Vector2i:
 	var best := _plan.rooms[room].area.get_center()
 	var best_score := -INF
 	for cell in _plan.rooms[room].cells:
@@ -432,6 +464,7 @@ func _far_corner(room: int) -> Vector2i:
 		for link in _plan.links:
 			if link.from == room or link.to == room:
 				score = minf(score, Vector2(cell).distance_to(Vector2(link.area.position) + Vector2(link.area.size - Vector2i.ONE) / 2.0))
+		score += (cell.x * towards.x + cell.y * towards.y) * 2.0
 		for side in SIDES:
 			if _plan.at(cell + side) != FLOOR:
 				score -= 1.5

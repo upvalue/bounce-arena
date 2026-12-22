@@ -15,6 +15,10 @@ The viewer draws levels from above. Every rule has a slider, and nothing is kept
 
 To save a picture without using the window, add `-- --picture=/some/file.png`. It also takes `--rules=goblins`, `--seed=5`, `--count=1`, `--shots` and `--screen`.
 
+## Shape of a level
+
+Levels run from left to right, inside the `width` and `height` limits. The main path is built first, from a start room at the left end to an exit room at the right. Side rooms then fill the space above, below and between. `wander` sets how much the main path goes up and down on the way.
+
 ## What the drawing means
 
 Green is the start and red the exit. Grey rooms are on the shortest way between them, and purple rooms are off it, each with a spot for an item. White lines are thin partitions, pale squares are pillars, and brown squares are loose cover. Blue doorways were added to make circuits. One square is 2 m.
@@ -33,6 +37,7 @@ Green is the start and red the exit. Grey rooms are on the shortest way between 
 
 - Every square of floor can be reached.
 - The ship's wall pieces fit around every room. They stand on the squares outside the floor, so rooms are 4 m apart.
+- The start is in the leftmost room, the exit is in the rightmost, and the level stays inside its limits.
 - The longest stretch 6 m wide or less stays near the `longest_hallway` rule.
 
 The generator also keeps a way at least 4 m wide between all of a room's doorways.

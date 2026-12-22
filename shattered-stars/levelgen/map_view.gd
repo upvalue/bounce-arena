@@ -138,6 +138,16 @@ func _draw_route() -> void:
 
 ## The walk from start to exit, square by square and then pulled straight where nothing is in the way.
 func _find_way() -> PackedVector2Array:
+	# keep to the rooms on the route, as a side room can be just as short to walk through
+	var allowed: Dictionary[Vector2i, bool] = {}
+	for room in level.route:
+		for cell in level.rooms[room].cells:
+			allowed[cell] = true
+	for link in level.links:
+		if link.from in level.route and link.to in level.route:
+			for y in range(link.area.position.y, link.area.end.y):
+				for x in range(link.area.position.x, link.area.end.x):
+					allowed[Vector2i(x, y)] = true
 	var came_from: Dictionary[Vector2i, Vector2i] = {level.exit: level.exit}
 	var queue: Array[Vector2i] = [level.exit]
 	var next := 0
@@ -145,7 +155,7 @@ func _find_way() -> PackedVector2Array:
 		var cell := queue[next]
 		next += 1
 		for side in LevelLayout.SIDES:
-			if level.can_step(cell, side) and not came_from.has(cell + side):
+			if allowed.has(cell + side) and level.can_step(cell, side) and not came_from.has(cell + side):
 				came_from[cell + side] = cell
 				queue.append(cell + side)
 	if not came_from.has(level.start):

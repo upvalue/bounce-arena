@@ -8,15 +8,21 @@ const FOLDER := "res://levelgen/rules"
 
 @export var title := "Level"
 
+@export_group("Level")
+## The most space a level can take up. It runs from the left end to the right.
+@export_range(30, 120, 1) var width := 60
+@export_range(14, 60, 1) var height := 24
+## How much the main path goes up and down on its way across. 0 is nearly straight.
+@export_range(0, 1, 0.05) var wander := 0.45
+
 @export_group("Rooms")
-@export_range(3, 30, 1) var rooms := 11
+## The main path comes first, and the rest are side rooms around it.
+@export_range(3, 40, 1) var rooms := 12
 ## Shortest and longest side a room can have.
 @export_range(3, 10, 1) var smallest := 4
 @export_range(6, 20, 1) var largest := 13
 ## 0 is mostly small rooms, 1 is mostly large ones.
 @export_range(0, 1, 0.05) var big_rooms := 0.45
-## 0 packs rooms into a tight block, 1 strings them out.
-@export_range(0, 1, 0.05) var sprawl := 0.35
 
 @export_group("Connections")
 ## Share of connections that are a hallway. The rest are doorways straight into the next room.

@@ -4,7 +4,7 @@ extends Control
 ## To save a picture and close: add `-- --picture=/some/file.png`. Other options: --rules=goblins,
 ## --seed=5, --count=1, --shots, --screen
 
-const COUNTS: Array[int] = [1, 4, 9]
+const COUNTS: Array[int] = [1, 4, 10]
 const PANEL_WIDTH := 330
 const HELP := "Left / Right: other seeds   G: one or many\nB: test shots   V: screen size\nWith many shown, click one to open it."
 
@@ -12,7 +12,7 @@ var _files: Dictionary[String, LevelRules] = {}
 var _file := ""
 var _rules: LevelRules
 var _seed := 1
-var _count := 9
+var _count := 10
 var _show_route := true
 var _show_shots := false
 var _show_screen := false
@@ -211,7 +211,7 @@ func _input(event: InputEvent) -> void:
 	match event.keycode:
 		KEY_RIGHT: _seed_box.value += _count
 		KEY_LEFT: _seed_box.value -= _count
-		KEY_G: _set_count(9 if _count == 1 else 1)
+		KEY_G: _set_count(10 if _count == 1 else 1)
 		KEY_B: _flip("Test shots from the mouse")
 		KEY_V: _flip("What one screen shows")
 		_: return
@@ -231,7 +231,7 @@ func _set_count(count: int) -> void:
 func _refresh() -> void:
 	_next_map = 0
 	_time_spent = 0
-	_maps.columns = ceili(sqrt(_count))
+	_maps.columns = 1 if _count <= 4 else 2 # levels are much wider than they are tall
 	while _maps.get_child_count() > _count:
 		var extra := _maps.get_child(-1)
 		_maps.remove_child(extra)
@@ -284,14 +284,14 @@ func _open_one(map: LevelMapView) -> void:
 	_set_count(1)
 
 
-## Saves the maps without the settings, at a fixed size whatever the window is.
+## Saves the maps without the settings, at the same size whatever the window is.
 func _save_picture(file: String) -> void:
 	while _next_map < _count:
 		await get_tree().process_frame
 	var home := _maps.get_parent()
 	var paper := SubViewport.new()
-	paper.size = Vector2i(2400, 1600)
-	paper.size_2d_override = Vector2i(1200, 800)
+	paper.size_2d_override = Vector2i(1200, 600 if _count == 1 else 270 * ceili(float(_count) / _maps.columns))
+	paper.size = paper.size_2d_override * 2
 	paper.size_2d_override_stretch = true
 	paper.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(paper)
