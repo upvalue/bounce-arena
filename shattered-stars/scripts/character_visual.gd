@@ -154,7 +154,8 @@ func _animate_fall(delta: float) -> void:
 
 
 func _swap_model() -> void:
-	$Model.free()
+	if has_node("Model"):
+		$Model.free()
 	add_child(model.instantiate())
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():

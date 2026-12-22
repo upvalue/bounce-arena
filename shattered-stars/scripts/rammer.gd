@@ -52,13 +52,13 @@ func _act(target: Player, delta: float) -> void:
 
 ## What it does while resting.
 func _roam(target: Player, delta: float) -> void:
-	_turn_towards(target.global_position - global_position, delta)
+	_turn_towards(_way_to(target), turn_speed, delta)
 	_walk(_way_to(target), delta)
 
 
 func _aim(target: Player, delta: float) -> void:
 	var offset := target.global_position - global_position
-	var facing := _turn_towards(offset, delta)
+	var facing := _turn_towards(offset, turn_speed, delta)
 	if not _can_see(target):
 		_walk(_way_to(target), delta)
 	elif facing:
@@ -121,13 +121,6 @@ func _touches(target: Player) -> bool:
 	var local := global_transform.affine_inverse() * target.global_position
 	return absf(local.x) < half_size.x + target.hit_radius \
 			and absf(local.z) < half_size.y + target.hit_radius
-
-
-## Returns true once it faces that way.
-func _turn_towards(way: Vector3, delta: float) -> bool:
-	var wanted := atan2(-way.x, -way.z)
-	rotation.y = rotate_toward(rotation.y, wanted, deg_to_rad(turn_speed) * delta)
-	return absf(angle_difference(rotation.y, wanted)) < 0.06
 
 
 func _slide_ram(by: float, seconds: float) -> void:

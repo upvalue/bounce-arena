@@ -6,6 +6,8 @@ signal killed
 
 ## The longest it steps sideways before trying the straight way again.
 const SIDESTEP := 2.5
+## Only this many can be about to shoot at the same moment, so there is always time to read them.
+const MOST_WARNING := 4
 
 @export var speed := 3.5
 @export var health := 3
@@ -17,12 +19,16 @@ const SIDESTEP := 2.5
 @export var boss := false
 ## Breaks into pieces when killed; see scripts/wreckage.gd. Turn it off for one that dies another way.
 @export var breaks_apart := true
-## Other enemies this one lets loose, so they can be drawn once before play starts.
+## Other scenes this one lets loose, such as helpers or lobbed shells, so they can be drawn once
+## before play starts.
 @export var brings: Array[PackedScene] = []
 ## Seconds before this enemy starts to act.
 @export var start_delay := 0.8
 
 var full_health := 0
+
+## Any plates it carries, which its own shots pass through. They add themselves; see scripts/shield.gd.
+var shields: Array[RID] = []
 
 ## Which way the last bullet pushed it, so its pieces fly that way.
 var _push := Vector3.ZERO
@@ -144,8 +150,33 @@ func _can_see(target: Player) -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
+func _bullets() -> Bullets:
+	return get_tree().get_first_node_in_group("bullets")
+
+
+## For gunmen: asks to start warning, and is refused while enough others are.
+## Call _stop_warning() once it fires.
+func _start_warning() -> bool:
+	if get_tree().get_nodes_in_group("warning").size() >= MOST_WARNING:
+		return false
+	add_to_group("warning")
+	Sounds.play("enemy_warn")
+	return true
+
+
+func _stop_warning() -> void:
+	remove_from_group("warning")
+
+
 func _face(direction: Vector3) -> void:
 	rotation.y = atan2(-direction.x, -direction.z)
+
+
+## Returns true once it faces that way, or nearly. The speed is in degrees a second.
+func _turn_towards(way: Vector3, degrees: float, delta: float, nearly := 0.06) -> bool:
+	var wanted := atan2(-way.x, -way.z)
+	rotation.y = rotate_toward(rotation.y, wanted, deg_to_rad(degrees) * delta)
+	return absf(angle_difference(rotation.y, wanted)) < nearly
 
 
 func _pulse(size: float, duration: float) -> void:

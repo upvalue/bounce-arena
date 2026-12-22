@@ -231,7 +231,7 @@ func _clear_arena() -> void:
 	_choices.clear()
 	bullets.live.clear()
 	for child in get_children():
-		if child is Enemy or child is Pickup or child is Bomb:
+		if child is Enemy or child is Pickup or child is Bomb or child is Lob:
 			child.process_mode = Node.PROCESS_MODE_DISABLED # or it acts once more this frame
 			child.queue_free()
 
@@ -257,6 +257,19 @@ func add_enemy(scene: PackedScene, at: Vector3) -> Enemy:
 	return enemy
 
 
+## Sends for more enemies during a wave, such as a boss's helpers. They arrive with the usual
+## warning. `from` is the same as in content/waves.gd. Any that there is no room for wait.
+func call_in(scene: PackedScene, count := 1, from := "edge") -> void:
+	if stage != Stage.FIGHT:
+		return
+	for i in count:
+		var arrival := Arrival.new()
+		arrival.scene = scene
+		arrival.time = _wave_time
+		arrival.from = from
+		_queue.push_front(arrival)
+
+
 func add_pickup(item_id: String, at: Vector3) -> Pickup:
 	var pickup := Pickup.create(Item.create(item_id))
 	pickup.position = Vector3(at.x, 0.0, at.z)
@@ -276,18 +289,22 @@ func _scenes_to_warm_up() -> Array[PackedScene]:
 			load(AbilityEffect.SCENE)]
 	for number in range(maxi(start_wave, 1), Waves.ALL.size() + 1):
 		for group in Wave.create(number).groups:
-			if not group.scene() in scenes:
-				scenes.append(group.scene())
-				scenes.append_array(_brought_by(group.scene()))
+			_add_with_brought(group.scene(), scenes)
 	return scenes
 
 
-## What an enemy itself lets loose, listed in its `brings` setting.
-func _brought_by(scene: PackedScene) -> Array[PackedScene]:
-	var enemy: Enemy = scene.instantiate()
-	var brings := enemy.brings
-	enemy.free()
-	return brings
+## Adds an enemy, and whatever it lets loose itself, from its `brings` setting.
+func _add_with_brought(scene: PackedScene, to: Array[PackedScene]) -> void:
+	if scene in to:
+		return
+	to.append(scene)
+	var thing := scene.instantiate()
+	var brings: Array[PackedScene] = []
+	if thing is Enemy:
+		brings = thing.brings
+	thing.free()
+	for other in brings:
+		_add_with_brought(other, to)
 
 
 func _announce(number: int) -> void:
@@ -530,6 +547,8 @@ func _on_wave_cleared() -> void:
 	bullets.live.clear()
 	for bomb: Bomb in get_tree().get_nodes_in_group("bombs"):
 		bomb.fizzle()
+	for lob in get_tree().get_nodes_in_group("lobs"):
+		lob.queue_free()
 	Sounds.play("win" if wave_number == Waves.ALL.size() else "wave_clear")
 	if wave_number == Waves.ALL.size():
 		_finish("You won\n\n%d kills in %s" % [kills, clock()])

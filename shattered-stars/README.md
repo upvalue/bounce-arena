@@ -63,6 +63,11 @@ The game is described by three lists, each with its settings explained at the to
 | `content/characters.gd` | Starting guns, health and items |
 
 - **A new enemy** is a scene in `scenes/enemies/` with a script that extends `scripts/enemy.gd`. Waves use its file name.
+  - A gunman usually only needs `scripts/shooter.gd` with different numbers and an `EnemyShot` (`scripts/enemy_shot.gd`), which sets the shape, speed, bounces and width of the fan. Anything else can call `fire_shot()` or `fire_ring()` in `scripts/bullets.gd`. The shape tells the player what is coming, so keep each shape's meaning.
+  - Something thrown over cover is a scene with `scripts/lob.gd`, sent off with `Lob.throw()`. It marks the floor where it will land.
+  - A plate that bullets bounce off is a node with `scripts/shield.gd` anywhere under the enemy.
+  - A boss has `boss` turned on and arrives with `"from": "boss"`. It gets helpers with `call_in()` in `scripts/arena.gd`. Killing it ends the wave.
+  - List everything it lets loose, such as helpers and lobbed things, in its `brings` setting.
 - **A new gun effect** is a new setting in `scripts/gun.gd`, copied onto each bullet in `_shoot()` in `scripts/player.gd`, and acted on in `scripts/bullets.gd`. Items can then change it.
 - **A new ability** is a script in `scripts/abilities/` that extends `scripts/ability.gd`, and an item with an `ability` setting. Deleting the item takes it out of the game.
 - **A faction's look:** when a wave names a faction, the arena shows `assets/factions/<faction>/arena/arena.tscn` in place of its own floor, walls, corner lights and cover. The scene is centred on the origin for a 22 x 22 m floor, and its cover needs its own collision (layer 1, 2 m tall). Name each piece `Cover...` and make it a StaticBody3D, so the Hauler can smash it. Keep the middle and the places under `Posts` in `scenes/arena.tscn` clear.

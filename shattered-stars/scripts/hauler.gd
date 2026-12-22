@@ -95,7 +95,7 @@ func _drive(to: Vector3, delta: float) -> void:
 	var way := _paths.way(global_position, to)
 	if way.length() < 0.2:
 		return
-	_turn_towards(way, delta)
+	_turn_towards(way, turn_speed, delta)
 	if way.normalized().dot(-global_basis.z) > 0.8:
 		velocity = way.normalized() * minf(speed, way.length() / delta)
 		move_and_slide()
@@ -115,7 +115,7 @@ func _aim(target: Player, delta: float) -> void:
 		_left = rest * 0.5
 	elif not _smashes and not _paths.is_clear(global_position, short_of):
 		_drive(goal, delta)
-	elif _turn_towards(offset, delta):
+	elif _turn_towards(offset, turn_speed, delta):
 		_warn()
 
 

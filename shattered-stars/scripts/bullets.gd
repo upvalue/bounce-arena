@@ -5,9 +5,11 @@ extends MultiMeshInstance3D
 ## This node draws the bullets, and one made in _ready() draws the effects just beneath them, so
 ## a flash never hides a bullet. How each looks is in assets/effects/shots.gdshader.
 
+## What an enemy's bullet looks like, so it's clear what is coming. All of them are red.
+enum Shape { SLUG, PELLET, LANCE, SHELL }
 enum SelfHit { NEVER, AFTER_BOUNCE, ALWAYS }
 ## What a card shows. The shader has the same list.
-enum Card { SHOT, ARMED, ENEMY, TAIL, MUZZLE, SPARK, BOUNCE, HIT, FIZZLE }
+enum Card { SHOT, ARMED, ENEMY, PELLET, LANCE, SHELL, TAIL, MUZZLE, SPARK, BOUNCE, HIT, FIZZLE }
 
 const MAX_BULLETS := 1000
 ## Level with the characters' guns.
@@ -29,6 +31,14 @@ const PLAYER_COLOR := Color("40b8ff")
 const ENEMY_COLOR := Color("ff210f")
 ## The player's own bullet, once it is able to hurt them.
 const ARMED_COLOR := Color("ffdb0f")
+
+const SHAPE_CARD: Dictionary[Shape, Card] = {Shape.SLUG: Card.ENEMY, Shape.PELLET: Card.PELLET,
+		Shape.LANCE: Card.LANCE, Shape.SHELL: Card.SHELL}
+const SHAPE_SIZE: Dictionary[Shape, float] = {
+		Shape.SLUG: 1.0, Shape.PELLET: 0.7, Shape.LANCE: 1.0, Shape.SHELL: 2.0}
+## The pellets that a bursting shell breaks into.
+const FRAGMENT_SPEED := 6.0
+const FRAGMENT_REACH := 7.0
 
 const SHADER := preload("res://assets/effects/shots.gdshader")
 ## Once there are this many effects, new ones replace the oldest.
@@ -61,6 +71,14 @@ class Bullet:
 	var time_left: float
 	var shooter_id: int
 	var from_player: bool
+	# These two are for enemies.
+	var shape := Shape.SLUG
+	## How many pellets it breaks into where it ends.
+	var bursts := 0
+	## How far it goes before it is drawn, so that it appears at the gun.
+	var hidden_for := MUZZLE
+	## Its shooter's own shields, which it flies through until it bounces.
+	var ignores: Array[RID] = []
 	# The rest come from the player's gun; see scripts/gun.gd.
 	var bounce_damage := 0
 	var splits := 0
@@ -81,6 +99,7 @@ class Bullet:
 			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 				other.set(property.name, get(property.name))
 		other.passed = passed.duplicate()
+		other.ignores = ignores.duplicate()
 		return other
 
 
@@ -131,23 +150,55 @@ func _draw_with(node: MultiMeshInstance3D, card: Mesh, most: int) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Fires a bullet from the middle of the shooter. `bounces` below 0 uses max_bounces.
+## Fires a bullet from the middle of the shooter, or from `at`. `bounces` below 0 uses max_bounces.
+## Without a shooter, such as for a shell that has landed, it can hit anyone from the start.
 ## Returns it, or null when there are already too many.
-func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounces := -1) -> Bullet:
+func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounces := -1,
+		at := Vector3.INF) -> Bullet:
 	if live.size() >= MAX_BULLETS:
 		return null
 	var bullet := Bullet.new()
-	bullet.position = Vector3(shooter.global_position.x, HEIGHT, shooter.global_position.z)
+	if at == Vector3.INF:
+		at = shooter.global_position
+	else:
+		bullet.hidden_for = 0.0
+	bullet.position = Vector3(at.x, HEIGHT, at.z)
 	bullet.previous = bullet.position
 	bullet.direction = Vector3(direction.x, 0.0, direction.z).normalized()
 	bullet.speed = speed
 	bullet.damage = damage
 	bullet.bounces_allowed = max_bounces if bounces < 0 else bounces
 	bullet.time_left = lifetime
-	bullet.shooter_id = shooter.get_instance_id()
+	bullet.shooter_id = shooter.get_instance_id() if shooter != null else 0
 	bullet.from_player = shooter is Player
+	if shooter is Enemy:
+		bullet.ignores = shooter.shields
 	live.append(bullet)
 	return bullet
+
+
+## Fires an enemy's shot, described by an EnemyShot, as one bullet or a fan.
+func fire_shot(shooter: Node3D, direction: Vector3, shot: EnemyShot, at := Vector3.INF) -> void:
+	for i in shot.count:
+		var across := 0.0 if shot.count == 1 else i / float(shot.count - 1) - 0.5
+		_fire_one(shooter, direction.rotated(Vector3.UP, deg_to_rad(shot.spread) * across), shot, at)
+
+
+## Fires one in every direction, evenly spaced. `turned` is in radians.
+func fire_ring(shooter: Node3D, count: int, shot: EnemyShot, at := Vector3.INF, turned := 0.0) -> void:
+	for i in count:
+		_fire_one(shooter, Vector3.FORWARD.rotated(Vector3.UP, turned + TAU * i / count), shot, at)
+
+
+func _fire_one(shooter: Node3D, direction: Vector3, shot: EnemyShot, at: Vector3) -> void:
+	var bullet := fire(shooter, direction, shot.speed, shot.damage, shot.bounces, at)
+	if bullet == null:
+		return
+	bullet.shape = shot.shape
+	bullet.size = SHAPE_SIZE[shot.shape]
+	bullet.bursts = shot.bursts
+	if shot.reach > 0.0:
+		bullet.time_left = shot.reach / shot.speed
 
 
 func _physics_process(delta: float) -> void:
@@ -174,13 +225,13 @@ func _process(delta: float) -> void:
 	# Later ones are drawn on top, so the bullets that can hurt the player are filled in from the end.
 	var showing := 0
 	for bullet in live:
-		if bullet.bounces > 0 or bullet.gone > MUZZLE:
+		if bullet.bounces > 0 or bullet.gone > bullet.hidden_for:
 			showing += 1
 	multimesh.visible_instance_count = showing
 	var first := 0
 	var last := showing - 1
 	for bullet in live:
-		if bullet.bounces == 0 and bullet.gone <= MUZZLE:
+		if bullet.bounces == 0 and bullet.gone <= bullet.hidden_for:
 			continue
 		var card := _card_for(bullet)
 		var i := first
@@ -202,7 +253,7 @@ func _process(delta: float) -> void:
 
 func _card_for(bullet: Bullet) -> Card:
 	if not bullet.from_player:
-		return Card.ENEMY
+		return SHAPE_CARD[bullet.shape]
 	return Card.ARMED if _can_hit_shooter(bullet) else Card.SHOT
 
 
@@ -217,7 +268,7 @@ func _color_for(card: Card) -> Color:
 
 ## Short at first, so that it doesn't reach back through the gun or the wall.
 func _tail_of(bullet: Bullet) -> float:
-	var clear := bullet.gone if bullet.bounces > 0 else bullet.gone - MUZZLE
+	var clear := bullet.gone if bullet.bounces > 0 else bullet.gone - bullet.hidden_for
 	return clampf(clear, 0.0, bullet.speed * TAIL_TIME) / bullet.size
 
 
@@ -257,7 +308,7 @@ func _show_firing(bullet: Bullet) -> void:
 	var shooter := instance_from_id(bullet.shooter_id) as CharacterBody3D
 	var drift := shooter.velocity if shooter != null else Vector3.ZERO
 	var color := _color_for(_card_for(bullet))
-	var at := bullet.position + bullet.direction * MUZZLE
+	var at := bullet.position + bullet.direction * bullet.hidden_for
 	_add_effect(Card.MUZZLE, at, bullet.direction, color, sqrt(bullet.size), 0.09, 1.0, 0.0, drift)
 	_add_sparks(2, at, bullet.direction, 0.5, 9.0, color, 0.8)
 	Sounds.play("player_shot" if bullet.from_player else "enemy_shot", 1.0 / sqrt(bullet.size))
@@ -296,6 +347,27 @@ func _show_end(bullet: Bullet) -> void:
 			sqrt(bullet.size), 0.35)
 
 
+## It ran out of time, or hit a wall for the last time.
+func _end(bullet: Bullet, normal := Vector3.ZERO) -> void:
+	_show_end(bullet)
+	if bullet.bursts == 0:
+		return
+	_add_effect(Card.HIT, bullet.position, bullet.direction, ENEMY_COLOR, 2.2, 0.3)
+	_add_sparks(12, bullet.position, bullet.direction, PI, 11.0, ENEMY_COLOR, 1.2)
+	var shot := EnemyShot.new()
+	shot.shape = Shape.PELLET
+	shot.speed = FRAGMENT_SPEED
+	shot.reach = FRAGMENT_REACH
+	shot.bounces = 0
+	if normal.is_zero_approx():
+		fire_ring(null, bullet.bursts, shot, bullet.position, randf() * TAU)
+		return
+	# Against a wall they all go back into the room.
+	shot.count = bullet.bursts
+	shot.spread = 160.0
+	fire_shot(null, normal.normalized(), shot, bullet.position)
+
+
 ## Lists each target under every square a bullet could hit it from this frame.
 func _sort_targets(targets: Array[Node], delta: float) -> void:
 	_targets_near.clear()
@@ -320,7 +392,7 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D) -> bool:
 	bullet.time_left -= delta
 	if bullet.time_left <= 0.0:
-		_show_end(bullet)
+		_end(bullet)
 		return false
 	if bullet.gone == 0.0 and bullet.bounces == 0:
 		_show_firing(bullet)
@@ -330,6 +402,8 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		if bullet.steer_in < 0:
 			bullet.steer_in = STEER_EVERY - 1
 			_home_in(bullet, delta * STEER_EVERY, targets)
+	if query.exclude != bullet.ignores:
+		query.exclude = bullet.ignores
 	var radius := RADIUS * bullet.size
 	var distance := bullet.speed * delta
 	var near: Array = _targets_near.get(_square(bullet.position), [])
@@ -348,11 +422,11 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 			return false
 		if wall.is_empty():
 			return true
-		if bullet.bounces >= bullet.bounces_allowed:
-			_show_end(bullet)
-			return false
 		var normal: Vector3 = wall.normal
 		normal.y = 0.0
+		if bullet.bounces >= bullet.bounces_allowed:
+			_end(bullet, normal)
+			return false
 		if normal.is_zero_approx():
 			if not wall.collider is Shield:
 				return false # started inside a wall
@@ -362,9 +436,14 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 			if bullet.direction.dot(normal) > 0.0:
 				return true
 		normal = normal.normalized()
+		if wall.collider is Shield:
+			wall.collider.struck.emit(bullet.damage + bullet.bounce_damage * bullet.bounces)
 		bullet.bounces += 1
 		_show_bounce(bullet, normal)
 		bullet.gone = 0.0
+		if not bullet.ignores.is_empty():
+			bullet.ignores = []
+			query.exclude = []
 		bullet.direction = bullet.direction.bounce(normal)
 		bullet.speed *= bounce_speed
 		bullet.passed.clear()
@@ -441,4 +520,4 @@ func _can_hit_shooter(bullet: Bullet) -> bool:
 		SelfHit.AFTER_BOUNCE:
 			return bullet.bounces > 0
 	# ALWAYS still needs a moment for the bullet to leave the shooter.
-	return bullet.bounces > 0 or lifetime - bullet.time_left > 0.1
+	return bullet.bounces > 0 or bullet.gone > MUZZLE

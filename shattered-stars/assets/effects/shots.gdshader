@@ -16,12 +16,15 @@ render_mode unshaded, skip_vertex_transform, blend_premul_alpha, depth_draw_neve
 const int SHOT = 0;
 const int ARMED = 1;
 const int ENEMY = 2;
-const int TAIL = 3;
-const int MUZZLE = 4;
-const int SPARK = 5;
-const int BOUNCE = 6;
-const int HIT = 7;
-const int FIZZLE = 8;
+const int PELLET = 3;
+const int LANCE = 4;
+const int SHELL = 5;
+const int TAIL = 6;
+const int MUZZLE = 7;
+const int SPARK = 8;
+const int BOUNCE = 9;
+const int HIT = 10;
+const int FIZZLE = 11;
 
 /** Seconds of play. Unlike TIME, it stops when the game is paused. */
 uniform float now = 0.0;
@@ -74,6 +77,10 @@ void vertex() {
 		reach = vec3(0.85, max(tail, 0.4) + 0.45, 0.85);
 	} else if (kind == ENEMY) {
 		reach = vec3(0.7, 1.1, 0.7);
+	} else if (kind == PELLET || kind == SHELL) {
+		reach = vec3(0.6);
+	} else if (kind == LANCE) {
+		reach = vec3(0.4, 1.5, 0.3);
 	} else if (kind == TAIL) {
 		reach = vec3(0.3, tail, 0.1);
 	} else if (kind == MUZZLE) {
@@ -158,6 +165,27 @@ void fragment() {
 				+ core * smoothstep(0.19, 0.03, body + (boil - 0.5) * 0.08)
 				+ tint * exp(-body * body * 10.0) * 0.32 * glow;
 		dark = max(exp(-body * body * 9.0) * 0.8, mass * 0.9);
+	} else if (kind == PELLET) {
+		// Small and round, with no tail.
+		float boil = noise(p * 14.0 + now * 4.0);
+		light = tint * smoothstep(0.32, 0.22, r + (boil - 0.5) * 0.07) * (0.7 + 0.5 * boil)
+				+ core * smoothstep(0.18, 0.07, r) + tint * exp(-r * r * 12.0) * 0.3 * glow;
+		dark = exp(-r * r * 9.0) * 0.85;
+	} else if (kind == LANCE) {
+		// A thin bright needle, pointed at both ends.
+		float along = clamp(1.0 - abs(p.y + 0.6) / 0.85, 0.0, 1.0);
+		float wide = 0.1 * sqrt(along) + 0.001;
+		light = (core * exp(-pow(p.x / (wide * 0.5), 2.0)) * 1.1 + tint * exp(-pow(p.x / wide, 2.0))
+				+ tint * exp(-pow(p.x / 0.18, 2.0)) * 0.35) * smoothstep(0.0, 0.12, along);
+		dark = exp(-pow(p.x / 0.2, 2.0)) * smoothstep(0.0, 0.3, along) * 0.8;
+	} else if (kind == SHELL) {
+		// A big ball with a dark ring round its core.
+		float boil = noise(p * 12.0 + now * 2.5) * 0.6 + noise(p * 26.0 - now * 4.0) * 0.4;
+		float edge = r + (boil - 0.5) * 0.1;
+		float outer = smoothstep(0.42, 0.33, edge) * smoothstep(0.19, 0.25, edge);
+		light = tint * outer * (0.6 + 0.8 * boil) + core * smoothstep(0.14, 0.08, r)
+				+ tint * smoothstep(0.18, 0.11, r) + tint * exp(-r * r * 10.0) * 0.12 * glow;
+		dark = exp(-r * r * 7.0) * 0.85;
 	} else if (kind == TAIL) {
 		// What is left of a bullet's tail when it turns a corner.
 		float back = clamp(-p.y / max(tail, 0.05), 0.0, 1.0);

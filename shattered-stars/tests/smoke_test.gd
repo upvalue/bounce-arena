@@ -25,6 +25,9 @@ func _run() -> void:
 	await _test_bodies()
 	await _test_bouncing()
 	await _test_enemy_bullets()
+	await _test_enemy_shots()
+	await _test_lobbing()
+	await _test_calling_in()
 	await _test_turret()
 	await _test_walking_round_cover()
 	await _test_robots()
@@ -261,6 +264,78 @@ func _test_enemy_bullets() -> void:
 	arena.bullets.fire(first, Vector3.RIGHT, 9.0, 1)
 	await _steps(60)
 	_check(second.health == 2, "enemies can shoot each other")
+
+
+func _test_enemy_shots() -> void:
+	var arena := await _practice()
+	arena.player.global_position = Vector3(9, 0, 9)
+	var enemy := _dummy(arena, Vector3.ZERO)
+	var shot := EnemyShot.new()
+	shot.count = 5
+	shot.spread = 40.0
+	shot.reach = 3.0
+	shot.shape = Bullets.Shape.PELLET
+	arena.bullets.fire_shot(enemy, Vector3.RIGHT, shot)
+	_check(arena.bullets.live.size() == 5 and is_equal_approx(
+			arena.bullets.live[0].direction.angle_to(arena.bullets.live[4].direction), deg_to_rad(40.0)),
+			"a fan has the right number and width")
+	await _steps(40)
+	_check(arena.bullets.live.is_empty(), "short shots fizzle out")
+	arena.bullets.fire_ring(enemy, 12, shot)
+	_check(arena.bullets.live.size() == 12, "a ring has the right number")
+	arena.bullets.live.clear()
+
+	shot = EnemyShot.new()
+	shot.bounces = 0
+	shot.bursts = 8
+	shot.shape = Bullets.Shape.SHELL
+	arena.bullets.fire_shot(enemy, Vector3.RIGHT, shot, Vector3(9, 0, 0))
+	await _steps(30)
+	_check(arena.bullets.live.size() == 8 and arena.bullets.live.all(func(bullet: Bullets.Bullet) -> bool:
+			return bullet.direction.x < 0.0), "a shell bursts back into the room from a wall")
+	arena.bullets.live.clear()
+
+	# A plate in front stops everyone's shots but its carrier's.
+	var plate := Shield.new()
+	plate.position = Vector3(0, 1, -1)
+	var struck: Array[int] = []
+	plate.struck.connect(func(damage: int) -> void: struck.append(damage))
+	enemy.add_child(plate)
+	await _steps(2)
+	arena.bullets.fire(enemy, Vector3.FORWARD, 9.0, 1)
+	await _steps(20)
+	_check(arena.bullets.live.size() == 1 and arena.bullets.live[0].bounces == 0 and struck.is_empty(),
+			"an enemy shoots through its own shield")
+	arena.bullets.live.clear()
+	_shoot_from(arena, Vector3(0, 0, -6), Vector3.BACK)
+	await _steps(25)
+	_check(struck == ([1] as Array[int]) and enemy.health == 50, "and the player's shots bounce off it")
+
+
+func _test_lobbing() -> void:
+	var arena := await _practice()
+	var places: Array[Vector3] = []
+	var lob := Lob.throw(load("res://scenes/lobbed_shell.tscn"), arena, Vector3(-5, 1, 0), Vector3(3, 0, 2))
+	lob.landed.connect(func(at: Vector3) -> void: places.append(at))
+	await _steps(roundi(60 * lob.flies_for) - 5)
+	_check(places.is_empty() and is_instance_valid(lob), "a lobbed shell takes its time")
+	await _steps(10)
+	_check(places == ([Vector3(3, 0, 2)] as Array[Vector3]) and not is_instance_valid(lob), "and lands where it was aimed")
+
+
+func _test_calling_in() -> void:
+	var arena := await _start(5)
+	arena.player.health = 100000
+	while arena.enemies().is_empty():
+		await _steps(1)
+	arena.call_in(CHASER, 2)
+	await _steps(roundi(60 * Arena.WARNING) + 20)
+	_check(arena.enemies().size() == 3, "a boss can call in helpers")
+	for enemy in arena.enemies():
+		if enemy.boss:
+			enemy.take_damage(enemy.health)
+	await _steps(3)
+	_check(arena.enemies().is_empty() and arena.stage != Arena.Stage.FIGHT, "and they go when it does")
 
 
 func _test_turret() -> void:
@@ -600,14 +675,18 @@ func _bounced_shot(arena: Arena, at: Vector3, direction: Vector3) -> void:
 	bullet.bounces = 1
 
 
-## Every wave sends exactly the enemies it lists, in the places it asks for.
+## Every wave sends exactly the enemies it lists, plus any they bring themselves, and ends.
 func _test_every_wave() -> void:
 	for number in range(1, Waves.ALL.size() + 1):
 		var arena := await _start(number)
 		arena.player.health = 100000
 		var wanted := 0
+		var brings_more := false
 		for group in arena.wave.groups:
 			wanted += group.count
+			var enemy: Enemy = group.scene().instantiate()
+			brings_more = brings_more or not enemy.brings.is_empty()
+			enemy.free()
 		var inside := true
 		for i in 60 * 120:
 			await _steps(1)
@@ -617,7 +696,7 @@ func _test_every_wave() -> void:
 					enemy.take_damage(999)
 			if arena.stage != Arena.Stage.BREAK and arena.stage != Arena.Stage.FIGHT:
 				break
-		_check(arena.kills == wanted and arena.stage in [Arena.Stage.CHOOSE, Arena.Stage.OVER],
+		_check((arena.kills == wanted or (brings_more and arena.kills > wanted)) and arena.stage in [Arena.Stage.CHOOSE, Arena.Stage.OVER],
 				"wave %d sends %d enemies and ends" % [number, wanted])
 		_check(inside, "wave %d keeps its enemies in the arena" % number)
 

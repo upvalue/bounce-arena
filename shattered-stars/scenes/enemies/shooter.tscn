@@ -3,6 +3,12 @@
 [ext_resource type="Script" path="res://scripts/shooter.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/gunman.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("shot_script")
+damage = 2
+speed = 9.0
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(1, 1.2, 1)
@@ -13,6 +19,7 @@ collision_mask = 7
 motion_mode = 1
 script = ExtResource("script")
 breaks_apart = false
+shot = SubResource("shot")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.6, 0)
