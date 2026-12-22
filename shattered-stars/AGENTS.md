@@ -52,4 +52,5 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 ## Generated files
 
 - `assets/models/characters/` and `assets/textures/` come from `assets/source/room/export_models.py` (Blender), except `characters.tres`, which is edited by hand. The other files in `assets/models/` and `audio/sfx/` come from `assets/source/build_assets.py` and `audio/source/build_audio.py`. Edit the scripts, not the outputs.
-- `build/` is the web export and is not committed.
+- This folder is synchronized between Phil's computers. Put large binaries, such as builds, zips and downloads, in a folder of their own under `~/box/slop`, not here.
+- `tools/release.sh` builds the Steam Deck and browser zips from the latest commit into `~/box/slop/shattered-stars`. `tools/upload.sh` sends them to itch.io.

@@ -97,11 +97,14 @@ The game should stay easy to publish to the web, playable with mouse and keyboar
 - Keep the web export single-threaded, so it runs on ordinary web hosts without special server settings.
 - Avoid native add-ons (GDExtensions) unless they have a web version.
 
-The export settings are in `export_presets.cfg`. Exporting needs Godot's export templates, installed from the editor under Editor > Manage Export Templates. Then:
+## Releasing
 
-    mkdir -p build/web
-    godot --headless --export-release Web build/web/index.html
+The export settings are in `export_presets.cfg`. Exporting needs Godot's export templates, installed from the editor under Editor > Manage Export Templates. Then, to build the latest commit for the Steam Deck and for browsers:
 
-To play the web build, serve it and open http://localhost:8000 (opening the HTML file directly doesn't work):
+    tools/release.sh
 
-    python3 -m http.server 8000 --bind 127.0.0.1 --directory build/web
+The zips go in `~/box/slop/shattered-stars`. The Steam Deck one has a README inside that explains how to add the game to Steam, which the Deck's controls need. Copies of the zips can be uploaded to itch.io with `tools/upload.sh`, which needs [butler](https://itch.io/docs/butler/).
+
+To play the web build here, serve it and open http://localhost:8000 (opening the HTML file directly doesn't work):
+
+    python3 -m http.server 8000 --bind 127.0.0.1 --directory ~/.cache/shattered-stars/web
