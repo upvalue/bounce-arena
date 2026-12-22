@@ -1,0 +1,10 @@
+{
+  "name": "Floor scrubber",
+  "faction": "ship",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "draft",
+  "notes": "Low melee robot. Spin SawL and SawR about their upright axis."
+}

@@ -1,0 +1,19 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/factions/ship/materials/ship_enemies_colour.png" id="colour"]
+[ext_resource type="Texture2D" path="res://assets/factions/ship/materials/ship_enemies_surface.png" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/factions/ship/materials/ship_enemies_normal.png" id="normal"]
+[ext_resource type="Texture2D" path="res://assets/factions/ship/materials/ship_enemies_glow.png" id="glow"]
+
+[resource]
+resource_name = "ship_enemies"
+texture_filter = 5
+normal_enabled = true
+normal_scale = 1.0
+ao_light_affect = 0.45
+albedo_texture = ExtResource("colour")
+orm_texture = ExtResource("surface")
+normal_texture = ExtResource("normal")
+emission_texture = ExtResource("glow")
+emission_enabled = true
+emission_energy_multiplier = 1.4
