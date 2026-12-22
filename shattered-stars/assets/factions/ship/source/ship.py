@@ -177,7 +177,7 @@ def unwrap(obs, size):
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0, area_weight=0)
     bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=6 / size, shape_method="CONCAVE" if not QUICK else "AABB")
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=8 / size, shape_method="CONCAVE" if not QUICK else "AABB")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -202,7 +202,7 @@ def bake(sheet, roots, size=1024, ground=(), density=None):
     s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 16 if QUICK else 96; s.cycles.use_denoising = False
     p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices()
     for d in p.devices: d.use = d.type != "CPU"
-    s.cycles.device = "GPU"; s.render.bake.margin = 3; s.render.bake.margin_type = "EXTEND"
+    s.cycles.device = "GPU"; s.render.bake.margin = 4; s.render.bake.margin_type = "EXTEND"
     used = {m.name for m in one.data.materials}
     def run(kind, socket=None):
         img = bpy.data.images.new("bake", size, size, float_buffer=True); img.colorspace_settings.name = "Non-Color"
@@ -213,7 +213,8 @@ def bake(sheet, roots, size=1024, ground=(), density=None):
             else: nt.links.new(q["bsdf"].outputs[0], out.inputs[0])
         bpy.ops.object.select_all(action="DESELECT"); one.select_set(True); bpy.context.view_layer.objects.active = one
         bpy.ops.object.bake(type=kind, use_clear=True, **({"normal_space": "TANGENT"} if kind == "NORMAL" else {}))
-        px = np.empty(size * size * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(size, size, 4)[::-1]; return px[..., :3].copy()
+        px = np.empty(size * size * 4, np.float32); img.pixels.foreach_get(px); px = px.reshape(size, size, 4)[::-1, :, :3]
+        return px.reshape(size // 2, 2, size // 2, 2, 3).mean((1, 3))  # baked at twice the size it is saved at, for clean edges
     srgb = lambda v: np.where(v <= .0031308, v * 12.92, 1.055 * np.clip(v, 1e-6, None) ** (1 / 2.4) - .055)
     paint.OUT = SHARED
     paint.write(sheet + "_colour", srgb(np.clip(run("EMIT", "a"), 0, 1)))
@@ -227,7 +228,7 @@ def bake(sheet, roots, size=1024, ground=(), density=None):
         o.hide_render = False; d = o.data.uv_layers.active.data
         for p in o.data.polygons:
             q = [d[i].uv for i in p.loop_indices]; uv += abs(sum(a.x * b.y - b.x * a.y for a, b in zip(q, q[1:] + q[:1]))) / 2
-    print("SHEET", sheet, "%d pixels per metre, %.0f%% used" % ((uv / area) ** .5 * size, uv * 100))
+    print("SHEET", sheet, "%d pixels per metre, %.0f%% used" % ((uv / area) ** .5 * size / 2, uv * 100))
     write_material(sheet, glows)
 
 
@@ -242,7 +243,7 @@ def write_material(sheet, glows):
     if not os.path.exists(path):  # edited by hand in Godot after the first run
         open(path, "w").write("\n".join(out) + "\n")
     for a, _ in maps:  # compressed on the graphics card, with smaller copies for distance
-        settings(os.path.join(SHARED, "%s_%s.png" % (sheet, a)), "texture", {"compress/mode": 2, "compress/normal_map": 1 if a == "normal" else 0, "mipmaps/generate": True, "detect_3d/compress_to": 0})
+        settings(os.path.join(SHARED, "%s_%s.png" % (sheet, a)), "texture", {"compress/mode": 2, "compress/normal_map": 1 if a == "normal" else 0, "mipmaps/generate": True, "process/size_limit": 256 if a == "glow" else 0, "detect_3d/compress_to": 0})
 
 
 def settings(path, importer, params):

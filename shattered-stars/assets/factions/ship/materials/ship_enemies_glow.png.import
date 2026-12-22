@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdcwgn4q4k5im"
+uid="uid://cdnowc2abu5ex"
 path.s3tc="res://.godot/imported/ship_enemies_glow.png-52a1e83cd171cd1bdeff76c6bba52037.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
@@ -40,5 +40,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=256
 detect_3d/compress_to=0
