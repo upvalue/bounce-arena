@@ -51,6 +51,37 @@ Shared materials: 12.4 MB as PNG.
 | [Wall Overgrown](factions/goblins/wall_overgrown/) | structure | ready | 1,166 | 2.0 x 2.7 x 1.0 | 130 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 | [Wall Scrap](factions/goblins/wall_scrap/) | structure | ready | 822 | 2.0 x 2.6 x 0.8 | 122 KB | GPT-6.3-Astra in Codex, Blender script | original, made for this project |
 
+## raiders
+
+Shared materials: 32.6 MB as PNG.
+
+| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
+|---|---|---|---|---|---|---|---|
+| [Ammunition](factions/raiders/ammo_pile/) | prop | ready | 593 | 1.5 x 0.5 x 1.0 | 47 KB | Claude, Blender script | original, made for this project |
+| [Boarding pod](factions/raiders/boarding_pod/) | structure | ready | 1,916 | 6.0 x 3.2 x 5.2 | 171 KB | Claude, Blender script | original, made for this project |
+| [The Broadside](factions/raiders/broadside/) | enemy | ready | 9,863 | 3.6 x 2.9 x 4.6 | 756 KB | Claude, Blender script | original, made for this project |
+| [Barricade](factions/raiders/cover_barricade/) | prop | ready | 2,757 | 4.0 x 2.5 x 1.5 | 217 KB | Claude, Blender script | original, made for this project |
+| [Stolen cargo](factions/raiders/cover_loot/) | prop | ready | 1,141 | 2.5 x 2.1 x 2.5 | 100 KB | Claude, Blender script | original, made for this project |
+| [Raider skull painted on the deck](factions/raiders/floor_mark/) | structure | ready | 101 | 5.2 x 0.0 x 5.2 | 11 KB | Claude, Blender script | original, made for this project |
+| [Scrap floor, plain](factions/raiders/floor_scrap_a/) | structure | ready | 242 | 2.0 x 0.1 x 2.0 | 28 KB | Claude, Blender script | original, made for this project |
+| [Scrap floor, patched](factions/raiders/floor_scrap_b/) | structure | ready | 1,209 | 2.0 x 0.1 x 2.0 | 130 KB | Claude, Blender script | original, made for this project |
+| [Scrap floor, grating](factions/raiders/floor_scrap_c/) | structure | ready | 711 | 2.0 x 0.3 x 2.0 | 78 KB | Claude, Blender script | original, made for this project |
+| [Gunhand](factions/raiders/gunhand/) | enemy | ready | 4,133 | 0.9 x 1.8 x 1.3 | 278 KB | Claude, Blender script | original, made for this project |
+| [Lobber](factions/raiders/lobber/) | enemy | ready | 4,827 | 1.0 x 1.8 x 1.0 | 299 KB | Claude, Blender script | original, made for this project |
+| [Longshot](factions/raiders/longshot/) | enemy | ready | 3,256 | 1.0 x 1.8 x 2.6 | 230 KB | Claude, Blender script | original, made for this project |
+| [Oil and drag marks](factions/raiders/oil_stain/) | prop | ready | 60 | 1.7 x 0.0 x 1.3 | 7 KB | Claude, Blender script | original, made for this project |
+| [Raider shots](factions/raiders/raider_shots/) | effect | ready |  |  | 4 KB | Claude, Godot shader | original, made for this project |
+| [Scatter](factions/raiders/scatter/) | enemy | ready | 5,388 | 1.3 x 1.9 x 1.1 | 355 KB | Claude, Blender script | original, made for this project |
+| [Spent casings](factions/raiders/shell_casings/) | prop | ready | 799 | 1.9 x 0.0 x 1.2 | 78 KB | Claude, Blender script | original, made for this project |
+| [Shield](factions/raiders/shield/) | enemy | ready | 5,276 | 1.7 x 1.8 x 1.3 | 383 KB | Claude, Blender script | original, made for this project |
+| [Spinner](factions/raiders/spinner/) | enemy | ready | 4,364 | 1.9 x 2.4 x 2.2 | 306 KB | Claude, Blender script | original, made for this project |
+| [Wall with a banner](factions/raiders/wall_banner/) | structure | ready | 915 | 2.0 x 2.2 x 1.1 | 85 KB | Claude, Blender script | original, made for this project |
+| [Corner tower](factions/raiders/wall_corner/) | structure | ready | 454 | 1.1 x 3.0 x 1.1 | 44 KB | Claude, Blender script | original, made for this project |
+| [Wall with a gun rack](factions/raiders/wall_guns/) | structure | ready | 1,170 | 2.0 x 2.3 x 1.1 | 123 KB | Claude, Blender script | original, made for this project |
+| [Scrap wall](factions/raiders/wall_scrap/) | structure | ready | 524 | 2.0 x 2.1 x 1.0 | 54 KB | Claude, Blender script | original, made for this project |
+| [Spiked wall](factions/raiders/wall_spikes/) | structure | ready | 768 | 2.0 x 2.4 x 1.0 | 70 KB | Claude, Blender script | original, made for this project |
+| [Wall with robot heads](factions/raiders/wall_trophies/) | structure | ready | 955 | 2.0 x 3.0 x 1.1 | 94 KB | Claude, Blender script | original, made for this project |
+
 ## ship
 
 Shared materials: 38.0 MB as PNG.

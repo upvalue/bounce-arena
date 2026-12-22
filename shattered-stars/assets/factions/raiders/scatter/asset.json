@@ -1,0 +1,10 @@
+{
+  "name": "Scatter",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Shotgunner who runs at you. Muzzle: (0.1, 0.2, -0.82)."
+}

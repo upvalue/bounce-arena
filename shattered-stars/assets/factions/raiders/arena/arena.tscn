@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="MeshLibrary" path="res://assets/factions/raiders/materials/raider_tiles.meshlib" id="1_u0w5t"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/cover_loot/cover_loot.tscn" id="2_b3vfp"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/cover_barricade/cover_barricade.tscn" id="3_fby8q"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/floor_mark/floor_mark.glb" id="4_k744v"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/boarding_pod/boarding_pod.glb" id="5_irk0x"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/ammo_pile/ammo_pile.glb" id="6_g0dpj"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/shell_casings/shell_casings.glb" id="7_2a0ew"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/oil_stain/oil_stain.glb" id="8_yvu12"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/wall_corner/wall_corner.glb" id="9_0n8f4"]
+
+[node name="RaiderArena" type="Node3D" unique_id=1350926952]
+
+[node name="Tiles" type="GridMap" parent="." unique_id=1604931766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -1)
+mesh_library = ExtResource("1_u0w5t")
+cell_octant_size = 3
+cell_center_y = false
+collision_layer = 0
+collision_mask = 0
+data = {
+"cells": PackedInt32Array(65531, 65531, 1441792, 65532, 65531, 1048577, 65533, 65531, 0, 65534, 65531, 1048576, 65535, 65531, 1441792, 0, 65531, 1048576, 1, 65531, 655360, 2, 65531, 1441793, 3, 65531, 1048576, 4, 65531, 1048576, 5, 65531, 655361, 65531, 65532, 1048576, 65532, 65532, 1048576, 65533, 65532, 655361, 65534, 65532, 1048576, 65535, 65532, 1048578, 0, 65532, 0, 1, 65532, 2, 2, 65532, 1441792, 3, 65532, 1, 4, 65532, 1441792, 5, 65532, 0, 65531, 65533, 655361, 65532, 65533, 655360, 65533, 65533, 1441792, 65534, 65533, 0, 65535, 65533, 1, 0, 65533, 1048576, 1, 65533, 1048576, 2, 65533, 1048576, 3, 65533, 0, 4, 65533, 2, 5, 65533, 1441792, 65531, 65534, 1048576, 65532, 65534, 655360, 65533, 65534, 1441794, 65534, 65534, 0, 65535, 65534, 1048576, 0, 65534, 1441792, 1, 65534, 1048576, 2, 65534, 0, 3, 65534, 1441793, 4, 65534, 655360, 5, 65534, 1441792, 65531, 65535, 1441792, 65532, 65535, 1441793, 65533, 65535, 1048576, 65534, 65535, 1048576, 65535, 65535, 1048576, 0, 65535, 655360, 1, 65535, 1441792, 2, 65535, 655360, 3, 65535, 1048576, 4, 65535, 0, 5, 65535, 1, 65531, 0, 1048576, 65532, 0, 655360, 65533, 0, 0, 65534, 0, 1048577, 65535, 0, 0, 0, 0, 1048576, 1, 0, 1441792, 2, 0, 0, 3, 0, 655360, 4, 0, 655360, 5, 0, 1048576, 65531, 1, 1048578, 65532, 1, 1048576, 65533, 1, 1048576, 65534, 1, 0, 65535, 1, 1441792, 0, 1, 1048576, 1, 1, 1048576, 2, 1, 0, 3, 1, 1048577, 4, 1, 1048576, 5, 1, 1048576, 65531, 2, 1441792, 65532, 2, 0, 65533, 2, 655361, 65534, 2, 655360, 65535, 2, 655360, 0, 2, 1048576, 1, 2, 1048576, 2, 2, 655360, 3, 2, 655360, 4, 2, 1441792, 5, 2, 1048578, 65531, 3, 655360, 65532, 3, 1048576, 65533, 3, 1441792, 65534, 3, 0, 65535, 3, 2, 0, 3, 1048576, 1, 3, 1048577, 2, 3, 0, 3, 3, 655360, 4, 3, 655361, 5, 3, 1048576, 65531, 4, 1441793, 65532, 4, 0, 65533, 4, 655360, 65534, 4, 1, 65535, 4, 1441792, 0, 4, 655360, 1, 4, 655360, 2, 4, 1441794, 3, 4, 0, 4, 4, 0, 5, 4, 1441792, 65531, 5, 0, 65532, 5, 0, 65533, 5, 0, 65534, 5, 1048576, 65535, 5, 0, 0, 5, 655361, 1, 5, 0, 2, 5, 1048576, 3, 5, 0, 4, 5, 1048577, 5, 5, 1441792, 65531, 65530, 655363, 6, 65531, 1048580, 5, 6, 3, 65530, 5, 1441795, 65532, 65530, 655365, 6, 65532, 1048583, 4, 6, 4, 65530, 4, 1441797, 65533, 65530, 655366, 6, 65533, 1048579, 3, 6, 5, 65530, 3, 1441796, 65534, 65530, 655367, 6, 65534, 1048581, 2, 6, 3, 65530, 2, 1441795, 6, 65535, 1048580, 1, 6, 4, 65530, 1, 1441798, 6, 0, 1048579, 0, 6, 3, 65530, 0, 1441795, 6, 1, 1048582, 65535, 6, 4, 65530, 65535, 1441796, 2, 65530, 655367, 6, 2, 1048579, 65534, 6, 3, 65530, 65534, 1441795, 3, 65530, 655366, 6, 3, 1048580, 65533, 6, 4, 65530, 65533, 1441797, 4, 65530, 655365, 6, 4, 1048581, 65532, 6, 5, 65530, 65532, 1441799, 5, 65530, 655363, 6, 5, 1048579, 65531, 6, 4, 65530, 65531, 1441796)
+}
+
+[node name="CoverLoot" parent="." unique_id=838342204 instance=ExtResource("2_b3vfp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -5)
+
+[node name="CoverLoot2" parent="." unique_id=799653959 instance=ExtResource("2_b3vfp")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, 5)
+
+[node name="CoverBarricade" parent="." unique_id=1355132277 instance=ExtResource("3_fby8q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -5)
+
+[node name="CoverBarricade2" parent="." unique_id=1483000005 instance=ExtResource("3_fby8q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 5)
+
+[node name="FloorMark" parent="." unique_id=1136343952 instance=ExtResource("4_k744v")]
+
+[node name="BoardingPod" parent="." unique_id=1774416428 instance=ExtResource("5_irk0x")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -12)
+
+[node name="AmmoPile" parent="." unique_id=1590100012 instance=ExtResource("6_g0dpj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -9.9, 0, -5.4)
+
+[node name="AmmoPile2" parent="." unique_id=2006400743 instance=ExtResource("6_g0dpj")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10, 0, 3.4)
+
+[node name="ShellCasings" parent="." unique_id=337566257 instance=ExtResource("7_2a0ew")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 3.4, 0, -2.6)
+
+[node name="ShellCasings2" parent="." unique_id=383337303 instance=ExtResource("7_2a0ew")]
+transform = Transform3D(-0.34202012, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, -0.34202012, -7.4, 0, 2.6)
+
+[node name="ShellCasings3" parent="." unique_id=1691628283 instance=ExtResource("7_2a0ew")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 7.6, 0, -8.2)
+
+[node name="ShellCasings4" parent="." unique_id=1265678551 instance=ExtResource("7_2a0ew")]
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, -2.2, 0, 8.4)
+
+[node name="ShellCasings5" parent="." unique_id=823412236 instance=ExtResource("7_2a0ew")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 8.2)
+
+[node name="OilStain" parent="." unique_id=1163614026 instance=ExtResource("8_yvu12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -7)
+
+[node name="OilStain2" parent="." unique_id=1992153093 instance=ExtResource("8_yvu12")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.6, 0, 1.6)
+
+[node name="OilStain3" parent="." unique_id=1560999743 instance=ExtResource("8_yvu12")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, -8, 0, 8)
+
+[node name="WallCorner" parent="." unique_id=1094471477 instance=ExtResource("9_0n8f4")]
+transform = Transform3D(-0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, -0.70710677, -11.5, 0, -11.5)
+
+[node name="Lamp" type="OmniLight3D" parent="." unique_id=1743551090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.51, 3.4, -8.51)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="WallCorner2" parent="." unique_id=1778696793 instance=ExtResource("9_0n8f4")]
+transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -11.5, 0, 11.5)
+
+[node name="Lamp2" type="OmniLight3D" parent="." unique_id=2072221344]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.51, 3.4, 8.51)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="WallCorner3" parent="." unique_id=2047080990 instance=ExtResource("9_0n8f4")]
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 11.5, 0, -11.5)
+
+[node name="Lamp3" type="OmniLight3D" parent="." unique_id=725355403]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.51, 3.4, -8.51)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="WallCorner4" parent="." unique_id=1786550041 instance=ExtResource("9_0n8f4")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 11.5, 0, 11.5)
+
+[node name="Lamp4" type="OmniLight3D" parent="." unique_id=1197839269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.51, 3.4, 8.51)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="Lamp5" type="OmniLight3D" parent="." unique_id=1327678905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -8.6)
+light_color = Color(1, 0.86, 0.68, 1)
+light_energy = 1.3
+omni_range = 6.0

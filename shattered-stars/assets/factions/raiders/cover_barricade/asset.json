@@ -1,0 +1,10 @@
+{
+  "name": "Barricade",
+  "faction": "raiders",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "4 x 1.5 m cover of hull plates and sandbags."
+}

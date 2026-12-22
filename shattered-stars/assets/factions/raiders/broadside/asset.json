@@ -1,0 +1,10 @@
+{
+  "name": "The Broadside",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Boss: a gun wagon. Turn Ring (Muzzle1-6) and Cannons (MuzzleL, MuzzleR). Captain can be removed. Engine, at the back, is the weak spot."
+}
