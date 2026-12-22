@@ -2,6 +2,16 @@
 
 shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce off walls, and your own can hurt you after a bounce, so you build your own bullet hell. It is a prototype. Some files still use the old name, `untitled-game`.
 
+## The game
+
+- **Setting:** a worldship hijacked and controlled by a rogue AI, with factions rampaging across its different levels.
+- **Progression:** inspired by Dungeon Crawl. You work through levels, grab items and rebuild your character on the fly.
+- **No inventory.** Finding equipment means deciding whether to pick it up, not storing it for later.
+- **No going back** to earlier levels.
+- **Arena mode is always kept working.** It is a simple room for quickly playtesting loadouts. New weapons, items and enemies should be easy to try there.
+
+This is Phil's framing from 2026-12-21. Where older notes, such as `design/enemies.md`, disagree with it, this wins. How equipment works in detail is not decided yet.
+
 Read `README.md` first for controls, layout and how to add rooms.
 
 ## Commands
