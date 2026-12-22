@@ -1,0 +1,10 @@
+{
+  "name": "Mite",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Hatchling. One mesh with no joints, because dozens are alive at once: bob and rock the whole model to walk it."
+}

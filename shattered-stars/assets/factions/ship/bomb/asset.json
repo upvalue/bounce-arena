@@ -1,0 +1,10 @@
+{
+  "name": "Bomb",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_robots.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Blink Lamp, faster before it goes off."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Hauler",
+  "faction": "ship",
+  "type": "enemy",
+  "source": "source/build_robots.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Boss. Plough stops bullets, Engine is the weak spot, HatchL and HatchR open to let mites out, bombs appear at Drop."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Rammer",
+  "faction": "ship",
+  "type": "enemy",
+  "source": "source/build_robots.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Slide Ram back as a warning, forward for the charge. Roll WheelL and WheelR."
+}
