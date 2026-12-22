@@ -17,12 +17,15 @@ what=${1:-all}
 out=$HOME/box/slop/shattered-stars
 
 case $what in all|deck|web) ;; *) echo "Choose deck, web or nothing for both" >&2; exit 2;; esac
-command -v butler >/dev/null || { echo "butler isn't installed: https://itch.io/docs/butler/" >&2; exit 1; }
+command -v butler >/dev/null || { echo "butler isn't installed. On Arch it's in the AUR; see https://itch.io/docs/butler/" >&2; exit 1; }
+
+# What tools/release.sh built last, such as 2026-12-22-73e6156.
+version=$(cat "$out/version.txt")
 
 # The names after the colon matter: "linux" is how itch.io knows what it is for.
 if [ "$what" != web ]; then
-	butler push "$out/shattered-stars-steam-deck.zip" "$page:linux"
+	butler push "$out/shattered-stars-steam-deck.zip" "$page:linux" --userversion "$version"
 fi
 if [ "$what" != deck ]; then
-	butler push "$out/shattered-stars-web.zip" "$page:web"
+	butler push "$out/shattered-stars-web.zip" "$page:web" --userversion "$version"
 fi

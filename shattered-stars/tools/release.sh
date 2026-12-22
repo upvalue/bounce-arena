@@ -55,5 +55,6 @@ if [ "$what" != deck ]; then
 	# itch.io needs index.html at the top of the zip.
 	(cd "$work/web" && zip -qr "$out/$name-web.zip" .)
 fi
+echo "$version" >"$out/version.txt"
 echo "Built $version:"
 ls -lh "$out"
