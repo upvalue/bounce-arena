@@ -12,7 +12,7 @@ Open `project.godot` in Godot 4.8 and press Play (Cmd+B on macOS, F5 elsewhere),
 
 That opens the title screen. **Start game** begins at wave 1. The menu works with the mouse, arrow keys and Enter, or a gamepad.
 
-You fight waves of enemies in one square arena. After each wave you choose one of three items, most of which change how your gun behaves, and walk over it to take it. Clearing the last wave wins. Dying means starting again.
+You fight waves of enemies in one square arena. After each wave you choose one of three items, most of which change how your gun behaves, and walk over it to take it. Clearing the last wave wins. Dying means starting again, unless wizard mode is on.
 
 ## Controls
 
@@ -28,14 +28,13 @@ You fight waves of enemies in one square arena. After each wave you choose one o
 
 While playtesting, R and Tab work at any time.
 
-## Debug options
+## Wizard mode
 
-Pause the game to switch these on or off, with the mouse, arrow keys and Enter, or a gamepad. They are all off when the game starts, and stay as you set them until it closes.
+For trying things out. It is on for now; switch it on the title or pause screen. The default is in `scripts/debug_options.gd`.
 
-- **Show where your shots will go:** a line from the gun to just past the first bounce.
-- **Take no damage**
-
-To add one, see `scripts/debug_options.gd`.
+- **When you die**, a menu opens and you can keep playing from where you fell.
+- **On the pause screen**, you can change character or wave, add or remove items, and heal. Left and right change an entry.
+- There are also switches to show where your shots will go and to take no damage. To add one, see `scripts/debug_options.gd`.
 
 ## Playtesting
 

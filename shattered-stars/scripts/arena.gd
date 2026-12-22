@@ -16,6 +16,8 @@ const BREAK := 2.0
 ## How long the floor glows before an enemy appears there.
 const WARNING := 0.9
 const WARNING_COLOR := Color(1.0, 0.35, 0.12)
+## In wizard mode, how long you see yourself fall before the menu opens.
+const DEATH_PAUSE := 1.0
 ## Enemies keep at least this far from the player when they arrive.
 const CLEARANCE := 5.0
 
@@ -156,6 +158,53 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func leave() -> void:
 	get_tree().change_scene_to_file(PLAYTEST if playtesting else TITLE)
+
+
+## Wizard mode: a new body with the same character and items, where the old one fell.
+func revive_player() -> void:
+	var fallen := player
+	player = load(fallen.scene_file_path).instantiate()
+	player.position = fallen.position
+	player.rotation = fallen.rotation
+	fallen.name = "Fallen"
+	fallen.queue_free()
+	player.name = "Player"
+	add_child(player)
+	player.use_character(Character.create(start_character))
+	for item in fallen.items:
+		player.take(item)
+	player.heal_fully()
+	player.protect(2.0)
+	player.died.connect(_on_player_died)
+
+
+## Wizard mode. Restarting keeps the new character too.
+func change_character(id: String) -> void:
+	start_character = id
+	if player.is_alive():
+		player.change_character(Character.create(id))
+
+
+## Wizard mode: drops everything and starts another wave.
+func go_to_wave(number: int) -> void:
+	_clear_arena()
+	if number == 0:
+		wave_number = 0
+		stage = Stage.PRACTICE
+		$HUD/Message.hide()
+	else:
+		_announce(number)
+
+
+func _clear_arena() -> void:
+	_queue.clear()
+	_coming.clear()
+	_taken_posts.clear()
+	_choices.clear()
+	bullets.live.clear()
+	for child in get_children():
+		if child is Enemy or child is Pickup:
+			child.queue_free()
 
 
 ## Living enemies.
@@ -391,9 +440,20 @@ func _on_choice_made() -> void:
 
 
 func _on_player_died() -> void:
+	if stage == Stage.OVER:
+		return
+	if not DebugOptions.wizard_mode:
+		lose()
+		return
+	await get_tree().create_timer(DEATH_PAUSE, false).timeout
+	if is_inside_tree() and not player.is_alive() and not $PauseScreen.visible:
+		$PauseScreen.open()
+
+
+func lose() -> void:
 	if stage == Stage.PRACTICE:
 		_finish("You died")
-	elif stage != Stage.OVER:
+	else:
 		_finish("You died on wave %d of %d\n\n%d kills in %s" % [
 				wave_number, Waves.ALL.size(), kills, _clock()])
 

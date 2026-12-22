@@ -16,6 +16,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	DebugOptions.set_wizard_mode(false)
 	await _test_title_screen()
 	await _test_playtest_menu()
 	_test_launch_options()
@@ -34,7 +35,7 @@ func _run() -> void:
 	await _test_whole_game()
 	await _test_dying()
 	await _test_pausing()
-	await _test_debug_options()
+	await _test_wizard_mode()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -485,24 +486,70 @@ func _test_pausing() -> void:
 	_check(not paused and current_scene.player.is_alive(), "Start restarts after dying")
 
 
-func _test_debug_options() -> void:
-	var arena := await _practice()
-	var line: Node3D = arena.player.get_node("AimLine")
+func _test_wizard_mode() -> void:
+	var title := await _open(TITLE)
+	var entry: Button = title.get_node("Menu").get_child(2)
+	entry.pressed.emit()
+	_check(DebugOptions.wizard_mode and entry.text.ends_with("on"), "wizard mode can be turned on from the title")
+
+	Arena.set_up()
+	var arena: Arena = await _open(Arena.SCENE)
+	arena.player.take(Item.create("rubber"))
+	await _steps(200)
+	arena.player.global_position = Vector3(3, 0, 0)
+	arena.player.take_damage(999)
+	await _steps(90)
+	_check(paused and arena.get_node("PauseScreen").visible and not arena.ended, "dying opens the menu instead")
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_DPAD_RIGHT) # character
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_DPAD_DOWN) # items
+	await _press_button(JOY_BUTTON_START)
+	await _steps(5)
+	var player := arena.player
+	_check(not paused and player.is_alive() and player.is_inside_tree()
+			and player.global_position.distance_to(Vector3(3, 0, 0)) < 0.5, "you carry on where you fell")
+	_check(player.gun.bullets_per_shot == 5 and player.count_of("rubber") == 1 and player.gun.bounces == 4,
+			"with the new character and the same items")
+	_check(get_nodes_in_group("players").size() == 1 and arena.wave_number == 1, "in the same wave")
+	Input.action_press("shoot")
+	await _steps(5)
+	Input.action_release("shoot")
+	_check(not arena.bullets.live.is_empty(), "and can shoot")
+
+	await _press_start()
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_DPAD_RIGHT)
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_A)
+	_check(player.items.size() == 2, "items can be added")
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_A)
+	_check(player.items.is_empty() and player.gun.bounces == 2, "items can be removed")
+	await _press_key(KEY_ESCAPE)
+	_check(arena.wave_number == 2 and arena.enemies().is_empty(), "the wave can be changed")
+
+	var line: Node3D = player.get_node("AimLine")
 	_check(not line.visible, "bullet path is off by default")
 	await _press_start()
-	await _press_key(KEY_ENTER)
-	await _press_key(KEY_DOWN)
-	await _press_key(KEY_ENTER)
+	arena.get_node("PauseScreen/Menu/bullet_path").button_pressed = true
+	arena.get_node("PauseScreen/Menu/no_damage").button_pressed = true
 	await _press_start()
-	_check(line.visible, "bullet path can be turned on from the pause screen")
-	arena.player.take_damage(5)
-	_check(arena.player.health == arena.player.max_health, "damage can be turned off")
-	arena = await _practice()
-	_check(arena.player.get_node("AimLine").visible
-			and arena.get_node("PauseScreen/Options/bullet_path").button_pressed,
-			"debug options carry over after restarting")
-	DebugOptions.bullet_path = false
-	DebugOptions.no_damage = false
+	_check(line.visible, "bullet path can be turned on")
+	player._immunity_left = 0.0
+	player.take_damage(5)
+	_check(player.health == player.max_health, "damage can be turned off")
+	await _press_start()
+	arena.get_node("PauseScreen/Menu/wizard_mode").button_pressed = false
+	await _steps(3)
+	_check(not arena.has_node("PauseScreen/Menu/no_damage") and not DebugOptions.no_damage,
+			"turning wizard mode off puts everything back")
+	await _press_start()
+	player._immunity_left = 0.0
+	player.take_damage(999)
+	await _steps(90)
+	_check(arena.ended and not paused, "dying is final without wizard mode")
 
 
 ## The arena with no waves.

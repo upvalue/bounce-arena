@@ -11,24 +11,26 @@ static var _random_items := false
 
 func _ready() -> void:
 	var characters := Characters.ALL.keys()
-	_add_choice(func(step: int) -> String:
-		_wave = wrapi(_wave + step, 0, Waves.ALL.size() + 1)
-		return "Wave: practice, no enemies" if _wave == 0 \
-				else "Wave: %d, %s" % [_wave, Waves.ALL[_wave - 1].title])
-	_add_choice(func(step: int) -> String:
-		_character = wrapi(_character + step, 0, characters.size())
-		return "Character: %s" % Characters.ALL[characters[_character]].title)
-	_add_choice(func(step: int) -> String:
-		_random_items = _random_items != (step != 0)
-		return "Items: %s" % (RANDOM_ITEMS if _random_items else NO_ITEMS))
-	_add_button("Start").pressed.connect(func() -> void:
+	_add(ChoiceButton.create(func(by: int) -> String:
+		_wave = wrapi(_wave + by, 0, Waves.ALL.size() + 1)
+		return "Wave: %s" % Waves.name_of(_wave))).grab_focus()
+	_add(ChoiceButton.create(func(by: int) -> String:
+		_character = wrapi(_character + by, 0, characters.size())
+		return "Character: %s" % Characters.ALL[characters[_character]].title))
+	_add(ChoiceButton.create(func(by: int) -> String:
+		_random_items = _random_items != (by != 0)
+		return "Items: %s" % (RANDOM_ITEMS if _random_items else NO_ITEMS)))
+	var start := _add(Button.new())
+	start.text = "Start"
+	start.pressed.connect(func() -> void:
 		var items: Array[String] = []
 		if _random_items:
 			items = Arena.random_items(_wave)
 		Arena.set_up(_wave, characters[_character], items, true)
 		get_tree().change_scene_to_file(Arena.SCENE))
-	_add_button("Back to title").pressed.connect(_go_back)
-	$List.get_child(0).grab_focus()
+	var back := _add(Button.new())
+	back.text = "Back to title"
+	back.pressed.connect(_go_back)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -41,21 +43,8 @@ func _go_back() -> void:
 	get_tree().change_scene_to_file(Arena.TITLE)
 
 
-## `change` moves the choice along by a number of steps and returns what to show.
-func _add_choice(change: Callable) -> void:
-	var button := _add_button(change.call(0))
-	button.pressed.connect(func() -> void: button.text = change.call(1))
-	button.gui_input.connect(func(event: InputEvent) -> void:
-		for action: String in ["ui_left", "ui_right"]:
-			if event.is_action_pressed(action, true):
-				button.accept_event()
-				button.text = change.call(-1 if action == "ui_left" else 1))
-
-
-func _add_button(text: String) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(700, 60)
+func _add(button: Button) -> Button:
+	button.custom_minimum_size = Vector2(760, 60)
 	button.add_theme_font_size_override("font_size", 28)
 	$List.add_child(button)
 	return button

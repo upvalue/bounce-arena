@@ -13,6 +13,10 @@ const FONT_SIZE := 30
 func _ready() -> void:
 	_add_button("Start game", _start_game).grab_focus()
 	_add_button("Playtest", _open.bind(Arena.PLAYTEST))
+	var wizard := _add_button(_wizard_label(), Callable())
+	wizard.pressed.connect(func() -> void:
+		DebugOptions.set_wizard_mode(not DebugOptions.wizard_mode)
+		wizard.text = _wizard_label())
 	if not OS.has_feature("web"):
 		_add_button("Quit", get_tree().quit)
 	resized.connect(_fit)
@@ -24,10 +28,15 @@ func _add_button(text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.pressed.connect(action)
+	if action.is_valid():
+		button.pressed.connect(action)
 	button.mouse_entered.connect(button.grab_focus) # so only one entry is ever lit up
 	_menu.add_child(button)
 	return button
+
+
+func _wizard_label() -> String:
+	return "Wizard mode: %s" % ("on" if DebugOptions.wizard_mode else "off")
 
 
 func _start_game() -> void:

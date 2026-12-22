@@ -10,6 +10,7 @@ shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce o
 - **Length:** about 20 minutes, up to 30 for a slow player. Boss fights take about 2 minutes each.
 - **The story isn't told in the game.** The setting is a worldship hijacked by a rogue AI.
 - **Starting at any wave, as any character, must always work**, for quick playtesting. See "Playtesting" in the README.
+- **Wizard mode** is on by default while the game is being made. It lets Phil carry on after dying and change things from the pause screen.
 
 This is Phil's framing from 2026-12-22. Where older notes, such as `design/enemies.md`, disagree with it, this wins.
 

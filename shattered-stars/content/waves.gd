@@ -45,3 +45,7 @@ const ALL: Array[Dictionary] = [
 		{"type": "turret", "count": 5, "after": 6.0, "every": 2.0, "from": "post"},
 	], "drops": ["medkit", "plating"]},
 ]
+
+
+static func name_of(number: int) -> String:
+	return "practice, no enemies" if number == 0 else "%d, %s" % [number, ALL[number - 1].title]

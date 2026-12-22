@@ -70,6 +70,37 @@ func use_character(character: Character) -> void:
 	changed.emit()
 
 
+## Swaps the starting gun and health but keeps the items.
+func change_character(character: Character) -> void:
+	var kept := items
+	var armor_kept := armor
+	use_character(character)
+	for item in kept:
+		take(item)
+	armor = armor_kept
+	heal_fully()
+
+
+func heal_fully() -> void:
+	health = max_health
+	changed.emit()
+
+
+func remove_items() -> void:
+	for item in items:
+		max_health -= item.max_health
+	items = []
+	armor = 0
+	gun = _starting_gun
+	health = mini(health, max_health)
+	changed.emit()
+
+
+## Bullets pass by for a while.
+func protect(seconds: float) -> void:
+	_immunity_left = seconds
+
+
 func can_take(item: Item) -> bool:
 	if item.only_heals():
 		return health < max_health
