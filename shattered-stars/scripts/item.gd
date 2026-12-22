@@ -10,6 +10,8 @@ var times := {}
 var heal := 0
 var max_health := 0
 var armor := 0
+## Seconds before it disappears from the floor. 0 means never.
+var lasts := 0.0
 ## Gives an ability with this script in scripts/abilities/, in place of any other.
 var ability := ""
 ## Changes to the ability's own numbers.

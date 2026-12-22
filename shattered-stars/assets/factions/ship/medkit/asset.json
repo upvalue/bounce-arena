@@ -1,0 +1,10 @@
+{
+  "name": "Medkit",
+  "faction": "ship",
+  "type": "pickup",
+  "source": "source/build_pickups.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "The front faces +Z, towards the camera. scenes/pickup.tscn tips it up and adds the ring."
+}

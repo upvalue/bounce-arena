@@ -138,6 +138,14 @@ Bullets are the most important thing on screen. The player's own shots become da
 - Phil asked for much better bullet effects on 2026-12-22 and has not yet commented on these.
 - An even ring of points round the bounced shot looked like a cartoon star. Keep the pieces uneven and tumbling.
 
+## Pickups in the game
+
+Phil asked for better medkit graphics on 2026-12-22 and has not yet commented on these. The look is proposed.
+
+- **The medkit** (`assets/factions/ship/medkit/`, built by `source/build_pickups.py`) is a pale case tipped towards the camera, with a lit green cross on the lid. It is the same in every arena. The cross is never red, which is enemy fire.
+- **The ring** under a pickup is `assets/effects/pickup_ring.gdshader`. It runs down like a clock if the item expires, and the item blinks for its last 4 seconds.
+- Armour still uses the old plain green gem, with its name written under it.
+
 ## Making an asset for the ship
 
 This is the way to make anything the game will load. The cathedral's way, below, is only for its test scene.

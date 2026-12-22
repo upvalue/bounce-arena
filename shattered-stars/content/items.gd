@@ -6,7 +6,8 @@ class_name Items
 ## first and then every `times`, so the order you find them in doesn't matter.
 ## Items with `projectile` on are a new kind of shot, and are only offered after a boss. They
 ## stack with each other and with everything else.
-## `heal`, `max_health` and `armor` help the player instead. Items with `offered` off are never
+## `heal`, `max_health` and `armor` help the player instead. `lasts` is how many seconds one stays
+## on the floor before it is gone; leave it out and it stays. Items with `offered` off are never
 ## a choice after a wave, and only drop from enemies. The rest is in scripts/item.gd.
 ##
 ## Items with an `ability` give the player something to do with its own button. One of them is
@@ -51,7 +52,7 @@ const ALL: Dictionary[String, Dictionary] = {
 	"shell": {"title": "Shell", "text": "Heavy shots that explode. Yellow blasts can hurt you",
 		"add": {"damage": 2, "blast": 1.8, "fire_interval": 0.18}, "times": {"size": 1.4, "bullet_speed": 0.85},
 		"projectile": true, "most": 2},
-	"medkit": {"title": "Medkit", "text": "Heals 4", "heal": 4, "offered": false},
+	"medkit": {"title": "Medkit", "text": "Heals 3", "heal": 3, "lasts": 12.0, "offered": false},
 	"heart": {"title": "Spare heart", "text": "+3 health for good", "max_health": 3, "offered": false},
 	"plating": {"title": "Plating", "text": "Blocks the next 3 damage", "armor": 3, "offered": false},
 	"shield": {"title": "Shield", "text": "Nothing hurts you for 1.5 seconds, and bullets bounce off you",

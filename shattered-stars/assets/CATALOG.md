@@ -109,7 +109,7 @@ Shared materials: 32.6 MB as PNG.
 
 ## ship
 
-Shared materials: 69.8 MB as PNG.
+Shared materials: 73.5 MB as PNG.
 
 | Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
 |---|---|---|---|---|---|---|---|
@@ -140,6 +140,7 @@ Shared materials: 69.8 MB as PNG.
 | [Guard](factions/ship/guard/) | enemy | in_game | 3,008 | 1.1 x 1.9 x 1.2 | 289 KB | Claude, Blender script | original, made for this project |
 | [Hauler](factions/ship/hauler/) | enemy | ready | 4,902 | 3.2 x 2.1 x 4.3 | 482 KB | Claude, Blender script | original, made for this project |
 | [Lab bench](factions/ship/lab_bench/) | prop | ready | 1,544 | 2.1 x 1.4 x 0.8 | 146 KB | Claude, Blender script | original, made for this project |
+| [Medkit](factions/ship/medkit/) | pickup | in_game | 1,042 | 1.2 x 0.4 x 0.9 | 111 KB | Claude, Blender script | original, made for this project |
 | [Minelayer](factions/ship/minelayer/) | enemy | ready | 3,496 | 1.2 x 1.0 x 1.4 | 276 KB | Claude, Blender script | original, made for this project |
 | [Mite](factions/ship/mite/) | enemy | ready | 1,079 | 0.9 x 0.5 x 0.8 | 92 KB | Claude, Blender script | original, made for this project |
 | [Rammer](factions/ship/rammer/) | enemy | ready | 2,572 | 1.3 x 0.9 x 1.9 | 234 KB | Claude, Blender script | original, made for this project |
