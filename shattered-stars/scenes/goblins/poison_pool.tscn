@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/poison_pool/poison_pool.tscn" id="model"]
+
+[node name="PoisonPool" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

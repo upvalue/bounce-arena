@@ -1,7 +1,10 @@
 # Goblin enemies
 
-Ideas for the goblin waves, for the plan to pick from. Every number is a first guess to tune by playing. They assume
-the current arena (22 x 22 m, fixed camera, four blocks of cover) and a player with 10 health.
+**Built.** This is the design; the scenes in `scenes/enemies/` hold the real numbers. The code is in `scripts/goblins/`,
+and `tests/goblin_test.gd` checks it. `Poison.of(arena)` in `scripts/goblins/poison.gd` makes pools, throws pots and
+poisons the player, so any other enemy can use it too.
+
+Health went up from the first guesses here, because a player has about ten upgrades by this act.
 
 Phil's brief: "poison, possibly poison the player with specific attacks, leave AoE poison on the ground which makes the
 arena more difficult to play in".
@@ -33,17 +36,17 @@ There is one kind of pool, in two sizes. Everything that leaves poison uses it, 
 ## Being poisoned
 
 Only the Bilger's spray and the Chief's breath do this, so it stays special. Poisoned means 1 damage every 1.5 s, three
-times, with a green tint on the health display. Being sprayed again restarts it and never stacks. A health pickup cures it.
+times, with a pulsing green tint on the player. Being sprayed again restarts it and never stacks. A health pickup cures it.
 
 ## The enemies
 
 | Enemy | Health | Speed | Poison | Art |
 | --- | --- | --- | --- | --- |
-| Runt | 1 | 5.5 m/s | Small pool where it dies | `runt`, new |
-| Grunt | 4 | 3 m/s | None | `grunt` |
-| Puffcap | 8 | Rooted | Lobs pots that leave small pools | `puffcap`, `spore_pot`, `landing_mark` |
-| Bilger | 8 | 2.5 m/s | Sprays a cone that poisons you | `bilger`, `poison_spray`, new |
-| Sporeback | 12 | 2 m/s | Large pool where it dies | `sporeback` |
+| Runt | 2 | 5.5 m/s | Small pool where it dies | `runt`, new |
+| Grunt | 7 | 3 m/s | None | `grunt` |
+| Puffcap | 18 | Rooted | Lobs pots that leave small pools | `puffcap`, `spore_pot`, `landing_mark` |
+| Bilger | 18 | 2.5 m/s | Sprays a cone that poisons you | `bilger`, `poison_spray`, new |
+| Sporeback | 24 | 2 m/s | Large pool where it dies | `sporeback` |
 | Chief (boss) | about 2 minutes' worth | 3 m/s, 11 when charging | All of it | `chief`, new |
 
 **Runt.** The swarm enemy, in groups of 6 to 12. It runs straight at you with a pot of spores on its back. The pot bursts
@@ -68,11 +71,12 @@ the wrong place and you lose that ground for 8 s.
 
 A goblin about 3 m tall in ship plating, with a bubbling cauldron strapped to its back. About 2 minutes. The front plating
 takes half damage; the back takes full damage, so bounced bullets are worth more. Tune its health to hit two minutes with
-the guns players have by then. The plan's 140 is a fair start.
+the guns players have by then. A computer player takes 10 to 105 seconds, depending on
+its upgrades.
 
 1. **Full to two thirds. Charges.** Aims for 0.8 s, then charges in a straight line, leaving a trail of small pools.
    Hitting a wall or cover stuns it for 2.5 s, facing away from the wall, and stunned it takes double damage. Teaches
-   the player to bait it into a wall. Runts arrive in fours.
+   the player to bait it into a wall. Runts arrive in fives.
 2. **Two thirds to one third. The cauldron.** Adds a slam: jumps on the spot and throws six pots in a ring around itself,
    with gaps between them to stand in. Then breathes a poison cone, as the Bilger does but 6 m long. Two Puffcaps grow
    in opposite corners.
@@ -81,7 +85,7 @@ the guns players have by then. The plan's 140 is a fair start.
 
 The floor limit matters most here. Without it, stage 3 becomes unwinnable.
 
-When it dies all pools vanish at once, and any goblins left run for the walls or drop.
+When it dies all pools dry up and any goblins left die with it.
 
 ## Models and moving parts
 
@@ -105,23 +109,3 @@ Walker joints are the ones `scripts/character_visual.gd` looks for: `Hips`, `Tor
 `RShin`, and for arms `UpperArm`, `UpperArm_001`, `Forearm`, `Forearm_001`.
 
 The goblin look of the arena is `assets/factions/goblins/arena/arena.tscn`.
-
-## How the waves could grow
-
-Each wave adds one thing. Keep to the plan's limit of about 25 alive.
-
-| Goblin wave | Adds | Example |
-| --- | --- | --- |
-| 1 | Runts and pools | 18 Runts in three groups, 6 Grunts |
-| 2 | Sporebacks | 12 Grunts, 4 Sporebacks, 10 Runts |
-| 3 | Puffcaps | 3 Puffcaps, 14 Grunts, 12 Runts |
-| 4 | Bilgers, everything together | 4 Bilgers, 4 Sporebacks, 2 Puffcaps, 24 Runts |
-| Boss | The Chief | Chief, with Runts, Grunts and Puffcaps by stage |
-
-Later, in mixed waves, Runts and Puffcaps give the most trouble for the least effort: pools under a room already full of
-other factions' bullets.
-
-## If time is short
-
-Build in this order: pools, Runt, Sporeback, Grunt, Puffcap, Chief stage 1, Bilger, Chief stages 2 and 3. The Runt is close
-to the existing `chaser.gd`, the Grunt to `shooter.gd` and the Puffcap to `turret.gd`.

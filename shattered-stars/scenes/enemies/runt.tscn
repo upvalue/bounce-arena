@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/goblins/runt.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/runt/runt.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_pool.tscn" id="pool"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.6, 1.2, 0.7)
+
+[node name="Runt" type="CharacterBody3D" groups=["enemies", "goblins"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+speed = 5.5
+health = 2
+hit_radius = 0.45
+brings = Array[PackedScene]([ExtResource("pool")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+model = ExtResource("model")
+lean = 0.3
+stride = 6.5
+
+[node name="Model" type="Node3D" parent="Visual"]

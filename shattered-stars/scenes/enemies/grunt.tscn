@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/goblins/grunt.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/grunt/grunt.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("shot_script")
+speed = 8.0
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.9, 1.2, 0.9)
+
+[node name="Grunt" type="CharacterBody3D" groups=["enemies", "goblins"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+speed = 3.2
+health = 7
+shot = SubResource("shot")
+preferred_distance = 6.5
+fire_interval = 1.9
+windup = 0.5
+burst = 2
+burst_gap = 0.16
+wildness = 11.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+model = ExtResource("model")
+muzzle = Vector3(0.1, 0.25, -1.1)
+flash_color = Color(1, 0.7, 0.35, 1)
+
+[node name="Model" type="Node3D" parent="Visual"]
