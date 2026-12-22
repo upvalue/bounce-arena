@@ -81,6 +81,17 @@ Phil asked for goblins, poisonous mushroom spores, organic growths in the spaces
 - **Poison on the floor** is murky olive sludge that never glows, so bullets stay the brightest things over it. The first version, a clean outlined disc, looked like lily pads.
 - `source/brief.md` and `source/brief_environment.md` are the briefs Codex worked from. `source/WARREN.md` says how to rebuild everything.
 
+## The look: aliens
+
+Phil asked for aliens that hatch and multiply, and for each faction to change the arena. The rest is proposed. Enemies are in `art/aliens/ENEMIES.md`, pictures in `art/renders/aliens/`, and `godot --path . res://art/aliens/scene.tscn` opens the set in its arena.
+
+- **Threes:** eggs open in three, trines split in three, cover stands in threes. Smooth curved plates and hard points, never roots, caps or anything fluffy: those are the goblins'.
+- **Colour:** teal shells with pale edges, dark plum flesh, violet-pink inner light. The arena's growth is near black and slightly violet, so the teal stands out against it.
+- **The light marks what to shoot.** Keep it patchy and dim. The first version was flat hot pink and looked like a cartoon.
+- **A pale lip** runs along the top edge of walls and cover, to show where bullets bounce.
+- **Old shells on the floor** are grey and dim. When they were pale they looked like hatchlings.
+- **To rebuild:** `build_enemies.py`, `build_arena.py` and `make_floor.py` in `assets/factions/aliens/source/`, then `godot --headless --import`, then `art/aliens/make_arena.gd`.
+
 ## The look: Star reliquary
 
 A ruined cathedral in space: worn stone, green aged bronze, rose-coloured glass, candles, and a shattered star on the altar and set into the floor.

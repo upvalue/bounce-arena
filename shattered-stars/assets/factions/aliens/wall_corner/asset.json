@@ -1,0 +1,10 @@
+{
+  "name": "Corner nest",
+  "faction": "aliens",
+  "type": "structure",
+  "source": "source/build_arena.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Fills a corner of the arena. Stands at the corner with the room towards +X and +Y. Hugs the wall, so it needs no collision."
+}

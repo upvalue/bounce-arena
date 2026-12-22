@@ -2,6 +2,30 @@
 
 Written by `python3 assets/catalog.py`. Edit each asset's `asset.json`, not this file.
 
+## aliens
+
+Shared materials: 14.5 MB as PNG.
+
+| Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
+|---|---|---|---|---|---|---|---|
+| [Brooder](factions/aliens/brooder/) | enemy | ready | 2,462 | 2.0 x 1.1 x 2.3 | 151 KB | Claude, Blender script | original, made for this project |
+| [Fused pod](factions/aliens/cover_pod/) | structure | ready | 1,552 | 2.7 x 2.2 x 2.6 | 88 KB | Claude, Blender script | original, made for this project |
+| [Fused ridge](factions/aliens/cover_ridge/) | structure | ready | 2,300 | 4.1 x 2.3 x 1.7 | 133 KB | Claude, Blender script | original, made for this project |
+| [Egg](factions/aliens/egg/) | enemy | ready | 1,020 | 1.2 x 1.2 x 1.1 | 61 KB | Claude, Blender script | original, made for this project |
+| [Crust](factions/aliens/floor_crust/) | growth | ready | 650 | 4.3 x 0.1 x 4.4 | 30 KB | Claude, Blender script | original, made for this project |
+| [Floor veins](factions/aliens/floor_veins/) | growth | ready | 680 | 3.9 x 0.1 x 3.5 | 40 KB | Claude, Blender script | original, made for this project |
+| [Hatchling](factions/aliens/hatchling/) | enemy | ready | 394 | 0.9 x 0.4 x 1.1 | 35 KB | Claude, Blender script | original, made for this project |
+| [Hatched eggs](factions/aliens/husks/) | prop | ready | 1,696 | 2.5 x 0.4 x 3.0 | 95 KB | Claude, Blender script | original, made for this project |
+| [Matriarch](factions/aliens/matriarch/) | enemy | ready | 6,192 | 5.1 x 2.0 x 4.8 | 353 KB | Claude, Blender script | original, made for this project |
+| [Shard](factions/aliens/shard/) | enemy | ready | 352 | 1.7 x 0.6 x 0.9 | 28 KB | Claude, Blender script | original, made for this project |
+| [Spines](factions/aliens/spines/) | growth | ready | 412 | 0.8 x 1.4 x 0.8 | 27 KB | Claude, Blender script | original, made for this project |
+| [Spire](factions/aliens/spire/) | enemy | ready | 1,625 | 2.2 x 2.2 x 2.0 | 97 KB | Claude, Blender script | original, made for this project |
+| [Trine](factions/aliens/trine/) | enemy | ready | 488 | 1.1 x 0.5 x 1.0 | 35 KB | Claude, Blender script | original, made for this project |
+| [Wall with a clutch](factions/aliens/wall_clutch/) | structure | ready | 1,663 | 2.0 x 2.4 x 1.6 | 96 KB | Claude, Blender script | original, made for this project |
+| [Corner nest](factions/aliens/wall_corner/) | structure | ready | 1,186 | 2.3 x 2.7 x 2.3 | 75 KB | Claude, Blender script | original, made for this project |
+| [Ribbed wall](factions/aliens/wall_ribs/) | structure | ready | 1,115 | 2.0 x 2.5 x 1.7 | 64 KB | Claude, Blender script | original, made for this project |
+| [Veined wall](factions/aliens/wall_veins/) | structure | ready | 903 | 2.0 x 2.5 x 1.7 | 51 KB | Claude, Blender script | original, made for this project |
+
 ## goblins
 
 Shared materials: 12.4 MB as PNG.
@@ -84,21 +108,26 @@ Shared materials: 32.6 MB as PNG.
 
 ## ship
 
-Shared materials: 38.0 MB as PNG.
+Shared materials: 69.8 MB as PNG.
 
 | Asset | Type | Status | Triangles | Width x height x depth (m) | Files | Made by | Licence |
 |---|---|---|---|---|---|---|---|
+| [Assembly cell](factions/ship/assembler/) | prop | in_game | 2,729 | 2.5 x 2.0 x 2.5 | 224 KB | Claude, Blender script | original, made for this project |
+| [Bomb](factions/ship/bomb/) | prop | ready | 530 | 0.9 x 0.7 x 0.8 | 40 KB | Claude, Blender script | original, made for this project |
 | [Floor cables](factions/ship/cables/) | prop | ready | 322 | 0.6 x 0.1 x 2.0 | 26 KB | Claude, Blender script | original, made for this project |
 | [Coolant canister](factions/ship/canister/) | prop | ready | 633 | 0.6 x 1.2 x 0.6 | 41 KB | Claude, Blender script | original, made for this project |
 | [Chart table](factions/ship/chart_table/) | prop | ready | 970 | 1.9 x 0.9 x 1.9 | 88 KB | Claude, Blender script | original, made for this project |
 | [Control desk](factions/ship/console/) | prop | ready | 983 | 1.9 x 1.3 x 1.3 | 101 KB | Claude, Blender script | original, made for this project |
 | [Command station](factions/ship/console_bank/) | prop | ready | 1,952 | 4.2 x 1.3 x 2.3 | 208 KB | Claude, Blender script | original, made for this project |
+| [Robot conveyor](factions/ship/conveyor/) | prop | in_game | 1,819 | 4.1 x 2.0 x 1.5 | 185 KB | Claude, Blender script | original, made for this project |
 | [AI core](factions/ship/core/) | prop | ready | 3,570 | 3.2 x 2.3 x 3.3 | 231 KB | Claude, Blender script | original, made for this project |
 | [Inner corner](factions/ship/corner_in/) | structure | ready | 173 | 0.8 x 2.6 x 0.8 | 21 KB | Claude, Blender script | original, made for this project |
 | [Outer corner](factions/ship/corner_out/) | structure | ready | 349 | 2.0 x 2.6 x 2.0 | 41 KB | Claude, Blender script | original, made for this project |
 | [Supply crate](factions/ship/crate/) | prop | ready | 590 | 1.2 x 1.2 x 1.2 | 66 KB | Claude, Blender script | original, made for this project |
 | [Cryo pod](factions/ship/cryo_pod/) | prop | ready | 1,165 | 1.3 x 0.8 x 2.5 | 74 KB | Claude, Blender script | original, made for this project |
+| [Charging pad](factions/ship/floor_charger/) | structure | in_game | 1,123 | 2.0 x 0.1 x 2.0 | 87 KB | Claude, Blender script | original, made for this project |
 | [Floor with warning edge](factions/ship/floor_edge/) | structure | ready | 132 | 2.0 x 0.1 x 2.0 | 17 KB | Claude, Blender script | original, made for this project |
+| [The AI's mark](factions/ship/floor_eye/) | structure | in_game | 5,532 | 6.0 x 0.1 x 6.0 | 391 KB | Claude, Blender script | original, made for this project |
 | [Floor grate](factions/ship/floor_grate/) | structure | ready | 824 | 2.0 x 0.4 x 2.0 | 89 KB | Claude, Blender script | original, made for this project |
 | [Floor hatch](factions/ship/floor_hatch/) | structure | ready | 498 | 2.0 x 0.1 x 2.0 | 48 KB | Claude, Blender script | original, made for this project |
 | [Floor panels](factions/ship/floor_panels/) | structure | ready | 369 | 2.0 x 0.1 x 2.0 | 41 KB | Claude, Blender script | original, made for this project |
@@ -108,7 +137,11 @@ Shared materials: 38.0 MB as PNG.
 | [Backup generator](factions/ship/generator/) | prop | ready | 790 | 2.3 x 1.3 x 1.3 | 72 KB | Claude, Blender script | original, made for this project |
 | [Fallen girder](factions/ship/girder_fallen/) | prop | ready | 1,332 | 3.5 x 1.1 x 2.0 | 111 KB | Claude, Blender script | original, made for this project |
 | [Guard](factions/ship/guard/) | enemy | in_game | 3,008 | 1.1 x 1.9 x 1.2 | 289 KB | Claude, Blender script | original, made for this project |
+| [Hauler](factions/ship/hauler/) | enemy | ready | 4,902 | 3.2 x 2.1 x 4.3 | 482 KB | Claude, Blender script | original, made for this project |
 | [Lab bench](factions/ship/lab_bench/) | prop | ready | 1,544 | 2.1 x 1.4 x 0.8 | 146 KB | Claude, Blender script | original, made for this project |
+| [Minelayer](factions/ship/minelayer/) | enemy | ready | 3,496 | 1.2 x 1.0 x 1.4 | 276 KB | Claude, Blender script | original, made for this project |
+| [Mite](factions/ship/mite/) | enemy | ready | 1,079 | 0.9 x 0.5 x 0.8 | 92 KB | Claude, Blender script | original, made for this project |
+| [Rammer](factions/ship/rammer/) | enemy | ready | 2,572 | 1.3 x 0.9 x 1.9 | 234 KB | Claude, Blender script | original, made for this project |
 | [Loose wreckage](factions/ship/rubble/) | prop | ready | 1,398 | 2.7 x 0.1 x 2.1 | 110 KB | Claude, Blender script | original, made for this project |
 | [Floor scrubber](factions/ship/scrubber/) | enemy | in_game | 2,588 | 1.2 x 0.6 x 1.3 | 239 KB | Claude, Blender script | original, made for this project |
 | [Computer rack](factions/ship/server_rack/) | prop | ready | 1,386 | 1.0 x 2.2 x 1.1 | 137 KB | Claude, Blender script | original, made for this project |
@@ -117,9 +150,11 @@ Shared materials: 38.0 MB as PNG.
 | [Broken specimen tank](factions/ship/specimen_tank_broken/) | prop | ready | 635 | 1.8 x 1.8 x 2.0 | 50 KB | Claude, Blender script | original, made for this project |
 | [Wall terminal](factions/ship/terminal/) | prop | ready | 522 | 0.9 x 1.7 x 0.9 | 55 KB | Claude, Blender script | original, made for this project |
 | [Sentry turret](factions/ship/turret/) | enemy | in_game | 3,440 | 1.4 x 1.8 x 2.0 | 281 KB | Claude, Blender script | original, made for this project |
+| [Walking bomb](factions/ship/walking_bomb/) | enemy | ready | 1,587 | 0.8 x 1.3 x 0.8 | 126 KB | Claude, Blender script | original, made for this project |
 | [Wall with an emergency lamp](factions/ship/wall_amber/) | structure | ready | 674 | 2.0 x 2.6 x 0.9 | 70 KB | Claude, Blender script | original, made for this project |
 | [Broken wall](factions/ship/wall_broken/) | structure | ready | 824 | 2.0 x 2.6 x 1.2 | 84 KB | Claude, Blender script | original, made for this project |
 | [Diagonal wall](factions/ship/wall_diagonal/) | structure | ready | 525 | 2.8 x 2.6 x 2.8 | 58 KB | Claude, Blender script | original, made for this project |
+| [Robot dock](factions/ship/wall_dock/) | structure | in_game | 811 | 2.0 x 2.5 x 0.8 | 87 KB | Claude, Blender script | original, made for this project |
 | [Wall with a strip light](factions/ship/wall_light/) | structure | ready | 733 | 2.0 x 2.6 x 0.8 | 82 KB | Claude, Blender script | original, made for this project |
 | [Wall panels](factions/ship/wall_panel/) | structure | ready | 571 | 2.0 x 2.6 x 0.8 | 63 KB | Claude, Blender script | original, made for this project |
 | [Wall with pipes](factions/ship/wall_pipes/) | structure | ready | 934 | 2.0 x 2.6 x 0.9 | 91 KB | Claude, Blender script | original, made for this project |

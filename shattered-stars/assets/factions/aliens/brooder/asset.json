@@ -1,0 +1,10 @@
+{
+  "name": "Brooder",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Swell Sac, then drop an egg at Vent. Swing LegsA and LegsB in turn. Head turns."
+}

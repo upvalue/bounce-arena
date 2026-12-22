@@ -1,0 +1,10 @@
+{
+  "name": "Shard",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "A third of a trine, on its own legs. One mesh with no joints."
+}
