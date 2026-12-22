@@ -12,7 +12,7 @@ Open `project.godot` in Godot 4.8 and press Play (Cmd+B on macOS, F5 elsewhere),
 
 That opens the title screen. **Start game** begins at wave 1. The menu works with the mouse, arrow keys and Enter, or a gamepad.
 
-You fight waves of enemies in one square arena. After each wave you choose one of three upgrades from a menu (mouse, arrow keys and Enter, 1 to 3, or a gamepad), which change how your gun behaves. Health items drop from enemies: walk over them. Clearing the last wave wins. Dying means starting again, unless wizard mode is on.
+You fight waves of enemies in one square arena. After each wave you choose one of three upgrades from a menu (mouse, arrow keys and Enter, 1 to 3, or a gamepad), which change how your gun behaves. After the first wave you also choose an ability. It has its own button, then takes a while to recharge: a ring round your feet fills up until it is ready. Health items drop from enemies: walk over them. Clearing the last wave wins. Dying means starting again, unless wizard mode is on.
 
 ## Controls
 
@@ -21,6 +21,7 @@ You fight waves of enemies in one square arena. After each wave you choose one o
 | Move      | WASD or arrows      | Left stick                    |
 | Aim       | Mouse               | Right stick                   |
 | Shoot     | Left click or Space | Right trigger or right bumper |
+| Ability   | Right click or E    | Left trigger or left bumper   |
 | Pause     | Esc or P            | Start / Menu                  |
 | Restart   | R, once it is over  | Start / Menu, once it is over |
 | Leave     | Tab, when paused or over | Back / View, when paused or over |
@@ -40,11 +41,12 @@ For trying things out. It is on for now; switch it on the title or pause screen.
 
 Start at any wave, as any character, with any items. **Playtest** on the title screen has a menu for it, or from a terminal:
 
-    godot --path . -- --wave=3 --character=heavy --items=rubber,splitter
+    godot --path . -- --wave=3 --character=heavy --items=rubber,splitter --ability=warp
 
-Any one of the three is enough. On the web, use `?wave=3&character=heavy&items=rubber,splitter`.
+Any one of these is enough. On the web, use `?wave=3&character=heavy&items=rubber,splitter&ability=warp`.
 
 - `--wave=0` is an empty arena, for getting the feel of moving and shooting.
+- `--ability` is `shield`, `warp` or `pulse`. Without it, you choose one after the first wave you clear.
 - `--items=random` gives one random item for each wave skipped, for a fair try at a later wave.
 - Restarting keeps the same start.
 - The terminal prints how long each wave took next to its target.
@@ -56,11 +58,12 @@ The game is described by three lists, each with its settings explained at the to
 | File | What it holds |
 |---|---|
 | `content/waves.gd` | Every wave in order: which enemies, how many, when and where |
-| `content/items.gd` | Every item you can pick up |
+| `content/items.gd` | Every item you can pick up, and the abilities |
 | `content/characters.gd` | Starting guns, health and items |
 
 - **A new enemy** is a scene in `scenes/enemies/` with a script that extends `scripts/enemy.gd`. Waves use its file name.
 - **A new gun effect** is a new setting in `scripts/gun.gd`, copied onto each bullet in `_shoot()` in `scripts/player.gd`, and acted on in `scripts/bullets.gd`. Items can then change it.
+- **A new ability** is a script in `scripts/abilities/` that extends `scripts/ability.gd`, and an item with an `ability` setting. Deleting the item takes it out of the game.
 - **A faction's look:** when a wave names a faction, the arena shows `assets/factions/<faction>/arena/arena.tscn` in place of its own floor, walls, corner lights and cover. The scene is centred on the origin for a 22 x 22 m floor, and its cover needs its own collision (layer 1, 2 m tall). Name each piece `Cover...` and make it a StaticBody3D, so the Hauler can smash it. Keep the middle and the places under `Posts` in `scenes/arena.tscn` clear.
 
 ## Layout

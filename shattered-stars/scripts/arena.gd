@@ -21,6 +21,7 @@ const WARNING := 0.9
 const WARNING_COLOR := Color(1.0, 0.35, 0.12)
 ## In wizard mode, how long you see yourself fall before the menu opens.
 const DEATH_PAUSE := 1.0
+const ABILITY_HEADING := "Choose an ability\nRight click, E or the left trigger uses it"
 ## Enemies keep at least this far from the player when they arrive.
 const CLEARANCE := 5.0
 ## A boss arrives at whichever of these is furthest from the player.
@@ -131,6 +132,16 @@ func _ready() -> void:
 	WarmUp.run(self, _scenes_to_warm_up())
 
 
+## The abilities to choose between, which are the items that give one.
+static func abilities() -> Array[Item]:
+	var found: Array[Item] = []
+	for id in Items.ALL:
+		var item := Item.create(id)
+		if not item.ability.is_empty():
+			found.append(item)
+	return found
+
+
 func _exit_tree() -> void:
 	Input.set_custom_mouse_cursor(null) # menus use the normal pointer
 
@@ -148,7 +159,8 @@ func _physics_process(delta: float) -> void:
 			_break_left -= delta
 			if _break_left <= 0.0 and not _choices.is_empty() and not upgrades.visible:
 				$HUD/Message.hide()
-				upgrades.open("Choose an upgrade", _choices, player)
+				upgrades.open("Choose an upgrade" if _choices[0].ability.is_empty() else ABILITY_HEADING,
+						_choices, player)
 		Stage.FIGHT:
 			_wave_time += delta
 			_hurry()
@@ -261,7 +273,8 @@ func show_message(text: String) -> void:
 ## Everything that can appear, so it can be drawn once before play starts.
 func _scenes_to_warm_up() -> Array[PackedScene]:
 	var scenes: Array[PackedScene] = [
-			load(player.scene_file_path), load(Pickup.SCENE), load(Bomb.SCENE), load(Bomb.BLAST), load(RUBBLE)]
+			load(player.scene_file_path), load(Pickup.SCENE), load(Bomb.SCENE), load(Bomb.BLAST), load(RUBBLE),
+			load(AbilityEffect.SCENE)]
 	for number in range(maxi(start_wave, 1), Waves.ALL.size() + 1):
 		for group in Wave.create(number).groups:
 			if not group.scene() in scenes:
@@ -371,9 +384,13 @@ func _begin_wave() -> void:
 
 ## Being shoved by something big must never push the player through a wall.
 func _keep_inside(who: Node3D) -> void:
-	var edge := _walls.size / 2.0 - Vector2.ONE * 0.4
-	who.position.x = clampf(who.position.x, -edge.x, edge.x)
-	who.position.z = clampf(who.position.z, -edge.y, edge.y)
+	who.position = inside(who.position)
+
+
+## The nearest place that is at least this far inside the outer walls.
+func inside(at: Vector3, gap := 0.4) -> Vector3:
+	var edge := _walls.size / 2.0 - Vector2.ONE * gap
+	return Vector3(clampf(at.x, -edge.x, edge.x), at.y, clampf(at.z, -edge.y, edge.y))
 
 
 ## Skips the wait for the next group once most of the enemies here are dead.
@@ -515,20 +532,31 @@ func _on_wave_cleared() -> void:
 	if wave_number == Waves.ALL.size():
 		_finish("You won\n\n%d kills in %s" % [kills, _clock()])
 		return
-	var items := _choices_for(player, wave.offers, wave.include)
-	if items.is_empty():
-		_announce(wave_number + 1)
-		return
 	stage = Stage.CHOOSE
-	_choices = items
+	# The first wave unlocks an ability. Someone who started later gets the choice after their first.
+	if player.ability == null:
+		_choices = abilities()
+	if _choices.is_empty() and not _offer_upgrades():
+		return
 	_break_left = CLEARED_PAUSE
 	show_message("Wave %d cleared" % wave_number)
+
+
+## Goes straight to the next wave, and returns false, when there is nothing to choose.
+func _offer_upgrades() -> bool:
+	_choices = _choices_for(player, wave.offers, wave.include)
+	if _choices.is_empty():
+		_announce(wave_number + 1)
+	return not _choices.is_empty()
 
 
 func _on_upgrade_chosen(item: Item) -> void:
 	player.take(item)
 	_choices.clear()
-	_announce(wave_number + 1)
+	if item.ability.is_empty():
+		_announce(wave_number + 1)
+	else:
+		_offer_upgrades()
 
 
 func _on_player_died() -> void:

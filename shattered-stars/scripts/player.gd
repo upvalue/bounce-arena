@@ -20,6 +20,8 @@ var health := 10
 ## Takes damage before health does.
 var armor := 0
 var items: Array[Item] = []
+## What the ability button does. Null until one is chosen.
+var ability: Ability
 ## The starting gun with every item applied.
 var gun := Gun.new()
 var _starting_gun := gun
@@ -68,6 +70,7 @@ func use_character(character: Character) -> void:
 	health = max_health
 	armor = 0
 	items = []
+	_update_ability()
 	_starting_gun = Gun.create(character.gun)
 	gun = _starting_gun
 	for id in character.items:
@@ -95,6 +98,7 @@ func remove_items() -> void:
 	for item in items:
 		max_health -= item.max_health
 	items = []
+	_update_ability()
 	armor = 0
 	gun = _starting_gun
 	health = mini(health, max_health)
@@ -120,10 +124,27 @@ func take(item: Item) -> void:
 	max_health += item.max_health
 	health = mini(health + item.heal + item.max_health, max_health)
 	armor += item.armor
+	if not item.ability.is_empty():
+		items = items.filter(func(other: Item) -> bool: return other.ability.is_empty())
 	if not item.only_heals():
 		items.append(item)
+		_update_ability()
 		gun = _starting_gun.with_items(items)
 	changed.emit()
+
+
+## Matches the ability to the items held, keeping the one in use if it hasn't changed.
+func _update_ability() -> void:
+	var from: Item = null
+	for item in items:
+		if not item.ability.is_empty():
+			from = item
+	if ability != null and (from == null or from.id != ability.item.id):
+		ability.free()
+		ability = null
+	if ability == null and from != null:
+		ability = Ability.create(from)
+		add_child(ability)
 
 
 func is_alive() -> bool:
@@ -131,7 +152,8 @@ func is_alive() -> bool:
 
 
 func take_damage(amount: int) -> void:
-	if not is_alive() or _immunity_left > 0.0 or DebugOptions.no_damage:
+	if not is_alive() or _immunity_left > 0.0 or DebugOptions.no_damage \
+			or (ability != null and ability.protects()):
 		return
 	_immunity_left = minf(amount / most_damage_a_second, longest_immunity)
 	var blocked := mini(armor, amount)

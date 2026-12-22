@@ -10,6 +10,10 @@ var times := {}
 var heal := 0
 var max_health := 0
 var armor := 0
+## Gives an ability with this script in scripts/abilities/, in place of any other.
+var ability := ""
+## Changes to the ability's own numbers.
+var settings := {}
 ## Not offered again once you have this many. 0 means no limit.
 var most := 0
 ## Whether it can be one of the choices after a wave. Health items only drop from enemies.
@@ -25,4 +29,4 @@ static func create(item_id: String) -> Item:
 
 ## Healing with nothing else, which is wasted at full health.
 func only_heals() -> bool:
-	return heal > 0 and add.is_empty() and times.is_empty() and max_health == 0 and armor == 0
+	return heal > 0 and ability.is_empty() and add.is_empty() and times.is_empty() and max_health == 0 and armor == 0

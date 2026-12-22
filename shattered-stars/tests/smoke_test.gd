@@ -34,6 +34,7 @@ func _run() -> void:
 	await _test_characters()
 	await _test_gun_items()
 	await _test_health_items()
+	await _test_abilities()
 	await _test_every_wave()
 	await _test_hurry()
 	await _test_whole_game()
@@ -104,10 +105,13 @@ func _test_playtest_menu() -> void:
 	await _press_button(JOY_BUTTON_DPAD_DOWN)
 	await _press_button(JOY_BUTTON_A)
 	await _press_button(JOY_BUTTON_DPAD_DOWN)
+	await _press_button(JOY_BUTTON_DPAD_RIGHT)
+	await _press_button(JOY_BUTTON_DPAD_DOWN)
 	await _press_button(JOY_BUTTON_A)
 	_check(current_scene is Arena and current_scene.wave_number == 2, "playtest menu picks the wave")
 	_check(Arena.start_character == Characters.ALL.keys()[-1], "playtest menu picks the character")
-	_check(current_scene.player.items.size() == 1, "playtest menu can add an item for each wave skipped")
+	_check(current_scene.player.items.size() == 2 and current_scene.player.ability != null,
+			"playtest menu can add an item for each wave skipped, and an ability")
 	await _press_key(KEY_TAB)
 	_check(current_scene.name == "Playtest", "Tab goes back to the playtest menu")
 
@@ -119,6 +123,8 @@ func _test_launch_options() -> void:
 			"launch options set the wave, character and items")
 	root.get_node("Launcher").set_up("4", "", "random")
 	_check(Arena.start_items.size() == 3, "random items match the waves skipped")
+	root.get_node("Launcher").set_up("", "", "", "warp")
+	_check(Arena.start_items == (["warp"] as Array[String]), "launch options set the ability")
 	_check(Arena.start_character == "standard", "the usual character is used when none is given")
 
 
@@ -130,7 +136,11 @@ func _test_content() -> void:
 		var known: bool = Items.ALL[id].keys().all(func(key: String) -> bool: return key in item)
 		if known:
 			item = Item.create(id)
-			known = (item.add.keys() + item.times.keys()).all(func(key: String) -> bool: return key in gun)
+			var ability := Ability.create(item) if not item.ability.is_empty() else null
+			known = ability == null or item.settings.keys().all(func(key: String) -> bool: return key in ability)
+			if ability != null:
+				ability.free()
+			known = known and (item.add.keys() + item.times.keys()).all(func(key: String) -> bool: return key in gun)
 		_check(known, "item %s is valid" % id)
 	for id in Characters.ALL:
 		var character := Character.new()
@@ -507,6 +517,86 @@ func _test_health_items() -> void:
 	_check(arena.player.health >= 2 and arena.player.health < 8, "six enemies at once hurt no faster than two health a second")
 
 
+func _test_abilities() -> void:
+	# The shield: nothing hurts, and a bounced shot comes back off it.
+	var arena := await _practice("standard", ["shield"])
+	var player: Player = arena.player
+	_check(player.ability != null and player.count_of("shield") == 1, "an item can give an ability")
+	player.global_position = Vector3(6, 0, 0)
+	_bounced_shot(arena, Vector3(9, 0, 0), Vector3.LEFT)
+	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
+	player.take_damage(5)
+	await _steps(16)
+	_check(player.health == 10, "the shield blocks damage")
+	_check(arena.bullets.live.size() == 1 and arena.bullets.live[0].direction.x > 0.9, "bullets bounce off the shield")
+	await _steps(90)
+	arena.bullets.live.clear()
+	player._immunity_left = 0.0
+	player.take_damage(1)
+	_check(player.health == 9, "the shield runs out")
+	_check(player.ability.charge() > 0.0 and player.ability.charge() < 0.5, "and takes a while to recharge")
+	await _press_key(KEY_E)
+	_check(not player.ability.protects(), "it can't be used until then")
+	await _steps(60 * 9)
+	await _press_key(KEY_E)
+	_check(player.ability.protects(), "then it can")
+
+	# The warp: past enemies and cover, and never into a wall.
+	arena = await _practice("standard", ["warp"])
+	player = arena.player
+	_dummy(arena, Vector3(2, 0, 0))
+	Input.action_press("move_right")
+	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
+	Input.action_release("move_right")
+	_check(player.global_position.x > 4.9 and player.global_position.x < 6.0, "the warp goes past an enemy")
+	var kept := true
+	var used := 0
+	for i in 300:
+		player.global_position = arena.inside(Vector3(randf_range(-11, 11), 0, randf_range(-11, 11)), 0.5)
+		if not player.ability._is_clear(player.global_position):
+			continue
+		player.rotation.y = randf() * TAU
+		var from := player.global_position
+		if not player.ability._use():
+			continue
+		used += 1
+		var at := player.global_position
+		kept = kept and player.ability._is_clear(at) and at == arena.inside(at, 0.5) \
+				and at.distance_to(from) >= 1.5 and at.distance_to(from) < 5.01
+	_check(kept and used > 200, "the warp always lands somewhere clear inside the arena")
+
+	# The pulse: only near yellow bullets, which can bounce all over again.
+	arena = await _practice("standard", ["pulse"])
+	player = arena.player
+	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
+	_check(player.ability.charge() == 1.0, "the pulse isn't wasted when there is nothing to catch")
+	await _steps(10)
+	_bounced_shot(arena, Vector3(3, 0, 0), Vector3.LEFT)
+	_bounced_shot(arena, Vector3(8, 0, 0), Vector3.LEFT)
+	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
+	_check(arena.bullets.live[0].bounces == 0 and arena.bullets.live[0].direction.x > 0.9, "the pulse makes a near bullet safe and throws it away")
+	_check(arena.bullets.live[1].bounces == 1 and arena.bullets.live[1].direction.x < -0.9, "and leaves a far one alone")
+	arena.bullets.live.remove_at(1)
+	await _steps(60)
+	_check(arena.bullets.live[0].bounces > 0, "then it can bounce again")
+
+	player.take(Item.create("rubber"))
+	player.take(Item.create("warp"))
+	_check(player.ability.item.id == "warp" and player.items.size() == 2, "a new ability replaces the old one")
+	player.change_character(Character.create("heavy"))
+	_check(player.ability.item.id == "warp", "changing character keeps it")
+	player.remove_items()
+	_check(player.ability == null, "removing all items takes it away")
+
+
+## One of the player's bullets that has already bounced once.
+func _bounced_shot(arena: Arena, at: Vector3, direction: Vector3) -> void:
+	var bullet := arena.bullets.fire(arena.player, direction, 10.0, 1)
+	bullet.position = Vector3(at.x, Bullets.HEIGHT, at.z)
+	bullet.previous = bullet.position
+	bullet.bounces = 1
+
+
 ## Every wave sends exactly the enemies it lists, in the places it asks for.
 func _test_every_wave() -> void:
 	for number in range(1, Waves.ALL.size() + 1):
@@ -565,6 +655,14 @@ func _test_whole_game() -> void:
 		if arena.stage == Arena.Stage.CHOOSE:
 			choices += 1
 			var before := arena.wave_number
+			if before == 1:
+				_check(arena._choices.size() == 3 and arena._choices.all(func(item: Item) -> bool:
+						return not item.ability.is_empty()), "the first wave unlocks an ability")
+				while not arena.upgrades.visible:
+					await _steps(1)
+				await _guard(arena)
+				await _press_key(KEY_2)
+				_check(arena.player.ability != null and arena.wave_number == 1, "and an upgrade comes after it")
 			var items := arena.player.items.size()
 			if before == 1:
 				_check(arena._choices.any(func(item: Item) -> bool: return item.id in ["banked", "splitter"]),

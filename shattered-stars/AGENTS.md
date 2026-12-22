@@ -38,6 +38,7 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 - `content/`: the waves, items and characters, as plain lists. Most changes to the game start here.
 - `scripts/arena.gd`: runs the waves, choices, winning and losing.
 - `scripts/gun.gd`: everything an item can change about the gun. `scripts/player.gd` puts those settings on each bullet.
+- `scripts/ability.gd` and `scripts/abilities/`: what the player's ability button does. They are listed in `content/items.gd`.
 - `scripts/wreckage.gd`: how every enemy breaks apart when killed. It cuts up whatever model it is given. See it with `art/ship/deaths.tscn`.
 - `scripts/bomb.gd`: the one bomb every robot uses. `scripts/shield.gd`: a plate that bullets bounce off, for any enemy to carry.
 - `scenes/enemies/`: one scene for each enemy. `scripts/title_screen.gd` is the first screen to open.

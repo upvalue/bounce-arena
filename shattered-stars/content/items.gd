@@ -6,6 +6,11 @@ class_name Items
 ## first and then every `times`, so the order you find them in doesn't matter.
 ## `heal`, `max_health` and `armor` help the player instead. Items with `offered` off are never
 ## a choice after a wave, and only drop from enemies. The rest is in scripts/item.gd.
+##
+## Items with an `ability` give the player something to do with its own button. One of them is
+## chosen after the first wave, and only one is held at a time. `ability` is a script in
+## scripts/abilities/, and `settings` changes the numbers at the top of it. Take one out of the
+## list and it is gone from the game.
 
 const ALL: Dictionary[String, Dictionary] = {
 	"rubber": {"title": "Rubber rounds", "text": "Bullets bounce 2 more times",
@@ -28,4 +33,10 @@ const ALL: Dictionary[String, Dictionary] = {
 	"medkit": {"title": "Medkit", "text": "Heals 4", "heal": 4, "offered": false},
 	"heart": {"title": "Spare heart", "text": "+3 health for good", "max_health": 3, "offered": false},
 	"plating": {"title": "Plating", "text": "Blocks the next 3 damage", "armor": 3, "offered": false},
+	"shield": {"title": "Shield", "text": "Nothing hurts you for 1.5 seconds, and bullets bounce off you",
+		"ability": "shield", "settings": {"cooldown": 10.0, "seconds": 1.5}, "offered": false},
+	"warp": {"title": "Phase warp", "text": "Jump 5 metres the way you are walking, past anything in between",
+		"ability": "warp", "settings": {"cooldown": 4.0, "distance": 5.0}, "offered": false},
+	"pulse": {"title": "Pulse", "text": "Nearby yellow bullets turn blue and fly away from you, ready to bounce again",
+		"ability": "pulse", "settings": {"cooldown": 7.0, "radius": 4.5}, "offered": false},
 }

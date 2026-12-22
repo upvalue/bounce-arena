@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Leaving one place and turning up in another, past a wall -->
+  <circle stroke="#e4e8ee" stroke-width="4.5" stroke-dasharray="6 7" stroke-linecap="round" fill="none" cx="13" cy="44" r="9"/>
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" fill="none" d="M32 32 V59"/>
+  <path stroke="#ffb35c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M14 26 C20 8 42 6 50 24 M39 20 L51 26 L56 14"/>
+  <circle fill="#ffb35c" cx="51" cy="44" r="9"/>
+</svg>

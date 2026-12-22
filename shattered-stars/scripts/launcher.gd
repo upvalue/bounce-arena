@@ -1,7 +1,7 @@
 extends Node
 ## Goes straight into the arena when any of these are given:
-##   desktop: godot --path . -- --wave=3 --character=heavy --items=rubber,splitter
-##   web:     index.html?wave=3&character=heavy&items=rubber,splitter
+##   desktop: godot --path . -- --wave=3 --character=heavy --items=rubber,splitter --ability=warp
+##   web:     index.html?wave=3&character=heavy&items=rubber,splitter&ability=warp
 ## Wave 0 has no enemies. --items=random gives one random item for each wave skipped.
 
 
@@ -9,13 +9,14 @@ func _ready() -> void:
 	var wave := LaunchOptions.read("wave")
 	var character := LaunchOptions.read("character")
 	var items := LaunchOptions.read("items")
-	if not (wave + character + items).is_empty():
-		set_up(wave, character, items)
+	var ability := LaunchOptions.read("ability")
+	if not (wave + character + items + ability).is_empty():
+		set_up(wave, character, items, ability)
 		get_tree().change_scene_to_file.call_deferred(Arena.SCENE)
 
 
 ## Uses the usual start for anything missing or unknown, with a warning.
-func set_up(wave: String, character: String, items: String) -> void:
+func set_up(wave: String, character: String, items: String, ability := "") -> void:
 	var number := 1
 	if wave.is_valid_int() and int(wave) >= 0 and int(wave) <= Waves.ALL.size():
 		number = int(wave)
@@ -34,4 +35,10 @@ func set_up(wave: String, character: String, items: String) -> void:
 				chosen.append(id)
 			else:
 				push_warning("No item '%s'. There are: %s" % [id, ", ".join(Items.ALL.keys())])
+	if not ability.is_empty():
+		var ids := Arena.abilities().map(func(item: Item) -> String: return item.id)
+		if ability in ids:
+			chosen.append(ability)
+		else:
+			push_warning("No ability '%s'. There are: %s" % [ability, ", ".join(ids)])
 	Arena.set_up(number, character, chosen, true)
