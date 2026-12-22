@@ -22,7 +22,11 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("test_menu"):
 		get_viewport().set_input_as_handled()
-		get_tree().change_scene_to_file(MENU)
+		open_room_list()
+
+
+func open_room_list() -> void:
+	get_tree().change_scene_to_file(MENU)
 
 
 func _requested_room() -> String:

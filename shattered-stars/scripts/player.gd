@@ -82,7 +82,7 @@ func is_alive() -> bool:
 
 
 func take_damage(amount: int) -> void:
-	if not is_alive() or _immunity_left > 0.0:
+	if not is_alive() or _immunity_left > 0.0 or DebugOptions.no_damage:
 		return
 	_immunity_left = hit_immunity
 	set_health(health - amount)

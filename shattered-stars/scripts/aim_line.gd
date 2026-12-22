@@ -1,5 +1,6 @@
 extends Node3D
-## Shows where a shot will go, up to and just past its first bounce.
+## Shows where a shot will go, up to and just past its first bounce. Off unless turned on in
+## the debug options.
 
 @export var length := 14.0
 @export var length_after_bounce := 3.0
@@ -10,6 +11,7 @@ var _segments: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	top_level = true
+	visible = DebugOptions.bullet_path
 	global_transform = Transform3D.IDENTITY
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var material := StandardMaterial3D.new()
@@ -27,6 +29,9 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	visible = DebugOptions.bullet_path
+	if not visible:
+		return
 	var player: Node3D = get_parent()
 	var from := Vector3(player.global_position.x, Bullets.HEIGHT, player.global_position.z)
 	var direction := -player.global_basis.z

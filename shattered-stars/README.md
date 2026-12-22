@@ -26,6 +26,15 @@ That plays the full game: a few rooms in order, with health carried between them
 
 In a single room, R restarts at any time except while paused. In the full game, restart works once the run is over.
 
+## Debug options
+
+Pause the game to switch these on or off, with the mouse, arrow keys and Enter, or a gamepad. They are all off when the game starts, and stay as you set them until it closes.
+
+- **Show where your shots will go:** a line from the gun to just past the first bounce.
+- **Take no damage**
+
+To add one, see `scripts/debug_options.gd`.
+
 ## Arena
 
 A room for quickly trying loadouts. Enemies and turrets keep arriving, and the floor glows where one is about to appear. Restarting keeps the chosen loadout.

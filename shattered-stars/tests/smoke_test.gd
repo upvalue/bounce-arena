@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_arena()
 	await _test_full_game()
 	await _test_pausing()
+	await _test_debug_options()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -255,6 +256,26 @@ func _test_pausing() -> void:
 	await _steps(3)
 	await _press_start()
 	_check(not paused and current_scene.room_index == 0, "Start begins a new run after dying")
+
+
+func _test_debug_options() -> void:
+	var room := await _open(PRACTICE)
+	var line: Node3D = room.player.get_node("AimLine")
+	_check(not line.visible, "bullet path is off by default")
+	await _press_start()
+	await _press_key(KEY_ENTER)
+	await _press_key(KEY_DOWN)
+	await _press_key(KEY_ENTER)
+	await _press_start()
+	_check(line.visible, "bullet path can be turned on from the pause screen")
+	room.player.take_damage(5)
+	_check(room.player.health == room.player.max_health, "damage can be turned off")
+	room = await _open(PRACTICE)
+	_check(room.player.get_node("AimLine").visible
+			and room.get_node("PauseScreen/Options/bullet_path").button_pressed,
+			"debug options carry over to the next room")
+	DebugOptions.bullet_path = false
+	DebugOptions.no_damage = false
 
 
 func _press_start() -> void:
