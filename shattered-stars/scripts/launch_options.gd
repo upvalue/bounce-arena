@@ -1,7 +1,7 @@
 class_name LaunchOptions
 
 
-## A setting given when the game was started: `-- --seed=5` on desktop, `?seed=5` on the web.
+## A setting given when the game was started: `-- --wave=3` on desktop, `?wave=3` on the web.
 static func read(option_name: String, otherwise := "") -> String:
 	if OS.has_feature("web"):
 		var value: Variant = JavaScriptBridge.eval(

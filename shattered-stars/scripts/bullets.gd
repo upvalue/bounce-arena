@@ -10,6 +10,14 @@ const MAX_BULLETS := 1000
 const HEIGHT := 1.2
 const RADIUS := 0.12
 const WORLD_LAYER := 1
+## Homing bullets notice enemies this close.
+const HOMING_RANGE := 9.0
+## Between bullets that split at a bounce, in radians.
+const SPLIT_ANGLE := 0.45
+## Homing bullets steer every few frames, since looking at every enemy is slow.
+const STEER_EVERY := 4
+## Targets are sorted into squares this wide, so each bullet only checks the ones nearby.
+const SQUARE := 2.0
 
 const PLAYER_COLOR := Color("22d8f5")
 const ENEMY_COLOR := Color("ff5a26")
@@ -37,9 +45,28 @@ class Bullet:
 	var time_left: float
 	var shooter_id: int
 	var from_player: bool
+	# The rest come from the player's gun; see scripts/gun.gd.
+	var bounce_damage := 0
+	var splits := 0
+	var pierce := 0
+	var homing := 0.0
+	var size := 1.0
+	var steer_in := randi() % STEER_EVERY
+	## Who it has gone through since the last bounce.
+	var passed: Array[int] = []
+
+
+	func copy() -> Bullet:
+		var other := Bullet.new()
+		for property in get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				other.set(property.name, get(property.name))
+		other.passed = passed.duplicate()
+		return other
 
 
 var live: Array[Bullet] = []
+var _targets_near: Dictionary[Vector2i, Array] = {}
 
 
 func _ready() -> void:
@@ -93,9 +120,10 @@ func _add_halo(mesh: ArrayMesh) -> void:
 
 
 ## Fires a bullet from the middle of the shooter. `bounces` below 0 uses max_bounces.
-func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounces := -1) -> void:
+## Returns it, or null when there are already too many.
+func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounces := -1) -> Bullet:
 	if live.size() >= MAX_BULLETS:
-		return
+		return null
 	var bullet := Bullet.new()
 	bullet.position = Vector3(shooter.global_position.x, HEIGHT, shooter.global_position.z)
 	bullet.previous = bullet.position
@@ -107,10 +135,12 @@ func fire(shooter: Node3D, direction: Vector3, speed: float, damage: int, bounce
 	bullet.shooter_id = shooter.get_instance_id()
 	bullet.from_player = shooter is Player
 	live.append(bullet)
+	return bullet
 
 
 func _physics_process(delta: float) -> void:
 	var targets := get_tree().get_nodes_in_group("players") + get_tree().get_nodes_in_group("enemies")
+	_sort_targets(targets, delta)
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.new()
 	query.collision_mask = WORLD_LAYER
@@ -129,11 +159,30 @@ func _process(_delta: float) -> void:
 		var bullet := live[i]
 		var armed := bullet.from_player and _can_hit_shooter(bullet)
 		var shape := Vector3(0.34, 0.34, 0.34) if armed else Vector3(0.2, 0.2, 0.6)
-		var facing := Basis.looking_at(bullet.direction).scaled_local(shape)
+		var facing := Basis.looking_at(bullet.direction).scaled_local(shape * bullet.size)
 		multimesh.set_instance_transform(
 				i, Transform3D(facing, bullet.previous.lerp(bullet.position, fraction)))
 		var color := PLAYER_COLOR if bullet.from_player else ENEMY_COLOR
 		multimesh.set_instance_color(i, ARMED_COLOR if armed else color)
+
+
+## Lists each target under every square a bullet could hit it from this frame.
+func _sort_targets(targets: Array[Node], delta: float) -> void:
+	_targets_near.clear()
+	var reach := 0.0
+	for bullet in live:
+		reach = maxf(reach, bullet.speed * delta + RADIUS * bullet.size)
+	for target: Node3D in targets:
+		var margin: Vector3 = Vector3.ONE * (reach + target.hit_radius)
+		var first := _square(target.global_position - margin)
+		var last := _square(target.global_position + margin)
+		for x in range(first.x, last.x + 1):
+			for z in range(first.y, last.y + 1):
+				_targets_near.get_or_add(Vector2i(x, z), []).append(target)
+
+
+func _square(at: Vector3) -> Vector2i:
+	return Vector2i(floori(at.x / SQUARE), floori(at.z / SQUARE))
 
 
 ## Returns false when the bullet is finished.
@@ -143,18 +192,25 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 	if bullet.time_left <= 0.0:
 		return false
 	bullet.previous = bullet.position
+	if bullet.homing > 0.0:
+		bullet.steer_in -= 1
+		if bullet.steer_in < 0:
+			bullet.steer_in = STEER_EVERY - 1
+			_home_in(bullet, delta * STEER_EVERY, targets)
+	var radius := RADIUS * bullet.size
 	var distance := bullet.speed * delta
+	var near: Array = _targets_near.get(_square(bullet.position), [])
 	while distance > 0.0:
 		var from := bullet.position
 		query.from = from
 		# Look slightly ahead so the bullet's edge, not its centre, touches the wall.
-		query.to = from + bullet.direction * (distance + RADIUS)
+		query.to = from + bullet.direction * (distance + radius)
 		var wall := space.intersect_ray(query)
 		var travel := distance
 		if not wall.is_empty():
-			travel = clampf(from.distance_to(wall.position) - RADIUS, 0.0, distance)
+			travel = clampf(from.distance_to(wall.position) - radius, 0.0, distance)
 		bullet.position = from + bullet.direction * travel
-		if _hit_target(bullet, from, targets):
+		if _hit_target(bullet, from, near):
 			return false
 		if wall.is_empty():
 			return true
@@ -167,24 +223,68 @@ func _step(bullet: Bullet, delta: float, targets: Array[Node],
 		bullet.direction = bullet.direction.bounce(normal.normalized())
 		bullet.bounces += 1
 		bullet.speed *= bounce_speed
+		bullet.passed.clear()
+		if bullet.splits > 0:
+			_split(bullet, normal.normalized())
 		# Always use up some distance, so a tight corner can't loop forever.
 		distance -= maxf(travel, 0.01)
 	return true
 
 
-func _hit_target(bullet: Bullet, from: Vector3, targets: Array[Node]) -> bool:
+## Turns towards the nearest enemy that isn't behind it.
+func _home_in(bullet: Bullet, delta: float, targets: Array[Node]) -> void:
+	var nearest := HOMING_RANGE * HOMING_RANGE
+	var way := Vector3.ZERO
+	for target in targets:
+		if not target is Enemy or not target.is_alive() or target.get_instance_id() in bullet.passed:
+			continue
+		var offset: Vector3 = target.global_position - bullet.position
+		offset.y = 0.0
+		if offset.length_squared() < nearest and offset.dot(bullet.direction) > 0.0:
+			nearest = offset.length_squared()
+			way = offset
+	if way != Vector3.ZERO:
+		var turn := bullet.direction.signed_angle_to(way, Vector3.UP)
+		var most := bullet.homing * delta
+		bullet.direction = bullet.direction.rotated(Vector3.UP, clampf(turn, -most, most))
+
+
+## Adds copies fanned out on both sides of a bullet that has just bounced.
+func _split(bullet: Bullet, normal: Vector3) -> void:
+	var extra := bullet.splits
+	bullet.splits = 0
+	for i in extra:
+		if live.size() >= MAX_BULLETS:
+			return
+		var other := bullet.copy()
+		@warning_ignore("integer_division")
+		var angle := SPLIT_ANGLE * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0)
+		other.direction = bullet.direction.rotated(Vector3.UP, angle)
+		if other.direction.dot(normal) < 0.0:
+			other.direction = other.direction.bounce(normal)
+		live.append(other)
+
+
+func _hit_target(bullet: Bullet, from: Vector3, targets: Array) -> bool:
 	for target: Node3D in targets:
 		if not target.is_alive():
 			continue
 		var is_shooter := target.get_instance_id() == bullet.shooter_id
 		if is_shooter and not _can_hit_shooter(bullet):
 			continue
+		if target.get_instance_id() in bullet.passed:
+			continue
 		var centre := Vector3(target.global_position.x, HEIGHT, target.global_position.z)
 		var closest := Geometry3D.get_closest_point_to_segment(centre, from, bullet.position)
-		var reach: float = target.HIT_RADIUS + RADIUS
+		var reach: float = target.hit_radius + RADIUS * bullet.size
 		if closest.distance_squared_to(centre) <= reach * reach:
-			target.take_damage(self_damage if is_shooter else bullet.damage)
-			return true
+			if is_shooter:
+				target.take_damage(self_damage)
+				return true
+			target.take_damage(bullet.damage + bullet.bounce_damage * bullet.bounces)
+			if bullet.pierce <= bullet.passed.size():
+				return true
+			bullet.passed.append(target.get_instance_id())
 	return false
 
 

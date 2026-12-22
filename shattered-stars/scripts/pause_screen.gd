@@ -1,8 +1,8 @@
 extends CanvasLayer
-## Freezes the room and shows that it is paused, with the debug options.
+## Freezes the game and shows that it is paused, with the debug options.
 ## Keeps running while everything else is stopped.
 
-@onready var _room: Room = get_parent()
+@onready var _arena: Arena = get_parent()
 @onready var _options: VBoxContainer = $Options
 
 
@@ -21,20 +21,20 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Tab would otherwise move between the options.
-	if visible and event.is_action_pressed("test_menu"):
+	if visible and event.is_action_pressed("leave"):
 		get_viewport().set_input_as_handled()
-		Launcher.open_room_list()
+		_arena.leave()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Once the run is over, Start means restart instead.
-	if event.is_action_pressed("pause") and not _room.ended:
+	if event.is_action_pressed("pause") and not _arena.ended:
 		get_viewport().set_input_as_handled()
 		_set_paused(not get_tree().paused)
 
 
 func _exit_tree() -> void:
-	# Leaving for the room list must not leave the next scene frozen.
+	# Leaving must not leave the next scene frozen.
 	get_tree().paused = false
 
 

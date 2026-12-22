@@ -3,20 +3,13 @@ extends CharacterBody3D
 ## Shared enemy behaviour. Each enemy type extends this and fills in _act().
 
 signal killed
-## Hit while asleep.
-signal woken
-
-const HIT_RADIUS := 0.6
 
 @export var speed := 3.5
 @export var health := 3
+## How close a bullet must pass to hit.
+@export var hit_radius := 0.6
 ## Seconds before this enemy starts to act.
 @export var start_delay := 0.8
-
-## Does nothing until woken.
-var asleep := false
-## Finds the way round walls, in levels with more than one room.
-var paths: LevelPaths
 
 var _stuck_for := 0.0
 var _sidestep_left := 0.0
@@ -24,8 +17,6 @@ var _side := 1.0 if randf() < 0.5 else -1.0
 
 
 func _physics_process(delta: float) -> void:
-	if asleep:
-		return
 	if start_delay > 0.0:
 		start_delay -= delta
 		return
@@ -42,9 +33,6 @@ func take_damage(amount: int) -> void:
 	if not is_alive():
 		return
 	health -= amount
-	if asleep:
-		asleep = false
-		woken.emit()
 	if not is_alive():
 		killed.emit()
 		queue_free()
@@ -58,8 +46,6 @@ func _act(_target: Player, _delta: float) -> void:
 
 ## Which way to walk to reach someone.
 func _way_to(target: Player) -> Vector3:
-	if paths != null:
-		return paths.way(self, target.global_position)
 	var offset := target.global_position - global_position
 	offset.y = 0.0
 	return offset

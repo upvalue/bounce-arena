@@ -1,6 +1,6 @@
 class_name WarmUp
 extends Node3D
-## Draws everything a room will need for a few frames behind a loading screen, then removes itself.
+## Draws everything a game will need for a few frames behind a loading screen, then removes itself.
 ## The first time something is drawn, its shaders are compiled, which would otherwise freeze the
 ## game in the middle of a fight. Each scene only needs this once per launch.
 
@@ -12,7 +12,7 @@ var _frames_left := FRAMES
 
 
 ## Does nothing if everything has already been drawn.
-static func run(room: Room, scenes: Array[PackedScene]) -> void:
+static func run(arena: Arena, scenes: Array[PackedScene]) -> void:
 	var needed: Array[PackedScene] = []
 	for scene in scenes:
 		if not _done.has(scene.resource_path):
@@ -21,10 +21,10 @@ static func run(room: Room, scenes: Array[PackedScene]) -> void:
 	if needed.is_empty():
 		return
 	var warm_up := WarmUp.new()
-	warm_up.position = room.player.position
-	room.add_child(warm_up)
+	warm_up.position = arena.player.position
+	arena.add_child(warm_up)
 	warm_up._add_cover()
-	warm_up._add_bullet(room.bullets.multimesh.mesh)
+	warm_up._add_bullet(arena.bullets.multimesh.mesh)
 	# Shaders differ with and without a lamp nearby, so draw one of each.
 	for i in needed.size():
 		warm_up._add_copy(needed[i], Vector3(i * 1.5 - 3.0, 0.0, -3.0))

@@ -10,7 +10,9 @@ Open `project.godot` in Godot 4.8 and press Play (Cmd+B on macOS, F5 elsewhere),
 
     godot --path .
 
-That opens the title screen. **Start game** plays the full game: a few rooms in order, with health carried between them. The menu works with the mouse, arrow keys and Enter, or a gamepad.
+That opens the title screen. **Start game** begins at wave 1. The menu works with the mouse, arrow keys and Enter, or a gamepad.
+
+You fight waves of enemies in one square arena. After each wave you choose one of three items, most of which change how your gun behaves, and walk over it to take it. Clearing the last wave wins. Dying means starting again.
 
 ## Controls
 
@@ -20,12 +22,11 @@ That opens the title screen. **Start game** plays the full game: a few rooms in 
 | Aim       | Mouse               | Right stick                   |
 | Shoot     | Left click or Space | Right trigger or right bumper |
 | Pause     | Esc or P            | Start / Menu                  |
-| Restart   | R                   | Start / Menu, once it is over |
-| Room list | Tab                 | Back / View                   |
+| Restart   | R, once it is over  | Start / Menu, once it is over |
+| Leave     | Tab, when paused or over | Back / View, when paused or over |
 | Menus     | Mouse, or arrows and Enter; Esc goes back | D-pad or left stick, A; B goes back |
-| Loadout (arena) | Q / E or 1 to 5 | D-pad left / right          |
 
-In a single room, R restarts at any time except while paused. In the full game, restart works once the run is over.
+While playtesting, R and Tab work at any time.
 
 ## Debug options
 
@@ -36,67 +37,43 @@ Pause the game to switch these on or off, with the mouse, arrow keys and Enter, 
 
 To add one, see `scripts/debug_options.gd`.
 
-## Arena
+## Playtesting
 
-A room for quickly trying loadouts. Enemies and turrets keep arriving, and the floor glows where one is about to appear. Restarting keeps the chosen loadout.
+Start at any wave, as any character, with any items. **Playtest** on the title screen has a menu for it, or from a terminal:
 
-    godot --path . -- --room=arena
+    godot --path . -- --wave=3 --character=heavy --items=rubber,splitter
 
-- **Loadouts** are the files in `loadouts/`. Duplicate one and change its numbers in the Inspector, and it appears in the arena. They only cover the gun for now, as a stand-in until equipment is designed.
-- **Enemies:** set `Spawn Scenes`, `Spawn Every`, `Max Enemies` and `Max Turrets` on the arena's root node in `scenes/test_rooms/arena.tscn`. Turrets appear at the markers under `TurretSpots`.
-- **Look:** the enemies are the ship robots in `assets/factions/ship/`. The player, floor and walls use `art/hifi/` as placeholders, through the materials in `assets/materials/`. To swap a character, set `Model` on its `Visual` node (`scenes/arena/` has the arena's enemies). A turret model needs a part named `Head`, which turns.
+Any one of the three is enough. On the web, use `?wave=3&character=heavy&items=rubber,splitter`.
 
-## Generated levels
+- `--wave=0` is an empty arena, for getting the feel of moving and shooting.
+- `--items=random` gives one random item for each wave skipped, for a fair try at a later wave.
+- Restarting keeps the same start.
+- The terminal prints how long each wave took next to its target.
 
-A level made by the generator in `levelgen/`, built from plain blocks with the arena's enemies in it. Get from the start on the left to the exit on the right, marked by a red disc. Enemies wait until you enter their room or hit one of them. Purple discs in side rooms give back health.
+## Changing the game
 
-    godot --path . -- --room=generated --seed=5 --rules=goblins
+The game is described by three lists, each with its settings explained at the top. A misspelt setting is caught by the smoke test.
 
-Without `--seed` and `--rules` it starts with the spaceship, seed 1. On the web, use `?room=generated&seed=5&rules=goblins`.
+| File | What it holds |
+|---|---|
+| `content/waves.gd` | Every wave in order: which enemies, how many, when and where |
+| `content/items.gd` | Every item you can pick up |
+| `content/characters.gd` | Starting guns, health and items |
 
-| Action | Keyboard | Gamepad |
-|---|---|---|
-| Next or previous seed | N / B | D-pad up / down |
-| Ship or goblin layout | T | D-pad left |
-| Same level again | R | |
-
-Finishing a level moves on to the next seed. `scripts/generated_level.gd` places the enemies, `scripts/level_walls.gd` builds the blocks, and `scripts/level_paths.gd` helps enemies find their way.
-
-## Test rooms
-
-Any room can be played by itself:
-
-- In the game, press Tab and pick one.
-- In the editor, open the room's scene and run the current scene (Cmd+R on macOS, F6 elsewhere).
-- From a terminal: `godot --path . -- --room=bounce_room`
-- In the web build, add `?room=bounce_room` to the address.
-
-| Test room         | What it is for                                       |
-|-------------------|------------------------------------------------------|
-| `bounce_room`     | Bouncing bullets against two shooters and a chaser   |
-| `generated`       | A generated level, described above                   |
-| `target_practice` | No enemies, for getting the feel of moving and shots |
-
-To make a new one:
-
-1. Duplicate a scene in `scenes/test_rooms/`. It appears in the room list automatically.
-2. Set the room size on the `Walls` node, and drag in `cover.tscn`, `chaser.tscn` or `shooter.tscn`.
-3. Change settings for that room alone in the Inspector: bullet rules on `Bullets`, speed, fire rate and health on `Player`, and endless spawning on the room itself.
-
-To add a room to the full game, put it in `scenes/rooms/` and add it to the `rooms` list in `scenes/game.tscn`.
+- **A new enemy** is a scene in `scenes/enemies/` with a script that extends `scripts/enemy.gd`. Waves use its file name.
+- **A new gun effect** is a new setting in `scripts/gun.gd`, copied onto each bullet in `_shoot()` in `scripts/player.gd`, and acted on in `scripts/bullets.gd`. Items can then change it.
+- **A faction's look:** when a wave names a faction, the arena shows `assets/factions/<faction>/arena/arena.tscn` in place of its own floor, walls, corner lights and cover. The scene is centred on the origin for a 22 x 22 m floor, and its cover needs its own collision (layer 1, 2 m tall). Keep the middle and the places under `Posts` in `scenes/arena.tscn` clear.
 
 ## Layout
 
-- `scenes/`: the title screen, the full game, the base room, the player and enemies
-- `scenes/rooms/`: rooms used by the full game
-- `scenes/test_rooms/`: the arena, and rooms for trying one thing at a time
-- `scenes/arena/`: enemies used by the arena
-- `loadouts/`: guns to try in the arena
+- `content/`: the waves, items and characters
+- `scenes/`: the title screen, playtest menu, arena, player and pickups
+- `scenes/enemies/`: one scene for each enemy
 - `scripts/`: game code
 - `tests/`: automated checks
 - `assets/`: graphics. `models/characters/` and `textures/` are used by the game, and `ui/` has the title picture and the mouse pointer used in rooms
 
-The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking, recoil and falling over; it finds the joints by name and leaves a model without them still. Room surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets are drawn together by `scripts/bullets.gd`. `scripts/warm_up.gd` draws a room's enemies and bullets once behind a black screen, so their shaders aren't compiled mid-fight. It covers `Spawn Scenes`, turrets and enemies placed in the room; anything else that appears later needs adding to `_scenes_to_warm_up()`.
+The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking, recoil and falling over; it finds the joints by name and leaves a model without them still. The plain arena's surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets are drawn together by `scripts/bullets.gd`. `scripts/warm_up.gd` draws the enemies, items and bullets once behind a black screen, so their shaders aren't compiled mid-fight. It covers the enemies in every wave; anything else that appears later needs adding to `_scenes_to_warm_up()`.
 
 ## Testing
 
@@ -104,7 +81,7 @@ Open the project in the editor once (or run `godot --headless --import`), then:
 
     godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
 
-This also opens every room, so a broken new room is caught.
+This also plays every wave, so a broken new one is caught.
 
 ## Keeping the game web-friendly
 

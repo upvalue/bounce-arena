@@ -4,25 +4,25 @@ shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce o
 
 ## The game
 
-- **Setting:** a worldship hijacked and controlled by a rogue AI, with factions rampaging across its different levels.
-- **Progression:** inspired by Dungeon Crawl. You work through levels, grab items and rebuild your character on the fly.
-- **No inventory.** Finding equipment means deciding whether to pick it up, not storing it for later.
-- **No going back** to earlier levels.
-- **Arena mode is always kept working.** It is a simple room for quickly playtesting loadouts. New weapons, items and enemies should be easy to try there.
+- **One square arena.** Robotron-style waves of enemies until the last one is cleared. The arena can be decorated.
+- **Four factions in turn**, each harder and with its own twist: robots (contact and simple bombs), raiders (guns), goblins (poison) and aliens (enemies that hatch or multiply). By the end it should be incredibly chaotic.
+- **Builds come only from items** that change how the gun behaves, in the spirit of Noita, plus some health and defence. There is an upgrade after every wave. Bounced shots only do more damage through items.
+- **Length:** about 20 minutes, up to 30 for a slow player. Boss fights take about 2 minutes each.
+- **The story isn't told in the game.** The setting is a worldship hijacked by a rogue AI.
+- **Starting at any wave, as any character, must always work**, for quick playtesting. See "Playtesting" in the README.
 
-This is Phil's framing from 2026-12-21. Where older notes, such as `design/enemies.md`, disagree with it, this wins. How equipment works in detail is not decided yet.
+This is Phil's framing from 2026-12-22. Where older notes, such as `design/enemies.md`, disagree with it, this wins.
 
-Read `README.md` first for controls, layout and how to add rooms.
+Read `README.md` first for controls, layout and how to add waves, enemies and items.
 
 ## Commands
 
     godot --path .                              # open the title screen
-    godot --path . -- --room=arena              # playtest loadouts; any room name works
+    godot --path . -- --wave=3 --character=heavy --items=rubber   # start partway in
     godot --headless --import                   # once, before the first test run
     godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
-    godot --headless --script res://tests/levels_test.gd   # after changing levelgen/
 
-Run the smoke test after changing scripts or scenes. It opens every room and exits non-zero on failure.
+Run the smoke test after changing scripts, scenes or `content/`. It plays every wave and exits non-zero on failure.
 
 ## Constraints
 
@@ -34,11 +34,11 @@ Run the smoke test after changing scripts or scenes. It opens every room and exi
 
 - `scripts/bullets.gd`: all bullet movement, bouncing, hits and drawing. Bullets are plain data, not nodes; keep it that way.
 - `scripts/enemy.gd`: shared enemy behaviour. Each type extends it and fills in `_act()`.
-- `scripts/title_screen.gd` is the title screen, the first scene to open.
-- `scripts/room.gd` is one playable room; `scripts/game.gd` runs rooms in order.
-- `scripts/arena.gd` is arena mode, and `loadouts/` holds the guns it offers. See "Arena" in the README.
-- `levelgen/`: makes levels from settings and a seed, with a 2D viewer. `scripts/generated_level.gd` plays one: `--room=generated`. See its README.
-- `design/enemies.md`: proposed enemy roster. Only the chaser (Clawer) and shooter (Rifleman) exist, plus a turret that is not in it.
+- `content/`: the waves, items and characters, as plain lists. Most changes to the game start here.
+- `scripts/arena.gd`: runs the waves, choices, winning and losing.
+- `scripts/gun.gd`: everything an item can change about the gun. `scripts/player.gd` puts those settings on each bullet.
+- `scenes/enemies/`: one scene for each enemy. `scripts/title_screen.gd` is the first screen to open.
+- `design/robots.md`: the robot enemies and waves, with a link to the full plan. `design/enemies.md` is an older roster that it replaces.
 - `art/PROMPT.md`: **read this first for any art, model, texture, shader or effects work.** It describes the look to match and Phil's feedback so far. The look is a stand-in and only exists in the test scene in `art/`.
 - `assets/STYLE.md`: notes on the models the game uses today. For new art, `art/PROMPT.md` replaces it.
 - `audio/README.md`: what each sound is for. Sounds are not used by the game yet.

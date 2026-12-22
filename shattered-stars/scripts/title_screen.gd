@@ -1,7 +1,6 @@
 extends Control
 ## The first thing shown when the game starts: the title picture with a menu on its dark left side.
 
-const GAME := "res://scenes/game.tscn"
 const PICTURE_SIZE := Vector2(1280, 800)
 ## Where the menu goes and how big its text is, when the picture is shown at PICTURE_SIZE.
 const MENU_AT := Vector2(56, 250)
@@ -12,11 +11,8 @@ const FONT_SIZE := 30
 
 
 func _ready() -> void:
-	var rooms := RoomList.find()
-	_add_button("Start game", _open.bind(GAME)).grab_focus()
-	_add_button("Arena", _open.bind(rooms["arena"]))
-	_add_button("Generated level", _open.bind(rooms["generated"]))
-	_add_button("Room list", Launcher.open_room_list)
+	_add_button("Start game", _start_game).grab_focus()
+	_add_button("Playtest", _open.bind(Arena.PLAYTEST))
 	if not OS.has_feature("web"):
 		_add_button("Quit", get_tree().quit)
 	resized.connect(_fit)
@@ -32,6 +28,11 @@ func _add_button(text: String, action: Callable) -> Button:
 	button.mouse_entered.connect(button.grab_focus) # so only one entry is ever lit up
 	_menu.add_child(button)
 	return button
+
+
+func _start_game() -> void:
+	Arena.set_up()
+	_open(Arena.SCENE)
 
 
 func _open(scene: String) -> void:

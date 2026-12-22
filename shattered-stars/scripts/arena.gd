@@ -1,100 +1,333 @@
 class_name Arena
-extends Room
-## A room for quickly trying loadouts. Enemies keep arriving, and turrets appear at the
-## markers under TurretSpots. The chosen loadout is kept when the room restarts.
+extends Node3D
+## The game: one square room, where waves of enemies arrive until the last one is cleared.
+## Waves, items and characters are listed in content/.
 
+enum Stage { PRACTICE, BREAK, FIGHT, CHOOSE, OVER }
+
+const SCENE := "res://scenes/arena.tscn"
+const TITLE := "res://scenes/title_screen.tscn"
+const PLAYTEST := "res://scenes/playtest.tscn"
+## Each faction can have a scene that replaces the look of the arena and its cover.
+const DECORATION := "res://assets/factions/%s/arena/arena.tscn"
+const CROSSHAIR := preload("res://assets/ui/crosshair.svg")
+## Between waves, while the next one's name is shown.
+const BREAK := 2.0
 ## How long the floor glows before an enemy appears there.
 const WARNING := 0.9
 const WARNING_COLOR := Color(1.0, 0.35, 0.12)
+## Enemies keep at least this far from the player when they arrive.
+const CLEARANCE := 5.0
 
-static var _chosen := 0
+## How to start, set with set_up() and kept when restarting. Wave 0 has no enemies.
+static var start_wave := 1
+static var start_character := "standard"
+static var start_items: Array[String] = []
+## Restarting and leaving work at any time while playtesting, but not in a real run.
+static var playtesting := false
 
-@export_group("Turrets")
-@export var turret_scene: PackedScene
-@export var max_turrets := 3
-## Every so many arrivals, a turret is tried first.
-@export var turret_every := 4
 
-var loadouts := Loadout.find()
-var _arrivals := 0
-var _walkers_coming := 0
-## Spots with a turret on the way or standing there.
-var _taken_spots: Array[Node] = []
+class Arrival:
+	var scene: PackedScene
+	var time: float
+	var from: String
+	var starts_group: bool
+	var at: Vector3
+	var post: Node3D
+
+
+var stage := Stage.BREAK
+var wave_number := 0
+var wave: Wave
+var kills := 0
+var run_time := 0.0
+## True once there is nothing left to play, so Start restarts rather than pauses.
+var ended: bool:
+	get:
+		return stage == Stage.OVER
+
+var _break_left := 0.0
+var _wave_time := 0.0
+var _wave_began := 0.0
+var _killed_since_group := false
+var _queue: Array[Arrival] = []
+var _coming: Array[Arrival] = []
+## Posts with an enemy on the way or standing there.
+var _taken_posts: Array[Node3D] = []
+var _drops: Array[String] = []
+var _choices: Array[Pickup] = []
+var _faction := ""
+var _decoration: Node3D
+
+@onready var player: Player = $Player
+@onready var bullets: Bullets = $Bullets
+@onready var _walls: Walls = $Walls
+
+
+static func set_up(first_wave := 1, character := "standard", items: Array[String] = [],
+		playtest := false) -> void:
+	start_wave = first_wave
+	start_character = character
+	start_items = items
+	playtesting = playtest
+
+
+## One random item for each wave skipped, for a fair try at a later wave.
+static func random_items(first_wave: int) -> Array[String]:
+	var player_so_far := Player.new()
+	for i in first_wave - 1:
+		var choices := _choices_for(player_so_far, 1, Wave.create(i + 1).include)
+		if not choices.is_empty():
+			player_so_far.take(choices[0])
+	var found: Array[String] = []
+	for item in player_so_far.items:
+		found.append(item.id)
+	player_so_far.free()
+	return found
+
+
+static func _choices_for(who: Player, count: int, include: Array[String] = []) -> Array[Item]:
+	var choices: Array[Item] = []
+	for id in Items.ALL:
+		var item := Item.create(id)
+		if item.offered and who.can_take(item):
+			choices.append(item)
+	choices.shuffle()
+	# Something from the list goes first, unless the player can't take any of it.
+	for item in choices:
+		if item.id in include:
+			choices.erase(item)
+			choices.push_front(item)
+			break
+	choices = choices.slice(0, count)
+	choices.shuffle()
+	return choices
 
 
 func _ready() -> void:
-	super()
-	choose_loadout(_chosen)
+	Input.set_custom_mouse_cursor(CROSSHAIR, Input.CURSOR_ARROW, CROSSHAIR.get_size() / 2.0)
+	player.use_character(Character.create(start_character))
+	for id in start_items:
+		player.take(Item.create(id))
+	player.died.connect(_on_player_died)
+	if start_wave == 0:
+		stage = Stage.PRACTICE
+	else:
+		for number in start_wave - 1: # whose turn it is may have been set by an earlier wave
+			_decorate(Wave.create(number + 1).faction, false)
+		_announce(start_wave)
+	WarmUp.run(self, _scenes_to_warm_up())
+
+
+func _exit_tree() -> void:
+	Input.set_custom_mouse_cursor(null) # menus use the normal pointer
+
+
+func _physics_process(delta: float) -> void:
+	if stage != Stage.OVER:
+		run_time += delta
+	match stage:
+		Stage.BREAK:
+			_break_left -= delta
+			if _break_left <= 0.0:
+				_begin_wave()
+		Stage.FIGHT:
+			_wave_time += delta
+			_hurry()
+			_send_arrivals()
+			if _queue.is_empty() and _coming.is_empty() and enemies().is_empty():
+				_on_wave_cleared()
+
+
+func _process(_delta: float) -> void:
+	_update_stats()
+	if not Input.is_action_just_pressed("restart"):
+		return
+	# Start is both pause and restart. It only restarts once the game is over.
+	if ended or (playtesting and not Input.is_action_just_pressed("pause")):
+		get_tree().reload_current_scene()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("loadout_next"):
-		choose_loadout(_chosen + 1)
-	elif event.is_action_pressed("loadout_previous"):
-		choose_loadout(_chosen - 1)
-	elif event is InputEventKey and event.pressed and not event.echo:
-		var number: int = event.physical_keycode - KEY_1
-		if number >= 0 and number < loadouts.size():
-			choose_loadout(number)
+	if event.is_action_pressed("leave") and (ended or playtesting):
+		get_viewport().set_input_as_handled()
+		leave()
 
 
-func choose_loadout(index: int) -> void:
-	_chosen = posmod(index, loadouts.size())
-	player.use_loadout(loadouts[_chosen])
-	var names := PackedStringArray()
-	for i in loadouts.size():
-		names.append(("[%d %s]" if i == _chosen else "%d %s") % [i + 1, loadouts[i].title])
-	$HUD/Loadouts.text = "%s\n%s\nQ / E, number keys or D-pad: change loadout" % [
-			loadouts[_chosen].description, "    ".join(names)]
+func leave() -> void:
+	get_tree().change_scene_to_file(PLAYTEST if playtesting else TITLE)
 
 
-func turrets() -> Array[Enemy]:
-	return enemies().filter(func(enemy: Enemy) -> bool: return enemy is Turret)
+## Living enemies.
+func enemies() -> Array[Enemy]:
+	var found: Array[Enemy] = []
+	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_ancestor_of(enemy) and enemy.is_alive():
+			found.append(enemy)
+	return found
 
 
+func add_enemy(scene: PackedScene, at: Vector3) -> Enemy:
+	var enemy: Enemy = scene.instantiate()
+	enemy.position = at
+	enemy.killed.connect(_on_enemy_killed.bind(enemy))
+	add_child(enemy)
+	return enemy
+
+
+func add_pickup(item_id: String, at: Vector3) -> Pickup:
+	var pickup := Pickup.create(Item.create(item_id))
+	pickup.position = Vector3(at.x, 0.0, at.z)
+	add_child(pickup)
+	return pickup
+
+
+func show_message(text: String) -> void:
+	$HUD/Message.text = text
+	$HUD/Message.show()
+
+
+## Everything that can appear, so it can be drawn once before play starts.
 func _scenes_to_warm_up() -> Array[PackedScene]:
-	return super() + ([turret_scene] as Array[PackedScene])
+	var scenes: Array[PackedScene] = [load(player.scene_file_path), load(Pickup.SCENE)]
+	for number in range(maxi(start_wave, 1), Waves.ALL.size() + 1):
+		for group in Wave.create(number).groups:
+			if not group.scene() in scenes:
+				scenes.append(group.scene())
+	return scenes
 
 
-func _spawn() -> void:
-	_arrivals += 1
-	if _arrivals % turret_every == 1 and _send_turret():
+func _announce(number: int) -> void:
+	wave_number = number
+	wave = Wave.create(number)
+	_decorate(wave.faction)
+	stage = Stage.BREAK
+	_break_left = BREAK
+	show_message("Wave %d\n%s" % [wave_number, wave.title])
+
+
+## Swaps in a faction's floor, walls, lights and cover. The outer walls still do the collisions.
+func _decorate(faction: String, now := true) -> void:
+	if not faction.is_empty() and faction != _faction:
+		_faction = faction
+		if _decoration != null:
+			_decoration.queue_free()
+			remove_child(_decoration)
+			_decoration = null
+	if not now or _decoration != null or not ResourceLoader.exists(DECORATION % _faction):
+		_use_plain_look(_decoration == null)
 		return
-	if enemies().size() - turrets().size() + _walkers_coming < max_enemies:
-		_walkers_coming += 1
-		await _arrive(spawn_scenes.pick_random(), _pick_spawn_point())
-		_walkers_coming -= 1
+	_decoration = load(DECORATION % _faction).instantiate()
+	add_child(_decoration)
+	_use_plain_look(false)
+	# The middle is always clear of cover.
+	await get_tree().physics_frame
+	if is_inside_tree() and not _is_clear(player.global_position, 0.0):
+		player.global_position = Vector3.ZERO
 
 
-func _send_turret() -> bool:
-	if _taken_spots.size() >= max_turrets:
+func _use_plain_look(plain: bool) -> void:
+	_walls.visible = plain
+	$Cover.visible = plain
+	$Cover.process_mode = Node.PROCESS_MODE_INHERIT if plain else Node.PROCESS_MODE_DISABLED
+	$Sun.visible = plain or _decoration.find_children("*", "DirectionalLight3D", true, false).is_empty()
+
+
+func _begin_wave() -> void:
+	$HUD/Message.hide()
+	stage = Stage.FIGHT
+	_wave_time = 0.0
+	_wave_began = run_time
+	_killed_since_group = false
+	_drops = wave.drops.duplicate()
+	for group in wave.groups:
+		for i in group.count:
+			var arrival := Arrival.new()
+			arrival.scene = group.scene()
+			arrival.time = group.after + i * group.every
+			arrival.from = group.from
+			arrival.starts_group = i == 0
+			_queue.append(arrival)
+	_queue.sort_custom(func(a: Arrival, b: Arrival) -> bool: return a.time < b.time)
+
+
+## Skips the wait for the next group once most of the enemies here are dead.
+func _hurry() -> void:
+	if _queue.is_empty() or not _killed_since_group:
+		return
+	var next := _queue[0]
+	if next.starts_group and next.time > _wave_time \
+			and enemies().size() + _coming.size() <= wave.hurry:
+		_wave_time = next.time
+
+
+func _send_arrivals() -> void:
+	for arrival: Arrival in _queue.duplicate():
+		if arrival.time > _wave_time:
+			break
+		# With nowhere to go, such as every post being taken, it waits.
+		if _choose_place(arrival):
+			_queue.erase(arrival)
+			if arrival.starts_group:
+				_killed_since_group = false
+			_arrive(arrival)
+
+
+func _choose_place(arrival: Arrival) -> bool:
+	if arrival.from == "post":
+		var free := $Posts.get_children().filter(func(post: Node3D) -> bool:
+			return not post in _taken_posts and _is_clear(post.global_position))
+		if free.is_empty():
+			return false
+		arrival.post = free.pick_random()
+		arrival.at = arrival.post.global_position
+		_taken_posts.append(arrival.post)
+		return true
+	var edge := _walls.size / 2.0 - Vector2.ONE
+	for attempt in 20:
+		var point := Vector3(randf_range(-edge.x, edge.x), 0.0, randf_range(-edge.y, edge.y))
+		if arrival.from == "edge":
+			if randf() < 0.5:
+				point.x = edge.x * signf(point.x)
+			else:
+				point.z = edge.y * signf(point.z)
+		if _is_clear(point):
+			arrival.at = point
+			return true
+	return false
+
+
+## Away from the player, and not inside cover or on top of another enemy.
+func _is_clear(point: Vector3, clearance := CLEARANCE) -> bool:
+	if point.distance_to(player.global_position) < clearance:
 		return false
-	var free := $TurretSpots.get_children().filter(func(spot: Node3D) -> bool:
-		return not spot in _taken_spots \
-				and spot.global_position.distance_to(player.global_position) > 5.0)
-	if free.is_empty():
-		return false
-	var spot: Node3D = free.pick_random()
-	_taken_spots.append(spot)
-	_place_turret(spot)
-	return true
+	for other in _coming:
+		if point.distance_to(other.at) < 1.3:
+			return false
+	var shape := SphereShape3D.new()
+	shape.radius = 0.7
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform.origin = point + Vector3.UP
+	query.collision_mask = 5 # walls and enemies
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
-func _place_turret(spot: Node3D) -> void:
-	var turret := await _arrive(turret_scene, spot.global_position)
-	if turret == null:
-		_taken_spots.erase(spot)
-	else:
-		turret.killed.connect(func() -> void: _taken_spots.erase(spot))
-
-
-## Warns, then adds the enemy. Gives up if the player is standing there or the room is over.
-func _arrive(scene: PackedScene, at: Vector3) -> Enemy:
-	var marker := _add_warning(at)
-	await marker.tree_exited
-	if not is_inside_tree() or finished or at.distance_to(player.global_position) < 1.5:
-		return null
-	return add_enemy(scene, at)
+## Warns, then adds the enemy. Tries somewhere else if the player is standing there.
+func _arrive(arrival: Arrival) -> void:
+	_coming.append(arrival)
+	await _add_warning(arrival.at).tree_exited
+	if not is_inside_tree() or stage != Stage.FIGHT:
+		return
+	_coming.erase(arrival)
+	if arrival.at.distance_to(player.global_position) < 1.5:
+		_taken_posts.erase(arrival.post)
+		arrival.starts_group = false
+		_queue.push_front(arrival)
+		return
+	var enemy := add_enemy(arrival.scene, arrival.at)
+	if arrival.post != null:
+		enemy.killed.connect(func() -> void: _taken_posts.erase(arrival.post))
 
 
 func _add_warning(at: Vector3) -> MeshInstance3D:
@@ -118,3 +351,77 @@ func _add_warning(at: Vector3) -> MeshInstance3D:
 	tween.parallel().tween_property(marker, "scale", Vector3(0.6, 1.0, 0.6), WARNING)
 	tween.tween_callback(marker.queue_free)
 	return marker
+
+
+func _on_enemy_killed(enemy: Enemy) -> void:
+	kills += 1
+	_killed_since_group = true
+	if _drops.is_empty():
+		return
+	# Evens the drops out over the wave, and is certain by the last enemy.
+	var left := enemies().size() + _coming.size() + _queue.size() + 1
+	if randf() < _drops.size() / float(left):
+		add_pickup(_drops.pop_front(), enemy.global_position)
+
+
+func _on_wave_cleared() -> void:
+	print("Wave %d took %d s (aim: %d)" % [wave_number, roundi(run_time - _wave_began), wave.seconds])
+	bullets.live.clear()
+	if wave_number == Waves.ALL.size():
+		_finish("You won\n\n%d kills in %s" % [kills, _clock()])
+		return
+	var items := _choices_for(player, wave.offers, wave.include)
+	if items.is_empty():
+		_announce(wave_number + 1)
+		return
+	stage = Stage.CHOOSE
+	show_message("Wave cleared\nTake one\n\n\n\n\n")
+	for i in items.size():
+		var pickup := add_pickup(items[i].id, Vector3((i - (items.size() - 1) / 2.0) * 4.5, 0.0, 0.0))
+		pickup.wait_until_clear = true
+		pickup.taken.connect(_on_choice_made)
+		_choices.append(pickup)
+
+
+func _on_choice_made() -> void:
+	for pickup in _choices:
+		pickup.queue_free()
+	_choices.clear()
+	_announce(wave_number + 1)
+
+
+func _on_player_died() -> void:
+	if stage == Stage.PRACTICE:
+		_finish("You died")
+	elif stage != Stage.OVER:
+		_finish("You died on wave %d of %d\n\n%d kills in %s" % [
+				wave_number, Waves.ALL.size(), kills, _clock()])
+
+
+func _finish(message: String) -> void:
+	stage = Stage.OVER
+	show_message("%s\n\nR or Start: play again\nTab or View: leave" % message)
+
+
+func _clock() -> String:
+	return "%d:%02d" % [floori(run_time / 60.0), int(run_time) % 60]
+
+
+func _update_stats() -> void:
+	var lines := PackedStringArray()
+	if stage == Stage.PRACTICE:
+		lines.append("Practice")
+	else:
+		lines.append("Wave %d of %d" % [wave_number, Waves.ALL.size()])
+	lines.append(_clock())
+	lines.append("Health: %d / %d" % [player.health, player.max_health])
+	if player.armor > 0:
+		lines.append("Armor: %d" % player.armor)
+	lines.append("")
+	var listed: Dictionary[String, bool] = {}
+	for item in player.items:
+		if not listed.has(item.id):
+			listed[item.id] = true
+			var count := player.count_of(item.id)
+			lines.append(item.title + (" x%d" % count if count > 1 else ""))
+	$HUD/Stats.text = "\n".join(lines)

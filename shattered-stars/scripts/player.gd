@@ -1,33 +1,28 @@
 class_name Player
 extends CharacterBody3D
 
-signal health_changed(health: int)
+## Health, armour or items changed.
+signal changed
 signal died
 
-const HIT_RADIUS := 0.45
-
-@export var speed := 7.0
 @export var acceleration := 60.0
-@export var fire_interval := 0.22
-@export var bullet_speed := 14.0
-@export var bullet_damage := 1
-@export var bullets_per_shot := 1
-## Several bullets fan out evenly across this angle. A single one strays at random within it.
-@export var spread_degrees := 0.0
-## Below 0 uses the room's own limit.
-@export var bullet_bounces := -1
-@export var max_health := 10
 @export var hit_immunity := 0.5
+## How close a bullet must pass to hit.
+@export var hit_radius := 0.45
 
-var health: int
+var speed := 7.0
+var max_health := 10
+var health := 10
+## Takes damage before health does.
+var armor := 0
+var items: Array[Item] = []
+## The starting gun with every item applied.
+var gun := Gun.new()
+var _starting_gun := gun
 var _fire_cooldown := 0.0
 var _immunity_left := 0.0
 # Whichever device was touched last decides how aiming works.
 var _using_mouse := true
-
-
-func _ready() -> void:
-	health = max_health
 
 
 func _exit_tree() -> void:
@@ -62,19 +57,37 @@ func _physics_process(delta: float) -> void:
 		_shoot()
 
 
-func use_loadout(loadout: Loadout) -> void:
-	fire_interval = loadout.fire_interval
-	bullet_speed = loadout.bullet_speed
-	bullet_damage = loadout.bullet_damage
-	bullets_per_shot = loadout.bullets_per_shot
-	spread_degrees = loadout.spread_degrees
-	bullet_bounces = loadout.bounces
-	_fire_cooldown = minf(_fire_cooldown, fire_interval)
+func use_character(character: Character) -> void:
+	speed = character.speed
+	max_health = character.health
+	health = max_health
+	armor = 0
+	items = []
+	_starting_gun = Gun.create(character.gun)
+	gun = _starting_gun
+	for id in character.items:
+		take(Item.create(id))
+	changed.emit()
 
 
-func set_health(value: int) -> void:
-	health = clampi(value, 0, max_health)
-	health_changed.emit(health)
+func can_take(item: Item) -> bool:
+	if item.only_heals():
+		return health < max_health
+	return item.most == 0 or count_of(item.id) < item.most
+
+
+func count_of(item_id: String) -> int:
+	return items.filter(func(item: Item) -> bool: return item.id == item_id).size()
+
+
+func take(item: Item) -> void:
+	max_health += item.max_health
+	health = mini(health + item.heal + item.max_health, max_health)
+	armor += item.armor
+	if not item.only_heals():
+		items.append(item)
+		gun = _starting_gun.with_items(items)
+	changed.emit()
 
 
 func is_alive() -> bool:
@@ -85,7 +98,10 @@ func take_damage(amount: int) -> void:
 	if not is_alive() or _immunity_left > 0.0 or DebugOptions.no_damage:
 		return
 	_immunity_left = hit_immunity
-	set_health(health - amount)
+	var blocked := mini(armor, amount)
+	armor -= blocked
+	health = maxi(health - amount + blocked, 0)
+	changed.emit()
 	if health == 0:
 		hide()
 		$AimLine.set_physics_process(false)
@@ -118,13 +134,20 @@ func _aim_direction(move_direction: Vector3) -> Vector3:
 
 
 func _shoot() -> void:
-	_fire_cooldown = fire_interval
+	_fire_cooldown = gun.fire_interval
 	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
-	for i in bullets_per_shot:
-		var across := randf() if bullets_per_shot == 1 else i / float(bullets_per_shot - 1)
-		var angle := deg_to_rad(spread_degrees) * (across - 0.5)
-		bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
-				bullet_speed, bullet_damage, bullet_bounces)
+	for i in gun.bullets_per_shot:
+		var across := randf() if gun.bullets_per_shot == 1 else i / float(gun.bullets_per_shot - 1)
+		var angle := deg_to_rad(gun.spread_degrees) * (across - 0.5)
+		var bullet := bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
+				gun.bullet_speed, gun.damage, gun.bounces)
+		if bullet == null:
+			break
+		bullet.bounce_damage = gun.bounce_damage
+		bullet.splits = gun.splits
+		bullet.pierce = gun.pierce
+		bullet.homing = deg_to_rad(gun.homing)
+		bullet.size = gun.size
 	$Visual.attack()
 
 
