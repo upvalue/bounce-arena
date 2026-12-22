@@ -15,7 +15,7 @@ script = ExtResource("script")
 damage = 1
 attack_range = 1.0
 windup = 0.2
-speed = 5.0
+speed = 5.5
 health = 1
 hit_radius = 0.45
 

@@ -24,36 +24,37 @@ class_name Waves
 ##             or "boss" for whichever side is furthest from the player
 
 const ALL: Array[Dictionary] = [
-	{"title": "Cleaning crew", "faction": "ship", "seconds": 30, "enemies": [
-		{"type": "scrubber", "count": 4},
-		{"type": "scrubber", "count": 4, "after": 7.0, "from": "edge"},
-		{"type": "scrubber", "count": 6, "after": 14.0, "every": 0.5, "from": "edge"},
-	], "include": ["banked", "splitter"]},
-	{"title": "Infestation", "seconds": 35, "enemies": [
-		{"type": "scrubber", "count": 5, "from": "edge"},
-		{"type": "mite", "count": 8, "after": 6.0, "every": 0.1, "from": "edge"},
-		{"type": "scrubber", "count": 5, "after": 13.0, "from": "edge"},
-		{"type": "mite", "count": 8, "after": 20.0, "every": 0.1, "from": "edge"},
-	], "drops": ["medkit"]},
-	{"title": "Special delivery", "seconds": 40, "enemies": [
-		{"type": "scrubber", "count": 5, "from": "edge"},
-		{"type": "minelayer", "count": 2, "after": 5.0},
-		{"type": "mite", "count": 8, "after": 13.0, "every": 0.1, "from": "edge"},
-		{"type": "minelayer", "count": 1, "after": 20.0},
-		{"type": "scrubber", "count": 4, "after": 20.0, "from": "edge"},
-		{"type": "mite", "count": 8, "after": 28.0, "every": 0.1, "from": "edge"},
+	{"title": "Cleaning crew", "seconds": 30, "faction": "ship", "hurry": 3,
+			"include": ["banked", "splitter"], "enemies": [
+		{"type": "scrubber", "count": 6},
+		{"type": "scrubber", "count": 6, "after": 6.0, "from": "edge"},
+		{"type": "scrubber", "count": 9, "after": 12.0, "every": 0.4, "from": "edge"},
 	]},
-	{"title": "Chain reaction", "seconds": 45, "enemies": [
-		{"type": "walking_bomb", "count": 4, "from": "edge"},
-		{"type": "scrubber", "count": 4, "from": "edge"},
-		{"type": "rammer", "count": 2, "after": 8.0, "from": "edge"},
-		{"type": "mite", "count": 8, "after": 15.0, "every": 0.1, "from": "edge"},
-		{"type": "minelayer", "count": 1, "after": 15.0},
-		{"type": "walking_bomb", "count": 4, "after": 23.0, "from": "edge"},
-		{"type": "rammer", "count": 2, "after": 23.0, "from": "edge"},
-		{"type": "minelayer", "count": 1, "after": 31.0},
-		{"type": "scrubber", "count": 4, "after": 31.0, "from": "edge"},
-		{"type": "mite", "count": 8, "after": 33.0, "every": 0.1, "from": "edge"},
+	{"title": "Infestation", "seconds": 35, "hurry": 5, "enemies": [
+		{"type": "scrubber", "count": 7, "from": "edge"},
+		{"type": "mite", "count": 12, "after": 5.0, "every": 0.1, "from": "edge"},
+		{"type": "scrubber", "count": 7, "after": 11.0, "from": "edge"},
+		{"type": "mite", "count": 14, "after": 17.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "Special delivery", "seconds": 40, "hurry": 5, "enemies": [
+		{"type": "scrubber", "count": 7, "from": "edge"},
+		{"type": "minelayer", "count": 3, "after": 4.0},
+		{"type": "mite", "count": 12, "after": 11.0, "every": 0.1, "from": "edge"},
+		{"type": "minelayer", "count": 2, "after": 17.0},
+		{"type": "scrubber", "count": 7, "after": 17.0, "from": "edge"},
+		{"type": "mite", "count": 12, "after": 24.0, "every": 0.1, "from": "edge"},
+	]},
+	{"title": "Chain reaction", "seconds": 45, "hurry": 5, "most": 32, "enemies": [
+		{"type": "walking_bomb", "count": 5, "from": "edge"},
+		{"type": "scrubber", "count": 5, "from": "edge"},
+		{"type": "rammer", "count": 3, "after": 7.0, "from": "edge"},
+		{"type": "mite", "count": 12, "after": 13.0, "every": 0.1, "from": "edge"},
+		{"type": "minelayer", "count": 2, "after": 13.0},
+		{"type": "walking_bomb", "count": 6, "after": 20.0, "from": "edge"},
+		{"type": "rammer", "count": 3, "after": 20.0, "from": "edge"},
+		{"type": "minelayer", "count": 1, "after": 27.0},
+		{"type": "scrubber", "count": 6, "after": 27.0, "from": "edge"},
+		{"type": "mite", "count": 12, "after": 29.0, "every": 0.1, "from": "edge"},
 	], "drops": ["medkit"]},
 	{"title": "The Hauler", "seconds": 120, "enemies": [
 		{"type": "hauler", "from": "boss"},

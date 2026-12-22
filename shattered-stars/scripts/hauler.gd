@@ -109,12 +109,11 @@ func _aim(target: Player, delta: float) -> void:
 	var offset := goal - global_position
 	offset.y = 0.0
 	var short_of := global_position + offset.normalized() * maxf(offset.length() - PLOUGH_REACH, 0.0)
-	if not _smashes and not _paths.is_clear(global_position, short_of):
-		if _aiming_for > MOST_AIMING:
-			_aiming_for = 0.0
-			state = State.ROAM
-			_left = rest * 0.5
-			return
+	if _aiming_for > MOST_AIMING:
+		_aiming_for = 0.0
+		state = State.ROAM
+		_left = rest * 0.5
+	elif not _smashes and not _paths.is_clear(global_position, short_of):
 		_drive(goal, delta)
 	elif _turn_towards(offset, delta):
 		_warn()
