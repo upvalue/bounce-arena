@@ -340,15 +340,15 @@ func _test_hauler() -> void:
 	await _steps(3)
 	_shoot_from(arena, Vector3(0, 0, -7), Vector3.BACK) # it faces -Z
 	await _steps(25)
-	_check(hauler.health == 150 and arena.bullets.live.size() == 1
+	_check(hauler.health == hauler.full_health and arena.bullets.live.size() == 1
 			and arena.bullets.live[0].direction.z < 0.0, "bullets bounce off the plough")
 	arena.bullets.live.clear()
 	_shoot_from(arena, Vector3(7, 0, 0), Vector3.LEFT)
 	await _steps(30)
-	_check(hauler.health == 149, "its sides take normal damage")
+	_check(hauler.health == hauler.full_health - 1, "its sides take normal damage")
 	_shoot_from(arena, Vector3(0, 0, 7), Vector3.FORWARD)
 	await _steps(30)
-	_check(hauler.health == 147, "its engine takes double")
+	_check(hauler.health == hauler.full_health - 3, "its engine takes double")
 
 	hauler.set_physics_process(true)
 	hauler.health = 90

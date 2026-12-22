@@ -4,6 +4,9 @@ extends CharacterBody3D
 
 signal killed
 
+## The longest it steps sideways before trying the straight way again.
+const SIDESTEP := 2.5
+
 @export var speed := 3.5
 @export var health := 3
 ## How close a bullet must pass to hit.
@@ -73,11 +76,13 @@ func _way_to(target: Player) -> Vector3:
 	return offset
 
 
-## Walks in a direction, and steps sideways for a moment when something is in the way.
+## Walks in a direction, and steps sideways when something is in the way until it's past it.
 func _walk(direction: Vector3, delta: float) -> void:
 	var way := direction.normalized()
 	if _sidestep_left > 0.0:
 		_sidestep_left -= delta
+		if _sidestep_left < SIDESTEP - 0.3 and not test_move(global_transform, way * 0.8):
+			_sidestep_left = 0.0
 		way = way.rotated(Vector3.UP, _side * PI / 2.0)
 	var from := global_position
 	velocity = way * speed
@@ -90,7 +95,7 @@ func _walk(direction: Vector3, delta: float) -> void:
 		_stuck_for = 0.0
 		if _sidestep_left > 0.0:
 			_side = -_side # that side is blocked too
-		_sidestep_left = 0.7
+		_sidestep_left = SIDESTEP
 
 
 func _nearest_player() -> Player:
