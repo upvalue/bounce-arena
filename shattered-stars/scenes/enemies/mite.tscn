@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/chaser.gd" id="script"]
 [ext_resource type="Script" path="res://scripts/robot_visual.gd" id="visual"]
-[ext_resource type="PackedScene" path="res://assets/factions/ship/scrubber/scrubber.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/mite/mite.tscn" id="model"]
 
 [sub_resource type="BoxShape3D" id="shape"]
 size = Vector3(0.6, 1.2, 0.7)
@@ -29,4 +29,3 @@ stride = 9.0
 wreck_stays = 0.6
 
 [node name="Model" parent="Visual" instance=ExtResource("model")]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
