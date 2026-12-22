@@ -11,6 +11,11 @@ const HIT_RADIUS := 0.45
 @export var fire_interval := 0.22
 @export var bullet_speed := 14.0
 @export var bullet_damage := 1
+@export var bullets_per_shot := 1
+## Several bullets fan out evenly across this angle. A single one strays at random within it.
+@export var spread_degrees := 0.0
+## Below 0 uses the room's own limit.
+@export var bullet_bounces := -1
 @export var max_health := 10
 @export var hit_immunity := 0.5
 
@@ -55,6 +60,16 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_pressed("shoot") and _fire_cooldown == 0.0:
 		_shoot()
+
+
+func use_loadout(loadout: Loadout) -> void:
+	fire_interval = loadout.fire_interval
+	bullet_speed = loadout.bullet_speed
+	bullet_damage = loadout.bullet_damage
+	bullets_per_shot = loadout.bullets_per_shot
+	spread_degrees = loadout.spread_degrees
+	bullet_bounces = loadout.bounces
+	_fire_cooldown = minf(_fire_cooldown, fire_interval)
 
 
 func set_health(value: int) -> void:
@@ -105,7 +120,11 @@ func _aim_direction(move_direction: Vector3) -> Vector3:
 func _shoot() -> void:
 	_fire_cooldown = fire_interval
 	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
-	bullets.fire(self, -global_basis.z, bullet_speed, bullet_damage)
+	for i in bullets_per_shot:
+		var across := randf() if bullets_per_shot == 1 else i / float(bullets_per_shot - 1)
+		var angle := deg_to_rad(spread_degrees) * (across - 0.5)
+		bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
+				bullet_speed, bullet_damage, bullet_bounces)
 	$Visual.attack()
 
 

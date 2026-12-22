@@ -2,7 +2,7 @@
 
 Making new art? Read `PROMPT.md` first. It describes the look to match.
 
-Nothing here is used by the game yet, and the web export leaves this folder out.
+The arena uses the characters and some textures from `hifi/` as placeholders. The web export leaves out the rest of this folder, so a texture newly used by the game must be removed from `exclude_filter` in `export_presets.cfg`.
 
 ## hifi: the current direction
 

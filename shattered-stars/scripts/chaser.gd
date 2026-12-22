@@ -19,5 +19,4 @@ func _act(target: Player, delta: float) -> void:
 			$Visual.attack()
 		return
 	_face(offset)
-	velocity = offset.normalized() * speed
-	move_and_slide()
+	_walk(offset, delta)

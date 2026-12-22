@@ -20,6 +20,9 @@ const SLIME := Color(0.4, 1.0, 0.35)
 		size = value
 		if is_node_ready():
 			_build()
+## Used instead of the usual textures when set.
+@export var floor_material: Material
+@export var wall_material: Material
 
 
 func _ready() -> void:
@@ -33,7 +36,8 @@ func _build() -> void:
 	var x := (size.x + THICKNESS) / 2.0
 	var z := (size.y + THICKNESS) / 2.0
 	var mid := HEIGHT / 2.0
-	_add_block(Vector3(0, -0.5, 0), Vector3(outer.x, 1.0, outer.y), FLOOR, FLOOR_TINT)
+	_add_block(Vector3(0, -0.5, 0), Vector3(outer.x, 1.0, outer.y), FLOOR, FLOOR_TINT,
+			floor_material)
 	_add_block(Vector3(0, mid, -z), Vector3(outer.x, HEIGHT, THICKNESS))
 	_add_block(Vector3(0, mid, z), Vector3(outer.x, HEIGHT, THICKNESS))
 	_add_block(Vector3(-x, mid, 0), Vector3(THICKNESS, HEIGHT, size.y))
@@ -50,12 +54,13 @@ func _build() -> void:
 
 
 func _add_block(at: Vector3, block_size: Vector3, texture: Texture2D = WALL,
-		tint := WALL_TINT) -> Block:
+		tint := WALL_TINT, material := wall_material) -> Block:
 	var block := Block.new()
 	block.position = at
 	block.size = block_size
 	block.texture = texture
 	block.color = tint
+	block.material = material
 	add_child(block)
 	return block
 

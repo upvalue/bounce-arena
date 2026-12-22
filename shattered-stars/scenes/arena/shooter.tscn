@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/shooter.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://art/hifi/models/gunman.glb" id="model"]
+
+[node name="Shooter" instance=ExtResource("base")]
+
+[node name="Visual" parent="." index="1"]
+model = ExtResource("model")

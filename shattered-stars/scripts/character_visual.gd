@@ -4,10 +4,14 @@ extends Node3D
 ## A model without those joints, such as a plain shape, is left alone.
 
 const MATERIAL := preload("res://assets/models/characters/characters.tres")
+## Materials for the newer models, one file for each surface name.
+const NEW_MATERIALS := "res://assets/materials/%s.tres"
 const FLASH_TIME := 0.06
 const FALL_TIME := 0.6
 const BODY_STAYS := 5.0
 
+## Replaces the usual model with a newer one from art/. The joints must have the same names.
+@export var model: PackedScene
 ## How far the body leans forward, in radians.
 @export var lean := 0.1
 ## How fast the legs move for a given walking speed.
@@ -37,6 +41,8 @@ var _dead_for := -1.0
 
 func _ready() -> void:
 	_owner = get_parent()
+	if model != null:
+		_swap_model()
 	_hips = _joint("*Hips")
 	if _hips == null:
 		set_physics_process(false)
@@ -48,8 +54,9 @@ func _ready() -> void:
 	if _joint("*UpperArm") != null:
 		_arms = [_joint("*UpperArm"), _joint("*UpperArm_001")]
 		_forearms = [_joint("*Forearm"), _joint("*Forearm_001")]
-	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = MATERIAL
+	if model == null:
+		for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+			mesh.material_override = MATERIAL
 	_hip_height = _hips.position.y
 	_last_position = _owner.global_position
 	_body_yaw = _owner.global_rotation.y
@@ -144,6 +151,16 @@ func _animate_fall(delta: float) -> void:
 			_forearms[i].rotation.x = 0.3 * fall
 	if _dead_for > BODY_STAYS + 2.0:
 		queue_free()
+
+
+func _swap_model() -> void:
+	$Model.free()
+	add_child(model.instantiate())
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var path := NEW_MATERIALS % mesh.mesh.surface_get_material(i).resource_name
+			if ResourceLoader.exists(path):
+				mesh.set_surface_override_material(i, load(path))
 
 
 func _add_flash() -> void:

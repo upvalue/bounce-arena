@@ -38,12 +38,4 @@ func _act(target: Player, delta: float) -> void:
 	if can_see and absf(gap) < 1.0:
 		return
 	var toward := 1.0 if gap > 0.0 or not can_see else -1.0
-	velocity = offset.normalized() * speed * toward
-	move_and_slide()
-
-
-func _can_see(target: Player) -> bool:
-	var up := Vector3.UP * Bullets.HEIGHT
-	var query := PhysicsRayQueryParameters3D.create(
-			global_position + up, target.global_position + up, Bullets.WORLD_LAYER)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	_walk(offset * toward, delta)

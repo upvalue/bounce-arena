@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://art/hifi/textures/flesh_a.png" id="colour"]
+[ext_resource type="Texture2D" path="res://art/hifi/textures/flesh_n.png" id="bumps"]
+[ext_resource type="Texture2D" path="res://art/hifi/textures/flesh_m.png" id="surface"]
+
+[resource]
+albedo_texture = ExtResource("colour")
+metallic = 0.4
+metallic_texture = ExtResource("surface")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("surface")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("bumps")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("surface")
+ao_texture_channel = 0
+texture_filter = 5

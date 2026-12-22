@@ -17,6 +17,11 @@ extends StaticBody3D
 	set(value):
 		texture = value
 		_update()
+## Used instead of the colour and texture when set.
+@export var material: Material:
+	set(value):
+		material = value
+		_update()
 ## Roughly how many metres one copy of the texture covers.
 @export var tile_size := 2.0:
 	set(value):
@@ -60,7 +65,8 @@ func _box_mesh() -> ArrayMesh:
 			surface.set_uv(Vector2(corner.x, 1.0 - corner.y) * repeats)
 			surface.add_vertex((normal + right * (corner.x * 2.0 - 1.0)
 					+ up * (corner.y * 2.0 - 1.0)) * size / 2.0)
-	surface.set_material(_material)
+	surface.generate_tangents()
+	surface.set_material(material if material != null else _material)
 	return surface.commit()
 
 

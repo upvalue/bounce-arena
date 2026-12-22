@@ -39,8 +39,7 @@ func _physics_process(delta: float) -> void:
 	_spawn_left -= delta
 	if _spawn_left <= 0.0:
 		_spawn_left = spawn_every
-		if enemies().size() < max_enemies and not spawn_scenes.is_empty():
-			add_enemy(spawn_scenes.pick_random(), _pick_spawn_point())
+		_spawn()
 
 
 func _process(_delta: float) -> void:
@@ -77,6 +76,12 @@ func add_enemy(scene: PackedScene, at: Vector3) -> Enemy:
 func show_message(text: String) -> void:
 	$HUD/Message.text = text
 	$HUD/Message.show()
+
+
+## Called every `spawn_every` seconds.
+func _spawn() -> void:
+	if enemies().size() < max_enemies and not spawn_scenes.is_empty():
+		add_enemy(spawn_scenes.pick_random(), _pick_spawn_point())
 
 
 ## A random point just inside the walls, away from the player where possible.

@@ -5,6 +5,8 @@ extends SceneTree
 const PRACTICE := "res://scenes/test_rooms/target_practice.tscn"
 const CHASER := preload("res://scenes/chaser.tscn")
 const SHOOTER := preload("res://scenes/shooter.tscn")
+const TURRET := preload("res://scenes/turret.tscn")
+const ARENA := "res://scenes/test_rooms/arena.tscn"
 
 var failures := 0
 
@@ -19,6 +21,9 @@ func _run() -> void:
 	await _test_bodies()
 	await _test_bouncing()
 	await _test_enemy_bullets()
+	await _test_turret()
+	await _test_walking_round_cover()
+	await _test_arena()
 	await _test_full_game()
 	await _test_pausing()
 	print("%d failure(s)" % failures)
@@ -130,6 +135,62 @@ func _test_enemy_bullets() -> void:
 	room.bullets.fire(first, Vector3.RIGHT, 9.0, 1)
 	await _steps(60)
 	_check(second.health == 2, "enemies can shoot each other")
+
+
+func _test_turret() -> void:
+	var room := await _open(PRACTICE)
+	room.player.global_position = Vector3(-6, 0, 3)
+	var turret: Turret = room.add_enemy(TURRET, Vector3(2, 0, 3))
+	await _steps(300)
+	_check(room.player.health < room.player.max_health, "turret hits the player")
+	_check(turret.global_position == Vector3(2, 0, 3), "turret stays put")
+	_check((-turret._head.global_basis.z).dot(Vector3.LEFT) > 0.95, "turret faces the player")
+	turret.take_damage(99)
+	await _steps(5)
+	_check(not is_instance_valid(turret) and room.kills == 1, "turret can be destroyed")
+
+
+func _test_walking_round_cover() -> void:
+	var room := await _open(ARENA)
+	room.spawn_every = 0.0
+	room.player.global_position = Vector3(-6, 0, 0)
+	room.player.set_physics_process(false)
+	var chaser: Enemy = room.add_enemy(CHASER, Vector3(-6, 0, 7))
+	await _steps(60 * 8)
+	_check(chaser.global_position.distance_to(room.player.global_position) < 2.0,
+			"chaser gets round cover")
+
+
+func _test_arena() -> void:
+	var room: Arena = await _open(ARENA)
+	room.player.max_health = 10000
+	room.player.set_health(10000)
+	await _steps(60 * 25)
+	var turrets := room.turrets().size()
+	var walkers := room.enemies().size() - turrets
+	_check(turrets > 0 and turrets <= room.max_turrets, "turrets appear in the arena")
+	_check(walkers > 0 and walkers <= room.max_enemies, "other enemies appear in the arena")
+
+	_check(room.loadouts.size() >= 2, "loadouts are found")
+	room.spawn_every = 0.0
+	for enemy in room.enemies():
+		enemy.queue_free()
+	await _steps(400)
+	for i in room.loadouts.size():
+		await _press_key(KEY_1 + i)
+		var loadout := room.loadouts[i]
+		_check(room.player.fire_interval == loadout.fire_interval, "%s can be chosen" % loadout.title)
+		room.bullets.live.clear()
+		room.player._fire_cooldown = 0.0
+		room.player._shoot()
+		_check(room.bullets.live.size() == loadout.bullets_per_shot
+				and room.bullets.live[0].bounces_allowed == loadout.bounces, "%s fires" % loadout.title)
+	await _press_key(KEY_E)
+	_check(room.player.fire_interval == room.loadouts[0].fire_interval, "next loadout wraps round")
+	await _press_key(KEY_Q)
+	await _press_key(KEY_R)
+	_check(current_scene.player.fire_interval == current_scene.loadouts[-1].fire_interval,
+			"restarting keeps the loadout")
 
 
 func _test_full_game() -> void:
