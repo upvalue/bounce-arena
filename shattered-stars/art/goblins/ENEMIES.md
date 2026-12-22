@@ -85,7 +85,7 @@ When it dies all pools vanish at once, and any goblins left run for the walls or
 
 ## Models and moving parts
 
-Everything is `assets/factions/goblins/<name>/<name>.tscn`. The poison effects are still being finished; their names will not change.
+Everything is `assets/factions/goblins/<name>/<name>.tscn`. Set the shader values with `set_instance_shader_parameter` on the root node.
 
 | Model | Status | Height | Parts code can move |
 | --- | --- | --- | --- |
@@ -96,9 +96,9 @@ Everything is `assets/factions/goblins/<name>/<name>.tscn`. The poison effects a
 | `bilger` | Ready | 1.5 m | Walker joints without arms; `Tank` under `Torso`; the hose is `Sprayer`, fixed to `Torso` |
 | `chief` | Ready | 3 m | Walker joints with arms; `Cauldron` under `Torso`, `Lid` on it (hide it for stage 3) |
 | `spore_pot` | Ready | 0.45 m | None; its origin is its middle, so spin the whole pot |
-| `poison_pool` | Being made | Flat | Shader values `grow`, `fade` and `seed`, 0 to 1. Radius 1.2 m; use scale 2 for the large pool |
-| `landing_mark` | Being made | Flat | Shader value `progress`, 0 to 1. Radius 1.2 m |
-| `poison_spray` | Being made | 4 m long | Shader value `strength`, 0 to 1. Starts at the nozzle, points to -Z |
+| `poison_pool` | Ready | Flat | Shader values `grow`, `fade` and `seed`, 0 to 1. Radius 1.2 m; use scale 2 for the large pool |
+| `landing_mark` | Ready | Flat | Shader value `progress`, 0 to 1. Radius 1.2 m |
+| `poison_spray` | Ready | 4 m long | Shader value `strength`, 0 to 1. Starts at the nozzle, points to -Z |
 | `spore_cloud` | Ready | 3 m wide | None. Mist to add over a fresh large pool |
 
 Walker joints are the ones `scripts/character_visual.gd` looks for: `Hips`, `Torso`, `Head`, `LThigh`, `RThigh`, `LShin`,

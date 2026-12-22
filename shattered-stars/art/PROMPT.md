@@ -77,6 +77,8 @@ Phil asked for goblins, poisonous mushroom spores, organic growths in the spaces
 - **Spores:** a murky olive cloud with a rolling edge and dark specks. It never glows, and bullets show clearly through it.
 - **Watch for** lanterns that go yellow, embers that go red and floor plates that go pale blue. Each looked like a bullet in an early version.
 - **Tiles** use the ship's 2 m grid, facing and collision boxes, so a level can mix both sets. `source/level_plan.json` describes the sample level, and `art/goblins/make_level.gd` builds it and the shared tile set.
+- **The wave arena** in goblin dress is `assets/factions/goblins/arena/arena.tscn`, built by `art/goblins/make_arena.gd` from `source/arena_plan.json`. `art/goblins/arena_view.tscn` shows it from the game's camera with enemies, poison and bullets. The enemies' behaviour is proposed in `art/goblins/ENEMIES.md`.
+- **Poison on the floor** is murky olive sludge that never glows, so bullets stay the brightest things over it. The first version, a clean outlined disc, looked like lily pads.
 - `source/brief.md` and `source/brief_environment.md` are the briefs Codex worked from. `source/WARREN.md` says how to rebuild everything.
 
 ## The look: Star reliquary
@@ -154,6 +156,7 @@ Anything the game may load goes in `assets/factions/<faction>/`, whoever or what
     <asset>/<asset>.tscn    what the game loads, named like its folder in snake_case
     <asset>/<asset>.glb     the model
     <asset>/asset.json      what it is and where it came from
+    arena/arena.tscn        the faction's look for the whole wave arena, built from its assets; has no asset.json
     materials/              textures and materials the faction shares
     source/                 build scripts and preview pictures, with an empty .gdignore
 

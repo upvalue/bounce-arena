@@ -1,0 +1,12 @@
+[gd_scene format=3]
+[ext_resource type="Shader" path="res://assets/factions/goblins/materials/landing_mark.gdshader" id="1"]
+[sub_resource type="ShaderMaterial" id="mat"]
+render_priority = 1
+shader = ExtResource("1")
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(2.6, 2.6)
+center_offset = Vector3(0, 0.07, 0)
+[node name="landing_mark" type="MeshInstance3D"]
+mesh = SubResource("plane")
+material_override = SubResource("mat")
+cast_shadow = 0
