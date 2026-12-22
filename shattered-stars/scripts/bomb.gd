@@ -103,6 +103,7 @@ func _blow_up() -> void:
 	var blast: Node3D = load(BLAST).instantiate()
 	blast.position = position
 	get_parent().add_child(blast)
+	Wreckage.of(get_parent()).shatter($Visual, Wreckage.size_for(hit_radius))
 	for who: Node3D in get_tree().get_nodes_in_group("players") + get_tree().get_nodes_in_group("enemies"):
 		if who.is_alive() and _gap(who) < BLAST_RADIUS + who.hit_radius * 0.5:
 			who.take_blast(DAMAGE)

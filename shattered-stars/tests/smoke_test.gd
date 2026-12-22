@@ -28,6 +28,7 @@ func _run() -> void:
 	await _test_turret()
 	await _test_walking_round_cover()
 	await _test_robots()
+	await _test_breaking_apart()
 	await _test_bombs()
 	await _test_hauler()
 	await _test_characters()
@@ -302,6 +303,29 @@ func _test_robots() -> void:
 		_check((arena.player.health == 8) != dodges and (arena.player.health == 10) == dodges,
 				"rammer %s" % ("can be dodged" if dodges else "hits"))
 		_check(rammer.global_position.x < -9.0, "rammer charges to the wall")
+
+
+func _test_breaking_apart() -> void:
+	var arena := await _practice()
+	arena.player.global_position = Vector3(9, 0, 9)
+	for type in ["mite", "scrubber", "minelayer", "rammer", "guard", "turret", "hauler"]:
+		var enemy: Enemy = arena.add_enemy(load("res://scenes/enemies/%s.tscn" % type), Vector3.ZERO)
+		enemy.set_physics_process(false)
+		var body: Node3D = enemy.get_node("Visual")
+		await _steps(2)
+		enemy.take_damage(enemy.health)
+		await _steps(120 if enemy.boss else 3)
+		_check(not is_instance_valid(body) and _broken(arena) == 2, "%s breaks into pieces" % type)
+		await _steps(400)
+		_check(_broken(arena) == 0, "the pieces of a %s are cleared away" % type)
+
+
+## Sets of pieces, and bursts, on show. A boss lets off some small bursts first, which don't count.
+func _broken(arena: Arena) -> int:
+	var count := 0
+	for batch: Wreckage.Batch in Wreckage.of(arena)._batches.values():
+		count += mini(batch.places.size(), 1)
+	return count
 
 
 func _test_bombs() -> void:

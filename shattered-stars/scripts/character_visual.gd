@@ -63,7 +63,7 @@ func _ready() -> void:
 	if muzzle != Vector3.ZERO:
 		_add_flash()
 	for death in ["killed", "died"]:
-		if _owner.has_signal(death):
+		if _owner.has_signal(death) and not _owner.get("breaks_apart"):
 			_owner.connect(death, _fall)
 
 

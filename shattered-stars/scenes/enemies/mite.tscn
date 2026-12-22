@@ -26,6 +26,5 @@ shape = SubResource("shape")
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("visual")
 stride = 9.0
-wreck_stays = 0.6
 
 [node name="Model" parent="Visual" instance=ExtResource("model")]

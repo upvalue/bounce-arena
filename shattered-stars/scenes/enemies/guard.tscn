@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/factions/ship/guard/guard.tscn" id="model"]
 
 [node name="Guard" instance=ExtResource("base")]
+breaks_apart = true
 
 [node name="Visual" parent="." index="1"]
 model = ExtResource("model")

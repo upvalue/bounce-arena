@@ -28,7 +28,6 @@ var _aim := 0.0
 
 func _ready() -> void:
 	_aim = _head.global_rotation.y
-	killed.connect(_leave_wreck)
 
 
 func _act(target: Player, delta: float) -> void:
@@ -61,16 +60,3 @@ func _shoot() -> void:
 	if _barrels != null:
 		_barrels.position.z = _barrels_at + 0.15
 		create_tween().tween_property(_barrels, "position:z", _barrels_at, 0.1)
-
-
-## Leaves the broken turret in the room for a few seconds, since the enemy itself is removed.
-func _leave_wreck() -> void:
-	var wreck: Node3D = $Visual
-	wreck.scale = Vector3.ONE
-	var tween := wreck.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_property(_head, "rotation:x", -0.5, 0.25)
-	tween.parallel().tween_property(_head, "rotation:z", 0.35, 0.25)
-	tween.tween_interval(3.0)
-	tween.tween_property(wreck, "position:y", -2.0, 1.5)
-	tween.tween_callback(wreck.queue_free)
-	wreck.reparent.call_deferred(get_parent())

@@ -60,6 +60,8 @@ func _add_copy(scene: PackedScene, at: Vector3) -> void:
 		copy.remove_from_group(group)
 	add_child(copy)
 	var visual := copy.get_node("Visual")
+	if copy is Enemy or copy is Bomb:
+		Wreckage.of(self).shatter(visual, 1.0) # also cuts up the model ahead of time
 	if visual.has_method("attack"):
 		visual.attack() # shows the muzzle flash
 

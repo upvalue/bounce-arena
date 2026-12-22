@@ -15,12 +15,17 @@ const SIDESTEP := 2.5
 @export var hit_pulse := 1.25
 ## Killing a boss ends the wave, and it has a health bar.
 @export var boss := false
+## Breaks into pieces when killed; see scripts/wreckage.gd. Turn it off for one that dies another way.
+@export var breaks_apart := true
 ## Other enemies this one lets loose, so they can be drawn once before play starts.
 @export var brings: Array[PackedScene] = []
 ## Seconds before this enemy starts to act.
 @export var start_delay := 0.8
 
 var full_health := 0
+
+## Which way the last bullet pushed it, so its pieces fly that way.
+var _push := Vector3.ZERO
 
 var _stuck_for := 0.0
 var _sidestep_left := 0.0
@@ -32,6 +37,8 @@ func _enter_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_alive():
+		return # killed this frame, and about to be removed
 	if start_delay > 0.0:
 		start_delay -= delta
 		return
@@ -49,6 +56,8 @@ func take_damage(amount: int) -> void:
 		return
 	health -= amount
 	if not is_alive():
+		if breaks_apart:
+			_break_apart()
 		killed.emit()
 		queue_free()
 		return
@@ -56,13 +65,26 @@ func take_damage(amount: int) -> void:
 
 
 ## A bullet hit at this spot.
-func take_bullet(amount: int, _at: Vector3) -> void:
+func take_bullet(amount: int, at: Vector3) -> void:
+	_push = global_position - at
+	_push.y = 0.0
+	_push = _push.normalized()
 	take_damage(amount)
+	_push = Vector3.ZERO
 
 
 ## A bomb went off nearby.
 func take_blast(amount: int) -> void:
 	take_damage(amount)
+
+
+func _break_apart() -> void:
+	var wreckage := Wreckage.of(get_parent())
+	var size := Wreckage.size_for(hit_radius)
+	if boss:
+		wreckage.shatter_slowly($Visual, size, Vector2(hit_radius * 0.8, hit_radius))
+	else:
+		wreckage.shatter($Visual, size, _push)
 
 
 func _act(_target: Player, _delta: float) -> void:
