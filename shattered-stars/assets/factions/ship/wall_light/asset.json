@@ -5,6 +5,6 @@
   "source": "source/build_structure.py",
   "made_by": "Claude, Blender script",
   "licence": "original, made for this project",
-  "status": "draft",
+  "status": "ready",
   "notes": "Put a real light 0.6 m in front of it, about 1.8 m up."
 }

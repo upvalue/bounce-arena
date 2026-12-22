@@ -4,7 +4,7 @@ Making new art? Read `PROMPT.md` first. It describes the look to match.
 
 The arena uses the marine and some textures from `hifi/` as placeholders. The web export leaves out the rest of this folder, so a texture newly used by the game must be removed from `exclude_filter` in `export_presets.cfg`.
 
-## hifi: the current direction
+## hifi: Star reliquary
 
 Star reliquary at roughly the Quake 3 to Doom 3 level of detail: a hall with an apse and two hallways, realistic materials, light baked ahead of time, new characters, pickups and bullets.
 
