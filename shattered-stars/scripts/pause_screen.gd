@@ -6,6 +6,7 @@ extends CanvasLayer
 static var _item := 0
 
 var _wave_chosen := 0
+var _covers_upgrades := false
 
 @onready var _arena: Arena = get_parent()
 @onready var _menu: VBoxContainer = $Menu
@@ -35,6 +36,8 @@ func _exit_tree() -> void:
 
 func open() -> void:
 	get_tree().paused = true
+	_covers_upgrades = _arena.upgrades.visible
+	_arena.upgrades.hide()
 	show()
 	_wave_chosen = _arena.wave_number
 	_fill_menu()
@@ -51,6 +54,8 @@ func close() -> void:
 			return
 	if _wave_chosen != _arena.wave_number:
 		_arena.go_to_wave(_wave_chosen)
+	elif _covers_upgrades:
+		_arena.upgrades.resume()
 
 
 func _fill_menu() -> void:

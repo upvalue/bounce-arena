@@ -6,7 +6,11 @@ signal changed
 signal died
 
 @export var acceleration := 60.0
-@export var hit_immunity := 0.5
+## The most health that can be lost in a second, however many enemies are close. Each hit is
+## followed by a moment when nothing else hurts, and a bigger hit gives a longer one.
+@export var most_damage_a_second := 2.0
+## The longest that moment can be.
+@export var longest_immunity := 1.5
 ## How close a bullet must pass to hit.
 @export var hit_radius := 0.45
 
@@ -43,6 +47,7 @@ func _input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
 	_immunity_left = maxf(_immunity_left - delta, 0.0)
+	$Visual.visible = fmod(_immunity_left, 0.16) < 0.1 # blinks while nothing can hurt
 
 	var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var wanted := Vector3(move.x, 0.0, move.y) * speed
@@ -128,12 +133,13 @@ func is_alive() -> bool:
 func take_damage(amount: int) -> void:
 	if not is_alive() or _immunity_left > 0.0 or DebugOptions.no_damage:
 		return
-	_immunity_left = hit_immunity
+	_immunity_left = minf(amount / most_damage_a_second, longest_immunity)
 	var blocked := mini(armor, amount)
 	armor -= blocked
 	health = maxi(health - amount + blocked, 0)
 	changed.emit()
 	if health == 0:
+		$Visual.show() # its body stays behind
 		hide()
 		$AimLine.set_physics_process(false)
 		$AimLine.hide()

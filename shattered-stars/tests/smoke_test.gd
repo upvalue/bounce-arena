@@ -440,9 +440,16 @@ func _test_health_items() -> void:
 	await _steps(5)
 	_check(player.health == 11 and player.max_health == 13, "a spare heart adds health")
 	arena.add_pickup("plating", at)
-	await _steps(40)
+	await _steps(5)
+	player._immunity_left = 0.0
 	player.take_damage(4)
 	_check(player.armor == 0 and player.health == 10, "armour takes damage first")
+
+	arena = await _practice()
+	for i in 6:
+		arena.add_enemy(CHASER, Vector3(1.6, 0, 0).rotated(Vector3.UP, i * TAU / 6.0)).start_delay = 0.0
+	await _steps(60 * 3)
+	_check(arena.player.health >= 2 and arena.player.health < 8, "six enemies at once hurt no faster than two health a second")
 
 
 ## Every wave sends exactly the enemies it lists, in the places it asks for.
@@ -505,18 +512,28 @@ func _test_whole_game() -> void:
 			var before := arena.wave_number
 			var items := arena.player.items.size()
 			if before == 1:
-				_check(arena._choices.any(func(pickup: Pickup) -> bool:
-						return pickup.item.id in ["banked", "splitter"]), "the first choice has a bounce item")
+				_check(arena._choices.any(func(item: Item) -> bool: return item.id in ["banked", "splitter"]),
+						"the first choice has a bounce item")
 			_check(arena._choices.size() == 3 and arena.bullets.live.is_empty(), "wave %d offers three items" % before)
-			await _steps(30)
-			_check(arena.stage == Arena.Stage.CHOOSE, "it waits for a choice")
-			arena.player.global_position = Vector3(0, 0, 4)
-			await _steps(3)
-			arena.player.global_position = arena._choices[-1].global_position
-			await _steps(5)
-			_check(arena.wave_number == before + 1 and arena.player.items.size() == items + 1
-					and arena._choices.is_empty(), "taking one starts the next wave")
-			arena.player.global_position = Vector3.ZERO
+			while not arena.upgrades.visible:
+				await _steps(1)
+			_check(paused, "the game waits for a choice")
+			await _press_button(JOY_BUTTON_A)
+			_check(arena.upgrades.visible, "a press as it opens is ignored")
+			await _guard(arena)
+			var wanted := arena._choices[2 if before > 1 else 1]
+			if before == 1:
+				await _press_button(JOY_BUTTON_DPAD_RIGHT)
+				await _press_start()
+				_check(arena.get_node("PauseScreen").visible and not arena.upgrades.visible, "it can be paused")
+				await _press_start()
+				_check(paused and arena.upgrades.visible, "and is still there afterwards")
+				await _guard(arena)
+				await _press_button(JOY_BUTTON_A)
+			else:
+				await _press_key(KEY_3)
+			_check(not paused and arena.wave_number == before + 1 and arena.player.items.size() == items + 1
+					and arena.player.items[-1].id == wanted.id, "choosing one starts the next wave")
 		if arena.ended:
 			break
 	_check(choices == Waves.ALL.size() - 1, "there is a choice after every wave but the last")
@@ -649,6 +666,12 @@ func _test_wizard_mode() -> void:
 	player.take_damage(999)
 	await _steps(90)
 	_check(arena.ended and not paused, "dying is final without wizard mode")
+
+
+## Lets the moment pass in which the upgrade menu ignores presses. It uses real time.
+func _guard(arena: Arena) -> void:
+	arena.upgrades._opened_at -= roundi(UpgradeScreen.GUARD * 1000.0)
+	await _steps(1)
 
 
 ## The arena with no waves.

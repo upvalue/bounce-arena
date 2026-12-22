@@ -13,6 +13,8 @@ const DECORATION := "res://assets/factions/%s/arena/arena.tscn"
 const CROSSHAIR := preload("res://assets/ui/crosshair.svg")
 ## Between waves, while the next one's name is shown.
 const BREAK := 2.0
+## After a wave is cleared, before the choice of upgrades opens.
+const CLEARED_PAUSE := 1.2
 ## How long the floor glows before an enemy appears there.
 const WARNING := 0.9
 const WARNING_COLOR := Color(1.0, 0.35, 0.12)
@@ -60,12 +62,13 @@ var _coming: Array[Arrival] = []
 ## Posts with an enemy on the way or standing there.
 var _taken_posts: Array[Node3D] = []
 var _drops: Array[String] = []
-var _choices: Array[Pickup] = []
+var _choices: Array[Item] = []
 var _faction := ""
 var _decoration: Node3D
 
 @onready var player: Player = $Player
 @onready var bullets: Bullets = $Bullets
+@onready var upgrades: UpgradeScreen = $UpgradeScreen
 @onready var _walls: Walls = $Walls
 
 
@@ -115,6 +118,7 @@ func _ready() -> void:
 	for id in start_items:
 		player.take(Item.create(id))
 	player.died.connect(_on_player_died)
+	upgrades.chosen.connect(_on_upgrade_chosen)
 	if start_wave == 0:
 		stage = Stage.PRACTICE
 	else:
@@ -137,6 +141,11 @@ func _physics_process(delta: float) -> void:
 			_break_left -= delta
 			if _break_left <= 0.0:
 				_begin_wave()
+		Stage.CHOOSE:
+			_break_left -= delta
+			if _break_left <= 0.0 and not _choices.is_empty() and not upgrades.visible:
+				$HUD/Message.hide()
+				upgrades.open("Choose an upgrade", _choices, player)
 		Stage.FIGHT:
 			_wave_time += delta
 			_hurry()
@@ -469,17 +478,13 @@ func _on_wave_cleared() -> void:
 		_announce(wave_number + 1)
 		return
 	stage = Stage.CHOOSE
-	show_message("Wave cleared\nTake one\n\n\n\n\n")
-	for i in items.size():
-		var pickup := add_pickup(items[i].id, Vector3((i - (items.size() - 1) / 2.0) * 4.5, 0.0, 0.0))
-		pickup.wait_until_clear = true
-		pickup.taken.connect(_on_choice_made)
-		_choices.append(pickup)
+	_choices = items
+	_break_left = CLEARED_PAUSE
+	show_message("Wave %d cleared" % wave_number)
 
 
-func _on_choice_made() -> void:
-	for pickup in _choices:
-		pickup.queue_free()
+func _on_upgrade_chosen(item: Item) -> void:
+	player.take(item)
 	_choices.clear()
 	_announce(wave_number + 1)
 

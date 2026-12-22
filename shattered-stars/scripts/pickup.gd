@@ -1,8 +1,6 @@
 class_name Pickup
 extends Node3D
-## An item on the floor. Walk over it to take it.
-
-signal taken
+## An item dropped by an enemy. Walk over it to take it.
 
 const REACH := 1.1
 const SCENE := "res://scenes/pickup.tscn"
@@ -11,8 +9,6 @@ const GUN_COLOR := Color("b48cff")
 const HEALTH_COLOR := Color("5dff8a")
 
 var item: Item
-## Set for a choice, so one that appears under the player isn't taken by accident.
-var wait_until_clear := false
 
 
 static func create(of_item: Item) -> Pickup:
@@ -40,10 +36,7 @@ func _physics_process(_delta: float) -> void:
 	for player: Player in get_tree().get_nodes_in_group("players"):
 		var offset := player.global_position - global_position
 		offset.y = 0.0
-		if offset.length() > REACH:
-			wait_until_clear = false
-		elif not wait_until_clear and player.is_alive() and player.can_take(item):
+		if offset.length() <= REACH and player.is_alive() and player.can_take(item):
 			player.take(item)
-			taken.emit()
 			queue_free()
 			return

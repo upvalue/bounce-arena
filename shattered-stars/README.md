@@ -12,7 +12,7 @@ Open `project.godot` in Godot 4.8 and press Play (Cmd+B on macOS, F5 elsewhere),
 
 That opens the title screen. **Start game** begins at wave 1. The menu works with the mouse, arrow keys and Enter, or a gamepad.
 
-You fight waves of enemies in one square arena. After each wave you choose one of three items, most of which change how your gun behaves, and walk over it to take it. Clearing the last wave wins. Dying means starting again, unless wizard mode is on.
+You fight waves of enemies in one square arena. After each wave you choose one of three upgrades from a menu (mouse, arrow keys and Enter, 1 to 3, or a gamepad), which change how your gun behaves. Health items drop from enemies: walk over them. Clearing the last wave wins. Dying means starting again, unless wizard mode is on.
 
 ## Controls
 
