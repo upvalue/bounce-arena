@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
 [ext_resource type="Script" path="res://scripts/pause_screen.gd" id="pause_screen"]
 [ext_resource type="Script" path="res://scripts/upgrade_screen.gd" id="upgrade_screen"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/health_bar.gd" id="health_bar"]
+[ext_resource type="Script" path="res://scripts/screenshot_mode.gd" id="screenshot_mode"]
+[ext_resource type="Script" path="res://scripts/arena_camera.gd" id="arena_camera"]
 [ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
 [ext_resource type="Material" path="res://assets/materials/deck.tres" id="deck"]
 [ext_resource type="Material" path="res://assets/materials/panel.tres" id="panel"]
@@ -48,10 +52,18 @@ Button/styles/normal = SubResource("card")
 Button/styles/pressed = SubResource("card")
 
 [sub_resource type="StyleBoxFlat" id="bar_back"]
-bg_color = Color(0, 0, 0, 0.7)
+bg_color = Color(0.17, 0.19, 0.21, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="bar_fill"]
 bg_color = Color(1, 0.35, 0.12, 1)
+
+[sub_resource type="Gradient" id="shade_colors"]
+colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_colors")
+width = 4
+fill_to = Vector2(0, 1)
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("arena")
@@ -82,18 +94,43 @@ position = Vector3(0, 36, 17)
 rotation = Vector3(-1.1432, 0, 0)
 current = true
 fov = 34.0
+script = ExtResource("arena_camera")
 
 [node name="HUD" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("hud")
 
-[node name="Stats" type="Label" parent="HUD"]
-offset_left = 32.0
-offset_top = 24.0
-offset_right = 292.0
-offset_bottom = 144.0
-autowrap_mode = 2
+[node name="Shade" type="TextureRect" parent="HUD"]
+anchor_right = 1.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Row" type="HBoxContainer" parent="HUD"]
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = -20.0
+offset_bottom = 34.0
+theme_override_constants/separation = 20
+
+[node name="Health" type="Control" parent="HUD/Row"]
+custom_minimum_size = Vector2(170, 10)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("health_bar")
+
+[node name="Upgrades" type="HBoxContainer" parent="HUD/Row"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="Progress" type="Label" parent="HUD/Row"]
+modulate = Color(1, 1, 1, 0.75)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 24
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
 
 [node name="Message" type="Label" parent="HUD"]
 visible = false
@@ -111,9 +148,9 @@ visible = false
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -260.0
-offset_top = 10.0
+offset_top = 42.0
 offset_right = 260.0
-offset_bottom = 26.0
+offset_bottom = 50.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("bar_back")
 theme_override_styles/fill = SubResource("bar_fill")
@@ -135,7 +172,7 @@ color = Color(0, 0, 0, 0.6)
 [node name="Heading" type="Label" parent="UpgradeScreen"]
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_bottom = -150.0
+offset_bottom = -225.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 40
@@ -146,8 +183,8 @@ vertical_alignment = 2
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_top = -115.0
-offset_bottom = 115.0
+offset_top = -195.0
+offset_bottom = 195.0
 mouse_filter = 2
 theme = SubResource("cards")
 theme_override_constants/separation = 24
@@ -182,6 +219,12 @@ anchor_right = 0.5
 offset_left = -260.0
 offset_top = 150.0
 offset_right = 260.0
+theme_override_constants/separation = 8
+
+[node name="Upgrades" type="VBoxContainer" parent="PauseScreen"]
+offset_left = 40.0
+offset_top = 154.0
+offset_right = 350.0
 theme_override_constants/separation = 8
 
 [node name="Cover" type="Node3D" parent="."]
@@ -225,3 +268,7 @@ position = Vector3(-9, 0, -9)
 
 [node name="Post6" type="Marker3D" parent="Posts"]
 position = Vector3(9, 0, 9)
+
+[node name="ScreenshotMode" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("screenshot_mode")

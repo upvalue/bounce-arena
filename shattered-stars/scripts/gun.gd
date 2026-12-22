@@ -1,6 +1,19 @@
 class_name Gun
 ## How the player's shots behave. Items change these numbers; see content/items.gd.
 
+## What each setting is called on an upgrade's card. The rest speak for themselves.
+const LABELS: Dictionary[String, String] = {
+	"damage": "Damage",
+	"fire_interval": "Shots a second",
+	"bullets_per_shot": "Bullets a shot",
+	"bullet_speed": "Bullet speed",
+	"bounces": "Bounces",
+	"bounce_damage": "Damage per bounce",
+	"splits": "Extra bullets on bouncing",
+	"pierce": "Enemies passed through",
+	"homing": "Turning speed",
+}
+
 ## Seconds between shots.
 var fire_interval := 0.22
 var bullet_speed := 14.0
@@ -48,3 +61,21 @@ func with_items(items: Array[Item]) -> Gun:
 	gun.bullets_per_shot = maxi(gun.bullets_per_shot, 1)
 	gun.damage = maxi(gun.damage, 1)
 	return gun
+
+
+## A line for each number that differs in another gun, such as "Bounces: 5 (now 3)".
+func changes_to(other: Gun) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for setting: String in LABELS:
+		var now: float = get(setting)
+		var then: float = other.get(setting)
+		if setting == "fire_interval":
+			now = 1.0 / now
+			then = 1.0 / then
+		if not is_equal_approx(now, then):
+			lines.append("%s: %s (now %s)" % [LABELS[setting], _short(then), _short(now)])
+	return lines
+
+
+func _short(number: float) -> String:
+	return str(snappedf(number, 0.1)).trim_suffix(".0")

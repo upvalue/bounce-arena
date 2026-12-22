@@ -40,6 +40,7 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 - `scripts/gun.gd`: everything an item can change about the gun. `scripts/player.gd` puts those settings on each bullet.
 - `scripts/ability.gd` and `scripts/abilities/`: what the player's ability button does. They are listed in `content/items.gd`.
 - `scripts/wreckage.gd`: how every enemy breaks apart when killed. It cuts up whatever model it is given. See it with `art/ship/deaths.tscn`.
+- `scripts/hud.gd`: the row along the top while playing. `scripts/upgrade_screen.gd`, `scripts/pause_screen.gd` and `scripts/screenshot_mode.gd` are the menus, and `assets/ui/icons/` has a picture for every item.
 - `scripts/bomb.gd`: the one bomb every robot uses. `scripts/shield.gd`: a plate that bullets bounce off, for any enemy to carry.
 - `scenes/enemies/`: one scene for each enemy. `scripts/title_screen.gd` is the first screen to open.
 - `design/robots.md`: the robot enemies and waves, with a link to the full plan. `design/enemies.md` is an older roster that it replaces.

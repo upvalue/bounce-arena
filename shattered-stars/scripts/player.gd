@@ -120,6 +120,22 @@ func count_of(item_id: String) -> int:
 	return items.filter(func(item: Item) -> bool: return item.id == item_id).size()
 
 
+## One of each kind held, in the order they were found.
+func different_items() -> Array[Item]:
+	var found: Dictionary[String, Item] = {}
+	for item in items:
+		if not found.has(item.id):
+			found[item.id] = item
+	var kinds: Array[Item] = []
+	kinds.assign(found.values())
+	return kinds
+
+
+## What the gun would be with one more item.
+func gun_with(item: Item) -> Gun:
+	return _starting_gun.with_items(items + ([item] as Array[Item]))
+
+
 func take(item: Item) -> void:
 	max_health += item.max_health
 	health = mini(health + item.heal + item.max_health, max_health)

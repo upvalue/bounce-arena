@@ -23,7 +23,7 @@ func open(heading: String, items: Array[Item], player: Player) -> void:
 		_cards.remove_child(card)
 		card.queue_free()
 	for i in items.size():
-		_add_card(i, player.count_of(items[i].id))
+		_add_card(i, player)
 	resume()
 
 
@@ -51,21 +51,26 @@ func _choose(index: int) -> void:
 	chosen.emit(_items[index])
 
 
-func _add_card(index: int, owned: int) -> void:
+func _add_card(index: int, player: Player) -> void:
 	var item := _items[index]
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(330, 230)
+	card.custom_minimum_size = Vector2(330, 390)
 	card.pressed.connect(_choose.bind(index))
 	card.mouse_entered.connect(card.grab_focus) # so only one card is ever lit up
 	card.focus_entered.connect(func() -> void: _focused = index)
 	var lines := VBoxContainer.new()
 	lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lines.add_theme_constant_override("separation", 12)
-	lines.add_child(_label(item.title, 32, Color("ffcc80")))
-	lines.add_child(_label(item.text, 24, Color.WHITE))
+	lines.add_theme_constant_override("separation", 10)
+	lines.add_child(Icon.create(item.id, 84))
+	lines.add_child(_label(item.title, 30, Color("ffcc80")))
+	lines.add_child(_label(item.text, 22, Color.WHITE))
+	# What it does to the gun you have now.
+	var changes := player.gun.changes_to(player.gun_with(item))
+	var owned := player.count_of(item.id)
 	if owned > 0:
-		lines.add_child(_label("You have %d" % owned, 20, Color(0.62, 0.67, 0.7)))
+		changes.append("You have %d" % owned)
+	lines.add_child(_label("\n".join(changes), 18, Color(0.62, 0.67, 0.7)))
 	card.add_child(lines)
 	_cards.add_child(card)
 

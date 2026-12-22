@@ -10,6 +10,7 @@ var _covers_upgrades := false
 
 @onready var _arena: Arena = get_parent()
 @onready var _menu: VBoxContainer = $Menu
+@onready var _upgrades: VBoxContainer = $Upgrades
 
 
 func _input(event: InputEvent) -> void:
@@ -41,6 +42,15 @@ func open() -> void:
 	show()
 	_wave_chosen = _arena.wave_number
 	_fill_menu()
+	_list_upgrades()
+	if not _arena.player.changed.is_connected(_list_upgrades):
+		_arena.player.changed.connect(_list_upgrades)
+
+
+## Shows it again after screenshot mode has covered it.
+func resume() -> void:
+	show()
+	_menu.get_node("screenshot").grab_focus()
 
 
 func close() -> void:
@@ -73,6 +83,7 @@ func _fill_menu() -> void:
 		_wave_chosen = _arena.wave_number
 		_fill_menu()
 		_menu.get_node("wizard_mode").grab_focus())
+	_add_button("Screenshot mode (C or Y)", _arena.get_node("ScreenshotMode").open).name = "screenshot"
 	_add_button("Leave (Tab or View)", _arena.leave)
 
 
@@ -100,6 +111,36 @@ func _add_wizard_entries() -> void:
 	for option in DebugOptions.LABELS:
 		_add_switch(option, DebugOptions.LABELS[option], values.get(option),
 				func(on: bool) -> void: values.set(option, on))
+
+
+## The upgrades you have and what each does, down the left side.
+func _list_upgrades() -> void:
+	if not visible:
+		return
+	for child in _upgrades.get_children():
+		_upgrades.remove_child(child)
+		child.queue_free()
+	for item in _arena.player.different_items():
+		var count := _arena.player.count_of(item.id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		row.add_child(Icon.create(item.id, 36))
+		var words := VBoxContainer.new()
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_theme_constant_override("separation", -2)
+		words.add_child(_note(item.title + (" x%d" % count if count > 1 else ""), 20, Color("ffcc80")))
+		words.add_child(_note(item.text, 16, Color(0.78, 0.81, 0.84)))
+		row.add_child(words)
+		_upgrades.add_child(row)
+
+
+func _note(text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
 
 
 func _add_switch(id: String, text: String, on: bool, action: Callable) -> void:

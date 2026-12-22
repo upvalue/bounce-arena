@@ -170,7 +170,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	_update_stats()
 	if not Input.is_action_just_pressed("restart"):
 		return
 	# Start is both pause and restart. It only restarts once the game is over.
@@ -530,7 +529,7 @@ func _on_wave_cleared() -> void:
 	for bomb: Bomb in get_tree().get_nodes_in_group("bombs"):
 		bomb.fizzle()
 	if wave_number == Waves.ALL.size():
-		_finish("You won\n\n%d kills in %s" % [kills, _clock()])
+		_finish("You won\n\n%d kills in %s" % [kills, clock()])
 		return
 	stage = Stage.CHOOSE
 	# The first wave unlocks an ability. Someone who started later gets the choice after their first.
@@ -575,7 +574,7 @@ func lose() -> void:
 		_finish("You died")
 	else:
 		_finish("You died on wave %d of %d\n\n%d kills in %s" % [
-				wave_number, Waves.ALL.size(), kills, _clock()])
+				wave_number, Waves.ALL.size(), kills, clock()])
 
 
 func _finish(message: String) -> void:
@@ -583,30 +582,6 @@ func _finish(message: String) -> void:
 	show_message("%s\n\nR or Start: play again\nTab or View: leave" % message)
 
 
-func _clock() -> String:
+## How long the run has taken.
+func clock() -> String:
 	return "%d:%02d" % [floori(run_time / 60.0), int(run_time) % 60]
-
-
-func _update_stats() -> void:
-	var lines := PackedStringArray()
-	if stage == Stage.PRACTICE:
-		lines.append("Practice")
-	else:
-		lines.append("Wave %d of %d" % [wave_number, Waves.ALL.size()])
-	lines.append(_clock())
-	lines.append("Health: %d / %d" % [player.health, player.max_health])
-	if player.armor > 0:
-		lines.append("Armor: %d" % player.armor)
-	lines.append("")
-	var listed: Dictionary[String, bool] = {}
-	for item in player.items:
-		if not listed.has(item.id):
-			listed[item.id] = true
-			var count := player.count_of(item.id)
-			lines.append(item.title + (" x%d" % count if count > 1 else ""))
-	var bosses := enemies().filter(func(enemy: Enemy) -> bool: return enemy.boss)
-	$HUD/BossBar.visible = not bosses.is_empty()
-	if not bosses.is_empty():
-		$HUD/BossBar.max_value = bosses[0].full_health
-		$HUD/BossBar.value = bosses[0].health
-	$HUD/Stats.text = "\n".join(lines)

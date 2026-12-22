@@ -40,6 +40,8 @@ func _run() -> void:
 	await _test_whole_game()
 	await _test_dying()
 	await _test_pausing()
+	await _test_screenshot_mode()
+	await _test_display()
 	await _test_wizard_mode()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
@@ -753,6 +755,48 @@ func _test_pausing() -> void:
 	await _steps(3)
 	await _press_start()
 	_check(not paused and current_scene.player.is_alive(), "Start restarts after dying")
+
+
+func _test_screenshot_mode() -> void:
+	var arena := await _practice()
+	var menu: CanvasLayer = arena.get_node("PauseScreen")
+	var hud: CanvasLayer = arena.get_node("HUD")
+	await _press_key(KEY_C)
+	_check(paused and not menu.visible and hud.visible, "C freezes the game without a menu")
+	await _press_key(KEY_C)
+	_check(paused and not hud.visible, "C again hides the display")
+	await _press_key(KEY_ESCAPE)
+	await _steps(5)
+	_check(not paused and not menu.visible and hud.visible, "Esc goes back to playing")
+	await _press_start()
+	menu.get_node("Menu/screenshot").pressed.emit()
+	_check(paused and not menu.visible, "it opens from the pause screen")
+	await _press_button(JOY_BUTTON_B)
+	_check(paused and menu.visible, "and goes back there")
+	await _press_start()
+	var choices: Array[Item] = [Item.create("rubber")]
+	arena.upgrades.open("Choose", choices, arena.player)
+	await _press_button(JOY_BUTTON_Y)
+	_check(paused and not arena.upgrades.visible, "it hides the upgrade menu")
+	await _press_start()
+	_check(paused and arena.upgrades.visible and not menu.visible, "which comes back afterwards")
+	paused = false
+	arena = await _practice()
+	arena.lose()
+	await _press_button(JOY_BUTTON_Y)
+	await _press_start()
+	await _steps(5)
+	_check(current_scene == arena and not paused, "leaving it after a run doesn't restart")
+
+
+func _test_display() -> void:
+	for id in Items.ALL:
+		_check(ResourceLoader.exists(Icon.FILE % id), "%s has a picture" % id)
+	var arena := await _practice("standard", ["rubber", "rubber", "slug"])
+	await _steps(2)
+	_check(arena.get_node("HUD/Row/Upgrades").get_child_count() == 2, "each kind of upgrade is shown once")
+	var changes := arena.player.gun.changes_to(arena.player.gun_with(Item.create("rubber")))
+	_check(changes == PackedStringArray(["Bounces: 9 (now 7)"]), "a card says what will change")
 
 
 func _test_wizard_mode() -> void:

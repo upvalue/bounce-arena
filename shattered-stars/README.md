@@ -24,6 +24,7 @@ You fight waves of enemies in one square arena. After each wave you choose one o
 | Ability   | Right click or E    | Left trigger or left bumper   |
 | Pause     | Esc or P            | Start / Menu                  |
 | Restart   | R, once it is over  | Start / Menu, once it is over |
+| Screenshot | C (again to hide the top row too); Esc goes back | Y; B or Start goes back |
 | Leave     | Tab, when paused or over | Back / View, when paused or over |
 | Menus     | Mouse, or arrows and Enter; Esc goes back | D-pad or left stick, A; B goes back |
 
@@ -58,7 +59,7 @@ The game is described by three lists, each with its settings explained at the to
 | File | What it holds |
 |---|---|
 | `content/waves.gd` | Every wave in order: which enemies, how many, when and where |
-| `content/items.gd` | Every item you can pick up, and the abilities |
+| `content/items.gd` | Every item you can pick up, and the abilities. Each needs a picture too; see Layout |
 | `content/characters.gd` | Starting guns, health and items |
 
 - **A new enemy** is a scene in `scenes/enemies/` with a script that extends `scripts/enemy.gd`. Waves use its file name.
@@ -74,6 +75,8 @@ The game is described by three lists, each with its settings explained at the to
 - `scripts/`: game code
 - `tests/`: automated checks
 - `assets/`: graphics. `models/characters/` and `textures/` are used by the game, and `ui/` has the title picture and the mouse pointer used in rooms
+
+The row along the top is `scripts/hud.gd`. An item's picture is `assets/ui/icons/<item>.svg`, on a 64 x 64 square in pale grey, with purple for gun items, green for health and orange for abilities. After adding one, turn on mipmaps and set the SVG scale to 2 in its import settings, or it looks rough when small.
 
 The player and enemy scenes keep their model under a node named `Visual`, so another can be swapped in there. Models should face -Z with their base at y = 0. `scripts/character_visual.gd` on that node does the walking and recoil, and the player falling over; it finds the joints by name and leaves a model without them still. Killed enemies break into pieces of their own model, which `scripts/wreckage.gd` does for any model; turn off `breaks_apart` on an enemy that should die another way. The plain arena's surfaces and corner lights are set at the top of `scripts/walls.gd`. All bullets, with their muzzle flashes, sparks and hits, are drawn together by `scripts/bullets.gd` and `assets/effects/shots.gdshader`. `scripts/warm_up.gd` draws the enemies, items and bullets once behind a black screen, so their shaders aren't compiled mid-fight. It covers the enemies in every wave; anything else that appears later needs adding to `_scenes_to_warm_up()`.
 
