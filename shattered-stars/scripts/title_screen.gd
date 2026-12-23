@@ -5,6 +5,10 @@ const PICTURE_SIZE := Vector2(1280, 800)
 ## Where the menu goes and how big its text is, when the picture is shown at PICTURE_SIZE.
 const MENU_AT := Vector2(56, 250)
 const FONT_SIZE := 30
+## Wizard mode adds entries, so the menu is smaller to leave room for how to play.
+const WIZARD_MENU_AT := Vector2(56, 208)
+const WIZARD_FONT_SIZE := 22
+const HOW_TO_PLAY_AT := Vector2(76, 472)
 ## The music's credit, which its licence requires. It goes at the bottom, in line with the menu.
 const CREDIT := "Music: Resistor Anthems by Eric Skiff (CC BY 4.0)"
 const CREDIT_AT := Vector2(56, 742)
@@ -14,6 +18,7 @@ const CREDITS := "res://scenes/credits.tscn"
 @onready var _picture: TextureRect = $Picture
 @onready var _menu: VBoxContainer = $Menu
 @onready var _credit: Button = $Credit
+@onready var _how_to_play: HowToPlay = $HowToPlay
 
 
 func _ready() -> void:
@@ -64,8 +69,10 @@ func _fit() -> void:
 	var zoom := size.y / PICTURE_SIZE.y
 	_picture.size = PICTURE_SIZE * zoom
 	_picture.position = Vector2(maxf(size.x - _picture.size.x, 0.0), 0.0)
-	theme.default_font_size = roundi(FONT_SIZE * zoom)
-	_menu.position = _picture.position + MENU_AT * zoom
+	theme.default_font_size = roundi((WIZARD_FONT_SIZE if DebugOptions.wizard_allowed else FONT_SIZE) * zoom)
+	_menu.position = _picture.position + (WIZARD_MENU_AT if DebugOptions.wizard_allowed else MENU_AT) * zoom
+	_how_to_play.fit(zoom)
+	_how_to_play.position = _picture.position + HOW_TO_PLAY_AT * zoom
 	_credit.add_theme_font_size_override("font_size", roundi(CREDIT_FONT_SIZE * zoom))
 	_credit.reset_size()
 	_credit.position = _picture.position + CREDIT_AT * zoom

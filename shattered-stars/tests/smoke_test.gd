@@ -19,6 +19,7 @@ func _run() -> void:
 	await _test_as_released()
 	DebugOptions.wizard_allowed = true
 	await _test_title_screen()
+	await _test_how_to_play()
 	await _test_playtest_menu()
 	await _test_launch_options()
 	_test_content()
@@ -121,6 +122,9 @@ func _test_title_screen() -> void:
 		var credit: Button = title.get_node("Credit")
 		_check(Rect2(Vector2.ZERO, title.size).encloses(credit.get_rect()) and not credit.get_rect().intersects(menu.get_rect()),
 				"the music's credit fits a window of %s" % window)
+		var help: Control = title.get_node("HowToPlay")
+		_check(Rect2(Vector2.ZERO, title.size).encloses(help.get_rect()) and not help.get_rect().intersects(menu.get_rect())
+				and not help.get_rect().intersects(credit.get_rect()), "how to play fits a window of %s" % window)
 		credit.pressed.emit()
 		await _steps(3)
 		_check(current_scene.name == "Credits", "and opens the credits")
@@ -151,6 +155,23 @@ func _test_title_screen() -> void:
 		Input.parse_input_event(click)
 		await _steps(3)
 	_check(current_scene.name == "Playtest", "clicking an entry opens it")
+
+
+func _test_how_to_play() -> void:
+	var title := await _open(TITLE)
+	var help: HowToPlay = title.get_node("HowToPlay")
+	await _press_button(JOY_BUTTON_DPAD_UP)
+	_check(help.using_gamepad and help._keys[2].text == "Right trigger", "how to play is for a gamepad once one is used")
+	await _press_key(KEY_DOWN)
+	_check(not help.using_gamepad and help._keys[2].text == "Left click", "and for the keyboard once that is")
+	var used := {"shoot": [MOUSE_BUTTON_LEFT, JOY_AXIS_TRIGGER_RIGHT], "ability": [MOUSE_BUTTON_RIGHT, JOY_AXIS_TRIGGER_LEFT]}
+	for action: String in used:
+		var events := InputMap.action_get_events(action)
+		_check(events.any(func(event: InputEvent) -> bool:
+				return event is InputEventMouseButton and event.button_index == used[action][0])
+				and events.any(func(event: InputEvent) -> bool:
+				return event is InputEventJoypadMotion and event.axis == used[action][1]),
+				"what it says for %s is right" % action)
 
 
 func _test_playtest_menu() -> void:
