@@ -68,6 +68,9 @@ func _test_title_screen() -> void:
 				"%s opens from the title" % choices.keys()[index])
 	await _press_button(JOY_BUTTON_B)
 	_check(current_scene.name == "TitleScreen", "B goes from the playtest menu to the title")
+	await _open("res://scenes/credits.tscn")
+	await _press_button(JOY_BUTTON_B)
+	_check(current_scene.name == "TitleScreen", "and from the credits")
 	await _open(PLAYTEST)
 	await _press_key(KEY_ESCAPE)
 	_check(current_scene.name == "TitleScreen", "so does Esc")
@@ -1147,6 +1150,24 @@ func _test_sounds() -> void:
 	arena.get_node("PauseScreen/Menu/mute").button_pressed = false
 	_check(not AudioServer.is_bus_mute(0), "and unmutes")
 	Sounds.set_volume(before)
+
+	var music: Music = root.get_node("MusicPlayer")
+	var player := music._player
+	_check(player.playing and not player.stream_paused, "music plays, even while paused")
+	before = Music.volume
+	var level := player.volume_db
+	arena.get_node("PauseScreen/Menu/music").grab_focus()
+	await _press_button(JOY_BUTTON_DPAD_LEFT)
+	_check(is_equal_approx(Music.volume, before - 0.1) and player.volume_db < level,
+			"the pause screen changes the music's volume")
+	Music.set_volume(0.0)
+	_check(player.stream_paused, "the music can be turned off")
+	Music.set_volume(before)
+	for i in Music.ALL.size():
+		var song := music._song
+		player.finished.emit()
+		_check(player.playing and music._song == (song + 1) % Music.ALL.size(), "another song follows %s" % Music.ALL[song].title)
+		_check(not player.stream.loop, "%s doesn't repeat" % Music.ALL[music._song].title)
 	await _press_start()
 
 

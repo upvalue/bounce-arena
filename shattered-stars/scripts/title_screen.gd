@@ -17,6 +17,7 @@ func _ready() -> void:
 	wizard.pressed.connect(func() -> void:
 		DebugOptions.set_wizard_mode(not DebugOptions.wizard_mode)
 		wizard.text = _wizard_label())
+	_add_button("Credits", _open.bind("res://scenes/credits.tscn"))
 	if not OS.has_feature("web"):
 		_add_button("Quit", get_tree().quit)
 	resized.connect(_fit)

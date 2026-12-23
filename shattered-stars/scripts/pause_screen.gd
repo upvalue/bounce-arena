@@ -79,6 +79,7 @@ func _fill_menu() -> void:
 	if DebugOptions.wizard_mode:
 		_add_wizard_entries()
 	_add_volume()
+	_add_music()
 	_add_switch("mute", "Mute", Sounds.muted, Sounds.set_muted)
 	_add_switch("wizard_mode", "Wizard mode", DebugOptions.wizard_mode, func(on: bool) -> void:
 		DebugOptions.set_wizard_mode(on)
@@ -123,6 +124,15 @@ func _add_volume() -> void:
 			Sounds.set_volume(wrapi(tenths, 1, 11) / 10.0)
 			Sounds.play("player_shot")
 		return "Volume: %d%%" % roundi(Sounds.volume * 100.0))).name = "volume"
+
+
+## The music's own volume, on top of the one for everything.
+func _add_music() -> void:
+	_add(ChoiceButton.create(func(by: int) -> String:
+		if by != 0:
+			Music.set_volume(wrapi(roundi(Music.volume * 10.0) + by, 0, 11) / 10.0)
+		return "Music: %s" % ("off" if Music.volume == 0.0 else "%d%%" % roundi(Music.volume * 100.0))
+		)).name = "music"
 
 
 ## The upgrades you have and what each does, down the left side.

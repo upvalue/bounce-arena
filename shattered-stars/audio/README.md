@@ -17,6 +17,12 @@ Effects are mono 16-bit WAV at 44.1 kHz. The ambient loop is stereo OGG. A short
 
 `ambient/ambient_station.ogg` is a 24-second station hum with a few distant clanks.
 
+## Music
+
+`music/` has six chiptune songs by Eric Skiff, which **must be credited**: see `CREDITS.md`. `scripts/music.gd` plays them one after another, starting with a random one, from the title screen on. They are kept about 8 dB quieter than an enemy's warning. **Music** on the pause screen turns them up, down or off, and the main volume and mute cover them too.
+
+**To add a song:** put an OGG in `music/`, then add it to `ALL` in `scripts/music.gd`, and its credit to `CREDITS.md` and `scripts/credits.gd`. In the browser music is streamed, unlike the effects, so `project.godot` gives it a longer buffer there (`output_latency.web`).
+
 ## In the game
 
 `scripts/sounds.gd` plays everything. From any script: `Sounds.play("enemy_warn")`. A second number changes the pitch: `Sounds.play("bomb_blast", 0.8)` is deeper.
