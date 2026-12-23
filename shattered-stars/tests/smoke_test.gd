@@ -29,6 +29,8 @@ func _run() -> void:
 	await _test_lobbing()
 	await _test_calling_in()
 	await _test_turret()
+	await _test_raiders()
+	await _test_broadside()
 	await _test_walking_round_cover()
 	await _test_robots()
 	await _test_breaking_apart()
@@ -351,6 +353,67 @@ func _test_turret() -> void:
 	turret.take_damage(99)
 	await _steps(5)
 	_check(not is_instance_valid(turret) and arena.kills == 1, "turret can be destroyed")
+
+
+func _test_raiders() -> void:
+	for type in ["gunhand", "scatter", "shieldbearer", "longshot", "lobber", "spinner"]:
+		var arena := await _practice()
+		arena.player.global_position = Vector3(0, 0, 3)
+		var raider: Enemy = arena.add_enemy(load("res://scenes/enemies/%s.tscn" % type), Vector3(0, 0, -5))
+		var most := 0
+		for i in 60 * 20:
+			await _steps(1)
+			most = maxi(most, arena.bullets.live.size())
+			if arena.player.health < 10 and most > 0:
+				break
+		_check(arena.player.health < 10 and raider.is_alive(), "%s hurts the player" % type)
+		raider.take_damage(raider.health)
+		await _steps(2)
+		_check(get_nodes_in_group("warning").is_empty(), "and stops when killed")
+
+	var arena := await _practice()
+	arena.player.global_position = Vector3(9, 0, 9)
+	var bearer: Enemy = arena.add_enemy(load("res://scenes/enemies/shieldbearer.tscn"), Vector3.ZERO)
+	bearer.set_physics_process(false)
+	await _steps(3)
+	_shoot_from(arena, Vector3(0, 0, -6), Vector3.BACK)
+	await _steps(25)
+	_check(bearer.health == bearer.full_health, "a shieldbearer is safe from the front")
+	arena.bullets.live.clear()
+	_shoot_from(arena, Vector3(0, 0, 6), Vector3.FORWARD)
+	await _steps(25)
+	_check(bearer.health == bearer.full_health - 1, "but not from behind")
+
+
+func _test_broadside() -> void:
+	var arena := await _start(10)
+	arena.player.health = 100000
+	while arena.enemies().is_empty():
+		await _steps(1)
+	var boss: Broadside = arena.enemies()[0]
+	for wanted in Broadside.Stage.values():
+		if wanted > 0:
+			boss.health = floori(boss.full_health * [1.0, 0.6, 0.25][wanted])
+		var most := 0
+		var from := boss.global_position
+		for i in 60 * 10:
+			await _steps(1)
+			most = maxi(most, arena.bullets.live.size())
+		_check(boss.stage == wanted and most > 10, "the Broadside fires in stage %d" % (wanted + 1))
+		_check(boss.global_position.distance_to(from) > 0.5 or boss.velocity.length() > 0.5, "and keeps driving")
+	_check(boss.get_node("Visual").find_child("Captain", true, false) == null, "the captain is thrown off")
+	for i in 60 * 90:
+		await _steps(1)
+		if arena.cover().size() < 4:
+			break
+	_check(arena.cover().size() < 4, "it flattens cover")
+
+	# However hard it is hit, it lasts a while.
+	boss.health = boss.full_health
+	for i in 600:
+		boss.take_bullet(20, boss.global_position - boss.global_basis.z)
+		await _steps(1)
+	_check(boss.health < boss.full_health and boss.is_alive(), "a very strong gun can't end it at once")
 
 
 func _test_walking_round_cover() -> void:

@@ -379,6 +379,7 @@ func _end(bullet: Bullet, normal := Vector3.ZERO) -> void:
 		_explode(bullet)
 	if bullet.bursts == 0:
 		return
+	Sounds.play("bomb_blast", 1.3)
 	_add_effect(Card.HIT, bullet.position, bullet.direction, ENEMY_COLOR, 2.2, 0.3)
 	_add_sparks(12, bullet.position, bullet.direction, PI, 11.0, ENEMY_COLOR, 1.2)
 	var shot := EnemyShot.new()

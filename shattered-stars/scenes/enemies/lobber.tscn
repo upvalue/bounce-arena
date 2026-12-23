@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/lobber/lobber.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+[ext_resource type="Script" path="res://scripts/lobber.gd" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/lobbed_shell.tscn" id="shell"]
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("shot_script")
+shape = 1
+speed = 5.5
+bounces = 0
+reach = 8.0
+
+[node name="Lobber" instance=ExtResource("base")]
+script = ExtResource("script")
+breaks_apart = true
+speed = 2.5
+health = 7
+preferred_distance = 9.5
+fire_interval = 3.0
+windup = 0.35
+shot = SubResource("shot")
+brings = Array[PackedScene]([ExtResource("shell")])
+
+[node name="Visual" parent="." index="1"]
+model = ExtResource("model")
+muzzle = Vector3(0, 0, 0)
+flash_color = Color(1, 0.7, 0.35, 1)

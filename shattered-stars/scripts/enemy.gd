@@ -9,6 +9,10 @@ const SIDESTEP := 2.5
 ## Only this many can be about to shoot at the same moment, so there is always time to read them.
 const MOST_WARNING := 4
 
+## For `tough_above`: how many seconds of damage it looks at, and how strongly it cuts it, 0 to 1.
+const TOUGH_OVER := 2.0
+const TOUGHNESS := 0.6
+
 @export var speed := 3.5
 @export var health := 3
 ## How close a bullet must pass to hit.
@@ -17,6 +21,9 @@ const MOST_WARNING := 4
 @export var hit_pulse := 1.25
 ## Killing a boss ends the wave, and it has a health bar.
 @export var boss := false
+## For a boss: damage faster than this many a second counts for less and less, so that the strongest
+## guns still win sooner but not at once. 0 for no such limit.
+@export var tough_above := 0.0
 ## Breaks into pieces when killed; see scripts/wreckage.gd. Turn it off for one that dies another way.
 @export var breaks_apart := true
 ## Other scenes this one lets loose, such as helpers or lobbed shells, so they can be drawn once
@@ -33,6 +40,10 @@ var shields: Array[RID] = []
 ## Which way the last bullet pushed it, so its pieces fly that way.
 var _push := Vector3.ZERO
 
+## Damage a second lately, and the part of a point still owed. See `tough_above`.
+var _damage_rate := 0.0
+var _damage_owed := 0.0
+
 var _stuck_for := 0.0
 var _sidestep_left := 0.0
 var _side := 1.0 if randf() < 0.5 else -1.0
@@ -45,6 +56,7 @@ func _enter_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_alive():
 		return # killed this frame, and about to be removed
+	_damage_rate *= exp(-delta / TOUGH_OVER)
 	if start_delay > 0.0:
 		start_delay -= delta
 		return
@@ -70,6 +82,17 @@ func take_damage(amount: int) -> void:
 		return
 	Sounds.play("enemy_hit", _pitch())
 	_pulse(hit_pulse, 0.12)
+
+
+## Works out how much of some damage counts, for an enemy that is `tough_above` some rate.
+func _toughen(amount: int) -> int:
+	if tough_above <= 0.0:
+		return amount
+	_damage_rate += amount / TOUGH_OVER
+	_damage_owed += amount * minf(pow(tough_above / _damage_rate, TOUGHNESS), 1.0)
+	var counts := floori(_damage_owed)
+	_damage_owed -= counts
+	return counts
 
 
 ## A bullet hit at this spot.

@@ -1,6 +1,7 @@
 class_name Waves
 ## The whole game, in order. Clearing the last wave wins.
-## Waves 1 to 5 are the robots, from design/robots.md.
+## Waves 1 to 5 are the robots, from design/robots.md. Waves 6 to 10 are the raiders, from
+## art/raiders/ENEMIES.md, with a few robots mixed in.
 ##
 ## Each wave:
 ##   title     shown as it starts
@@ -59,6 +60,47 @@ const ALL: Array[Dictionary] = [
 	{"title": "The Hauler", "seconds": 120, "enemies": [
 		{"type": "hauler", "from": "boss"},
 	]},
+
+	{"title": "Boarding party", "seconds": 35, "faction": "raiders", "hurry": 5, "most": 32, "enemies": [
+		{"type": "gunhand", "count": 6, "from": "edge"},
+		{"type": "mite", "count": 12, "after": 7.0, "every": 0.1, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 12.0, "every": 0.2, "from": "edge"},
+		{"type": "gunhand", "count": 8, "after": 20.0, "every": 0.2, "from": "edge"},
+	]},
+	{"title": "Close quarters", "seconds": 40, "hurry": 5, "most": 32, "enemies": [
+		{"type": "gunhand", "count": 6, "from": "edge"},
+		{"type": "scatter", "count": 4, "after": 3.0, "from": "edge"},
+		{"type": "scrubber", "count": 12, "after": 9.0, "every": 0.2, "from": "edge"},
+		{"type": "scatter", "count": 4, "after": 12.0, "from": "edge"},
+		{"type": "gunhand", "count": 7, "after": 18.0, "every": 0.2, "from": "edge"},
+		{"type": "scatter", "count": 6, "after": 24.0, "every": 0.2, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "Shield wall", "seconds": 45, "hurry": 5, "most": 32, "enemies": [
+		{"type": "shieldbearer", "count": 3, "from": "edge"},
+		{"type": "gunhand", "count": 5, "after": 1.0, "from": "edge"},
+		{"type": "lobber", "count": 2, "after": 7.0, "from": "edge"},
+		{"type": "walking_bomb", "count": 6, "after": 11.0, "from": "edge"},
+		{"type": "gunhand", "count": 5, "after": 14.0, "from": "edge"},
+		{"type": "shieldbearer", "count": 4, "after": 20.0, "from": "edge"},
+		{"type": "lobber", "count": 2, "after": 21.0, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 23.0, "every": 0.2, "from": "edge"},
+	], "drops": ["plating"]},
+	{"title": "Crossfire", "seconds": 50, "hurry": 6, "most": 32, "enemies": [
+		{"type": "gunhand", "count": 6, "from": "edge"},
+		{"type": "longshot", "count": 1, "after": 2.0, "from": "edge"},
+		{"type": "scatter", "count": 5, "after": 7.0, "from": "edge"},
+		{"type": "shieldbearer", "count": 3, "after": 8.0, "from": "edge"},
+		{"type": "spinner", "count": 1, "after": 14.0, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 15.0, "from": "edge"},
+		{"type": "longshot", "count": 2, "after": 22.0, "from": "edge"},
+		{"type": "scatter", "count": 6, "after": 23.0, "from": "edge"},
+		{"type": "spinner", "count": 1, "after": 30.0, "from": "edge"},
+		{"type": "shieldbearer", "count": 3, "after": 30.0, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 31.0, "every": 0.2, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "The Broadside", "seconds": 120, "enemies": [
+		{"type": "broadside", "from": "boss"},
+	], "drops": ["medkit", "medkit"]},
 ]
 
 

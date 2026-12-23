@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/broadside.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/broadside/broadside.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/gunhand.tscn" id="gunhand"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shieldbearer.tscn" id="shieldbearer"]
+
+[sub_resource type="Resource" id="ring"]
+script = ExtResource("shot_script")
+speed = 6.5
+count = 3
+spread = 18.0
+
+[sub_resource type="Resource" id="spiral"]
+script = ExtResource("shot_script")
+speed = 6.5
+bounces = 0
+
+[sub_resource type="Resource" id="shell"]
+script = ExtResource("shot_script")
+shape = 3
+damage = 2
+speed = 8.0
+bounces = 0
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 1.8
+height = 1.6
+
+[node name="Broadside" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("script")
+ring_shot = SubResource("ring")
+spiral_shot = SubResource("spiral")
+shell = SubResource("shell")
+speed = 1.5
+health = 1500
+tough_above = 12.0
+hit_radius = 1.85
+hit_pulse = 1.03
+boss = true
+brings = Array[PackedScene]([ExtResource("gunhand"), ExtResource("shieldbearer")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
