@@ -260,6 +260,8 @@ func _fire(angle: float, bonus: int) -> void:
 	bullet.homing = deg_to_rad(gun.homing)
 	bullet.size = gun.size * (1.5 if bonus > 0 else 1.0)
 	bullet.cutting = gun.cutting
+	if gun.cutting > 0.0:
+		bullet.size *= gun.blade_size
 	bullet.blast = gun.blast
 	bullet.shrapnel = gun.shrapnel
 	bullet.pinball = gun.pinball > 0

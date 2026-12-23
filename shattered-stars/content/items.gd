@@ -47,7 +47,7 @@ const ALL: Dictionary[String, Dictionary] = {
 		"add": {"bullets_per_shot": 4, "spread_degrees": 36.0, "fire_interval": 0.2},
 		"projectile": true, "most": 2},
 	"saw": {"title": "Saw", "text": "Slow blades that cut through every enemy in their way",
-		"add": {"cutting": 4.0, "fire_interval": 0.18}, "times": {"bullet_speed": 0.65},
+		"add": {"cutting": 5.0, "fire_interval": 0.12}, "times": {"bullet_speed": 0.65},
 		"projectile": true, "most": 2},
 	"shell": {"title": "Shell", "text": "Heavy shots that explode. Yellow blasts can hurt you",
 		"add": {"damage": 2, "blast": 1.8, "fire_interval": 0.18}, "times": {"size": 1.4, "bullet_speed": 0.85},

@@ -39,6 +39,8 @@ var homing := 0.0
 var size := 1.0
 ## Above 0, bullets pass through every enemy, hitting this many times a second on the way.
 var cutting := 0.0
+## How wide those are, on top of `size`. A second Saw leaves this alone.
+var blade_size := 0.73
 ## Above 0, bullets explode where they end, hurting everything within this many metres.
 var blast := 0.0
 ## Small bullets thrown out when a bounced bullet kills.
