@@ -42,6 +42,7 @@ const FRAGMENT_REACH := 7.0
 ## The smaller bullets thrown out by the Shrapnel upgrade.
 const SHRAPNEL_SPEED := 13.0
 const SHRAPNEL_TIME := 0.6
+const SHRAPNEL_DAMAGE := 2
 ## A dangerous bullet passing this close to the player without hitting is a near miss.
 const NEAR_MISS := 1.1
 ## Bullets that speed up as they bounce stop at this.
@@ -64,7 +65,9 @@ const CROWD := 250.0
 @export var max_bounces := 3
 @export var lifetime := 5.0
 ## The most of the player's own bullets that can be dangerous at once. Past this the oldest fizzle out.
-@export var most_armed := 30
+@export var most_armed := 12
+## Once dangerous, the player's bullets last this many seconds for each bounce the gun allows.
+@export var armed_time := 1.1
 ## Speed is multiplied by this at each bounce.
 @export_range(0.1, 1.0) var bounce_speed := 0.85
 
@@ -99,6 +102,8 @@ class Bullet:
 	var blast := 0.0
 	var shrapnel := 0
 	var pinball := false
+	## Stays blue, and never hurts the player, even after a bounce.
+	var safe := false
 	## Until it can hit the same enemies again, when it is cutting.
 	var cut_in := 0.0
 	## The enemy it last bounced off, which it can't hit again until its next bounce.
@@ -237,7 +242,7 @@ func _physics_process(delta: float) -> void:
 			live.pop_back()
 			continue
 		for player: Player in watching:
-			if live[i].bounces > 0 or not live[i].from_player:
+			if not live[i].from_player or (live[i].bounces > 0 and not live[i].safe):
 				_watch_for_miss(live[i], player)
 	_limit_armed()
 
@@ -418,7 +423,7 @@ func _square(at: Vector3) -> Vector2i:
 
 ## Fizzled shells don't explode, since nothing warned of it.
 func _limit_armed() -> void:
-	var armed := live.filter(func(bullet: Bullet) -> bool: return bullet.from_player and bullet.bounces > 0)
+	var armed := live.filter(func(bullet: Bullet) -> bool: return bullet.from_player and bullet.bounces > 0 and not bullet.safe)
 	if armed.size() <= most_armed:
 		return
 	armed.sort_custom(func(a: Bullet, b: Bullet) -> bool: return a.time_left < b.time_left)
@@ -501,6 +506,8 @@ func _bounce(bullet: Bullet, normal: Vector3, off: Node3D = null) -> void:
 	_show_bounce(bullet, normal)
 	bullet.gone = 0.0
 	bullet.nearing = false
+	if bullet.from_player and bullet.bounces == 1:
+		bullet.time_left = minf(bullet.time_left, armed_time * bullet.bounces_allowed)
 	bullet.direction = bullet.direction.bounce(normal)
 	bullet.speed *= bounce_speed + bullet.bounce_boost
 	if bullet.bounce_boost > 0.0:
@@ -541,7 +548,7 @@ func _strike(bullet: Bullet, target: Node3D, at: Vector3) -> void:
 		_throw_shrapnel(bullet, target.global_position)
 
 
-## The fragments count as bounced, so they can hurt the player and set each other off.
+## The fragments count as bounced, so they can set each other off, but they never hurt the player.
 func _throw_shrapnel(bullet: Bullet, at: Vector3) -> void:
 	var turned := randf() * TAU
 	for i in bullet.shrapnel:
@@ -552,9 +559,10 @@ func _throw_shrapnel(bullet: Bullet, at: Vector3) -> void:
 		piece.previous = piece.position
 		piece.direction = Vector3.FORWARD.rotated(Vector3.UP, turned + TAU * i / bullet.shrapnel)
 		piece.speed = SHRAPNEL_SPEED
-		piece.damage = 1
+		piece.damage = SHRAPNEL_DAMAGE
 		piece.bounces = 1
-		piece.bounces_allowed = 2
+		piece.bounces_allowed = 1
+		piece.safe = true
 		piece.time_left = SHRAPNEL_TIME
 		piece.shooter_id = bullet.shooter_id
 		piece.from_player = true
@@ -596,7 +604,8 @@ func _home_in(bullet: Bullet, delta: float, targets: Array[Node]) -> void:
 		bullet.direction = bullet.direction.rotated(Vector3.UP, clampf(turn, -most, most))
 
 
-## Adds copies fanned out on both sides of a bullet that has just bounced.
+## Adds copies fanned out on both sides of a bullet that has just bounced. They stop at the next
+## wall, and never hurt the player.
 func _split(bullet: Bullet, normal: Vector3) -> void:
 	var extra := bullet.splits
 	bullet.splits = 0
@@ -605,6 +614,8 @@ func _split(bullet: Bullet, normal: Vector3) -> void:
 			return
 		var other := bullet.copy()
 		other.seed = randf()
+		other.safe = true
+		other.bounces_allowed = other.bounces
 		@warning_ignore("integer_division")
 		var angle := SPLIT_ANGLE * (i / 2 + 1) * (1.0 if i % 2 == 0 else -1.0)
 		other.direction = bullet.direction.rotated(Vector3.UP, angle)
@@ -656,6 +667,8 @@ func _bounce_off(bullet: Bullet, target: Node3D, from: Vector3, closest: Vector3
 
 
 func _can_hit_shooter(bullet: Bullet) -> bool:
+	if bullet.safe:
+		return false
 	match self_hit:
 		SelfHit.NEVER:
 			return false

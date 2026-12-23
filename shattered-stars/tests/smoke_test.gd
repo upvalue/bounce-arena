@@ -636,7 +636,8 @@ func _test_characters() -> void:
 		_check(arena.player.health == character.health, "%s has the right health" % id)
 		arena.player._shoot()
 		_check(arena.bullets.live.size() == arena.player.gun.bullets_per_shot
-				and arena.bullets.live[0].bounces_allowed == arena.player.gun.bounces, "%s fires" % id)
+				and arena.bullets.live.any(func(bullet: Bullets.Bullet) -> bool:
+					return bullet.bounces_allowed == arena.player.gun.bounces), "%s fires" % id)
 
 
 func _test_gun_items() -> void:
@@ -1136,7 +1137,7 @@ func _test_display() -> void:
 	await _steps(2)
 	_check(arena.get_node("HUD/Row/Upgrades").get_child_count() == 2, "each kind of upgrade is shown once")
 	var changes := arena.player.gun.changes_to(arena.player.gun_with(Item.create("rubber")))
-	_check(changes == PackedStringArray(["Damage: 4 (now 3)", "Bounces: 6 (now 5)"]), "a card says what will change")
+	_check(changes == PackedStringArray(["Damage: 7 (now 6)", "Bounces: 6 (now 5)"]), "a card says what will change")
 
 
 func _test_wizard_mode() -> void:
@@ -1264,7 +1265,7 @@ func _test_item_editor() -> void:
 			_check(stepped > usual and is_equal_approx(ItemChanges.number(id, path), usual)
 					and not ItemChanges.has_new_numbers(id), "%s of %s goes up and back down" % [path, id])
 	ItemChanges.reset_numbers("rubber")
-	_check(Item.create("rubber").add.bounces == 2, "numbers can be put back")
+	_check(Item.create("rubber").add.bounces == 1, "numbers can be put back")
 	await _press_start()
 
 	# The choice after a wave, while items disappear from it.

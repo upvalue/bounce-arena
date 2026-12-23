@@ -274,19 +274,22 @@ func _shoot() -> void:
 	for i in gun.bullets_per_shot:
 		var across := randf() if gun.bullets_per_shot == 1 else i / float(gun.bullets_per_shot - 1)
 		var angle := deg_to_rad(gun.spread_degrees) * (across - 0.5)
-		_fire(angle, bonus)
+		@warning_ignore("integer_division")
+		_fire(angle, bonus, i == gun.bullets_per_shot / 2)
 	for i in gun.backfire:
-		_fire(PI + BACKFIRE_ANGLE * (i - (gun.backfire - 1) / 2.0), bonus)
+		_fire(PI + BACKFIRE_ANGLE * (i - (gun.backfire - 1) / 2.0), bonus, false)
 	$Visual.attack()
 
 
-## Fires one bullet at this angle from straight ahead, in radians.
-func _fire(angle: float, bonus: int) -> void:
+## Fires one bullet at this angle from straight ahead, in radians. Only the main one of each shot
+## bounces, and so turns dangerous. The others stop at the first wall.
+func _fire(angle: float, bonus: int, main: bool) -> void:
 	var bullets: Bullets = get_tree().get_first_node_in_group("bullets")
 	var bullet := bullets.fire(self, (-global_basis.z).rotated(Vector3.UP, angle),
-			gun.bullet_speed, gun.damage + bonus, gun.bounces)
+			gun.bullet_speed, gun.damage + bonus, gun.bounces if main else 0)
 	if bullet == null:
 		return
+	bullet.safe = not main
 	bullet.bounce_damage = gun.bounce_damage
 	bullet.bounce_boost = gun.bounce_boost
 	bullet.splits = gun.splits
