@@ -11,5 +11,5 @@
 
 [node name="Model" parent="Visual" instance=ExtResource("model")]
 
-[node name="HatchlingBody" parent="Visual/Model" index="0"]
+[node name="HatchlingBody" parent="Visual/Model/Hatchling" index="0"]
 material_override = ExtResource("cloak")

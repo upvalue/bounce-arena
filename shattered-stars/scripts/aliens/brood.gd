@@ -16,6 +16,7 @@ static func add(arena: Arena, scene: PackedScene, at: Vector3, from: Vector3) ->
 
 
 ## Being shoved by the boss must never push one into a wall, or the wave could never end.
+## The arena does this too, but before anyone moves, so one could still end each frame in a wall.
 static func keep_inside(who: Enemy) -> void:
 	var arena := who.get_parent() as Arena
 	if arena != null:
