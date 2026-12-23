@@ -99,7 +99,7 @@ func take_bullet(amount: int, at: Vector3) -> void:
 	_push = global_position - at
 	_push.y = 0.0
 	_push = _push.normalized()
-	take_damage(amount)
+	take_damage(_toughen(amount))
 	_push = Vector3.ZERO
 
 

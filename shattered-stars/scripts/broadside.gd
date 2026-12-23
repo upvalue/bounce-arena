@@ -73,7 +73,7 @@ func take_bullet(amount: int, at: Vector3) -> void:
 	if from_behind:
 		_engine.scale = Vector3.ONE * 1.3
 		create_tween().tween_property(_engine, "scale", Vector3.ONE, 0.15)
-	take_damage(_toughen(amount * ENGINE_DAMAGE if from_behind else amount))
+	super(amount * ENGINE_DAMAGE if from_behind else amount, at)
 
 
 func take_blast(_amount: int) -> void:
