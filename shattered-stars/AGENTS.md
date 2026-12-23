@@ -10,7 +10,7 @@ shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce o
 - **Length:** about 20 minutes, up to 30 for a slow player. Boss fights take about 2 minutes each.
 - **The story isn't told in the game.** The setting is a worldship hijacked by a rogue AI.
 - **Starting at any wave, as any character, must always work**, for quick playtesting. See "Playtesting" in the README.
-- **Wizard mode** is on by default while the game is being made. It lets Phil carry on after dying and change things from the pause screen.
+- **Wizard mode** is off, and hidden, unless the game is started with `--wizard`. Use it for Phil's play tests only. It lets Phil carry on after dying and change things from the pause screen.
 
 This is Phil's framing from 2026-12-22. Where older notes, such as `design/enemies.md`, disagree with it, this wins.
 
@@ -23,7 +23,7 @@ Read `README.md` first for controls, layout and how to add waves, enemies and it
     godot --headless --import                   # once, before the first test run
     godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
 
-Only one game window for Phil at a time. Before opening one, check that no other is running, with `pgrep -af godot`. If one is, leave it alone and wait until Phil has closed it. Always open it with `--paused`, so that it waits for Phil: `godot --path . -- --paused --wave=3`.
+Only one game window for Phil at a time. Before opening one, check that no other is running, with `pgrep -af godot`. If one is, leave it alone and wait until Phil has closed it. Always open it with `--paused`, so that it waits for Phil, and `--wizard`, so that they can change things: `godot --path . -- --paused --wizard --wave=3`.
 
 Run the smoke test after changing scripts, scenes or `content/`. It plays every wave and exits non-zero on failure.
 

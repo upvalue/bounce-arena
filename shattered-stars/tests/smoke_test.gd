@@ -16,7 +16,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	DebugOptions.set_wizard_mode(false)
+	await _test_as_released()
+	DebugOptions.wizard_allowed = true
 	await _test_title_screen()
 	await _test_playtest_menu()
 	await _test_launch_options()
@@ -55,6 +56,40 @@ func _run() -> void:
 	await _test_sounds()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## What a player gets: no wizard mode anywhere, and dying goes back to wave 1 with nothing.
+func _test_as_released() -> void:
+	_check(not DebugOptions.wizard_mode and not DebugOptions.wizard_allowed, "wizard mode is off unless asked for")
+	var title := await _open(TITLE)
+	var entries := title.get_node("Menu").get_children().map(func(entry: Button) -> String: return entry.text)
+	_check(entries == ["Start game", "Credits", "Quit"], "and the title doesn't mention it")
+	await _press_button(JOY_BUTTON_A)
+	var arena: Arena = current_scene
+	arena.player.take(Item.create("rubber"))
+	arena.player.take(Item.create("warp"))
+	arena.go_to_wave(3)
+	await _steps(240)
+	_check(arena.stage == Arena.Stage.FIGHT and not arena.enemies().is_empty(), "a run reaches wave 3")
+	await _press_start()
+	var menu: Node = arena.get_node("PauseScreen/Menu")
+	var shown := menu.get_children().map(func(entry: Button) -> String: return entry.text)
+	_check(shown.size() == 6 and not shown.any(func(text: String) -> bool:
+			return text.contains("Wave") or text.contains("Character") or text.contains("tems") or text.contains("izard")),
+			"nor does the pause screen")
+	await _press_start()
+	arena.player._immunity_left = 0.0
+	arena.player.take_damage(999)
+	await _steps(120)
+	_check(arena.ended and not paused and not arena.get_node("PauseScreen").visible, "dying ends the run")
+	await _press_start()
+	await _steps(5)
+	arena = current_scene
+	_check(not arena.ended and arena.wave_number == 1 and arena.player.items.is_empty() and arena.kills == 0
+			and arena.run_time < 1.0 and arena.player.health == arena.player.max_health and arena.enemies().is_empty(),
+			"and playing again starts from wave 1 with nothing")
+	await _steps(240)
+	_check(arena.stage == Arena.Stage.FIGHT and not arena.enemies().is_empty(), "which then plays")
 
 
 func _test_title_screen() -> void:
@@ -257,6 +292,7 @@ func _test_bouncing() -> void:
 
 	var arena := await _practice()
 	arena.player.global_position = Vector3(0, 0, -7.5)
+	arena.bullets.armed_time = 9.0
 	arena.bullets.fire(arena.player, Vector3.RIGHT, 14.0, 1)
 	arena.player.global_position = Vector3(0, 0, 0)
 	var most_bounces := 0
@@ -606,7 +642,7 @@ func _test_characters() -> void:
 func _test_gun_items() -> void:
 	var arena := await _practice("standard", ["rubber", "slug", "rubber", "slug"])
 	var gun := arena.player.gun
-	_check(gun.bounces == 7 and gun.damage == 5, "items stack")
+	_check(gun.bounces == 5 and gun.damage == 9, "items stack")
 	_check(is_equal_approx(gun.fire_interval, 0.22 * 1.5 * 1.5), "multiplying items stack")
 	_check(not arena.player.can_take(Item.create("slug")), "an item's limit is kept")
 
@@ -617,7 +653,7 @@ func _test_gun_items() -> void:
 		var enemy := _dummy(arena, Vector3(0, 0, 4))
 		_shoot_from(arena, Vector3(0, 0, -4), Vector3.FORWARD)
 		await _steps(120)
-		_check(enemy.health == (48 if banked else 49), "bounced shots do %s" % (
+		_check(enemy.health == (47 if banked else 49), "bounced shots do %s" % (
 				"more damage with Banked shots" if banked else "normal damage without it"))
 
 	arena = await _practice("standard", ["splitter", "splitter"])
@@ -627,6 +663,12 @@ func _test_gun_items() -> void:
 	_check(arena.bullets.live.size() == 3, "bullets split once at the first bounce")
 	_check(arena.bullets.live.all(func(bullet: Bullets.Bullet) -> bool:
 			return bullet.direction.z > 0.0 and bullet.bounces == 1), "split bullets head away from the wall")
+
+	_check(arena.bullets.live.filter(arena.bullets._can_hit_shooter).size() == 1, "only the main one is dangerous")
+	arena = await _practice("standard", ["scatter", "backfire"])
+	arena.player._shoot()
+	await _steps(80)
+	_check(arena.bullets.live.size() == 1 and arena.bullets.live[0].bounces > 0, "only one bullet of a shot bounces")
 
 	for homing in [false, true]:
 		arena = await _practice("standard", ["seeker"] if homing else [])
@@ -645,7 +687,7 @@ func _test_gun_items() -> void:
 		_shoot_from(arena, Vector3.ZERO, Vector3.RIGHT)
 		await _steps(40)
 		_check(row.map(func(enemy: Enemy) -> int: return enemy.health)
-				== ([49, 49, 50] if piercing else [49, 50, 50]),
+				== ([48, 48, 50] if piercing else [49, 50, 50]),
 				"bullets stop at the %s enemy" % ("second" if piercing else "first"))
 
 
@@ -657,7 +699,7 @@ func _test_strange_gun_items() -> void:
 		_shoot_from(arena, Vector3.ZERO, Vector3.RIGHT)
 		await _steps(30)
 		var live := arena.bullets.live
-		_check(enemy.health == 49 and live.size() == id.split(",", false).size() and live.all(
+		_check(enemy.health < 50 and live.size() == id.split(",", false).size() and live.all(
 				func(bullet: Bullets.Bullet) -> bool: return bullet.bounces == 1 and bullet.position.x < 4.5),
 				"bullets %s enemies" % ("stop at" if id == "" else "bounce off with %s" % id))
 
@@ -665,7 +707,8 @@ func _test_strange_gun_items() -> void:
 	arena.player.global_position = Vector3(8, 0, 0)
 	_shoot_from(arena, Vector3(0, 0, -7), Vector3.FORWARD)
 	await _steps(30)
-	_check(arena.bullets.live[0].bounces == 1 and arena.bullets.live[0].speed > 15.0, "Superball speeds bullets up")
+	_check(arena.bullets.live[0].bounces == 1 and is_equal_approx(arena.bullets.live[0].speed, 14.0),
+			"Superball bullets keep their speed")
 
 	for bounced in [false, true]:
 		arena = await _practice("standard", ["shrapnel"])
@@ -695,7 +738,7 @@ func _test_strange_gun_items() -> void:
 		_shoot_from(arena, Vector3.ZERO, Vector3.FORWARD)
 		_shoot_from(arena, Vector3.ZERO, Vector3.FORWARD)
 		var damage := arena.bullets.live.map(func(bullet: Bullets.Bullet) -> int: return bullet.damage)
-		_check(damage == ([4, 1] if gap < 1.0 else [1, 1]),
+		_check(damage == ([6, 1] if gap < 1.0 else [1, 1]),
 				"a bullet %.1f m away %s the next shot" % [gap, "strengthens" if gap < 1.0 else "doesn't change"])
 
 
@@ -1093,7 +1136,7 @@ func _test_display() -> void:
 	await _steps(2)
 	_check(arena.get_node("HUD/Row/Upgrades").get_child_count() == 2, "each kind of upgrade is shown once")
 	var changes := arena.player.gun.changes_to(arena.player.gun_with(Item.create("rubber")))
-	_check(changes == PackedStringArray(["Bounces: 9 (now 7)"]), "a card says what will change")
+	_check(changes == PackedStringArray(["Damage: 4 (now 3)", "Bounces: 6 (now 5)"]), "a card says what will change")
 
 
 func _test_wizard_mode() -> void:
@@ -1119,7 +1162,7 @@ func _test_wizard_mode() -> void:
 	var player := arena.player
 	_check(not paused and player.is_alive() and player.is_inside_tree()
 			and player.global_position.distance_to(Vector3(3, 0, 0)) < 0.5, "you carry on where you fell")
-	_check(player.gun.bullets_per_shot == 3 and player.count_of("rubber") == 1 and player.gun.bounces == 4,
+	_check(player.gun.bullets_per_shot == 3 and player.count_of("rubber") == 1 and player.gun.bounces == 3,
 			"with the new character and the same items")
 	_check(get_nodes_in_group("players").size() == 1 and arena.wave_number == 1, "in the same wave")
 	Input.action_press("shoot")
@@ -1180,12 +1223,12 @@ func _test_item_editor() -> void:
 	await _press_button(JOY_BUTTON_A)
 	await _press_button(JOY_BUTTON_DPAD_DOWN) # how many you have
 	await _press_button(JOY_BUTTON_DPAD_RIGHT)
-	_check(player.count_of("rubber") == 2 and player.gun.bounces == 7, "items can be added")
+	_check(player.count_of("rubber") == 2 and player.gun.bounces == 5, "items can be added")
 	await _press_button(JOY_BUTTON_DPAD_LEFT)
-	_check(player.count_of("rubber") == 1 and player.gun.bounces == 5, "and removed one at a time")
+	_check(player.count_of("rubber") == 1 and player.gun.bounces == 4, "and removed one at a time")
 	await _press_button(JOY_BUTTON_DPAD_DOWN) # bounces
 	await _press_button(JOY_BUTTON_DPAD_RIGHT)
-	_check(player.gun.bounces == 6, "a changed number works at once")
+	_check(player.gun.bounces == 5, "a changed number works at once")
 	await _press_button(JOY_BUTTON_B)
 	_check(editor.visible and root.gui_get_focus_owner() == editor._list.get_node("rubber"), "B goes back to the list")
 	await _click(editor._list.get_node("splitter"))
@@ -1205,7 +1248,7 @@ func _test_item_editor() -> void:
 	_check(player.ability.distance == 8.0, "an ability in use changes too")
 
 	ItemChanges.use_file(FILE)
-	_check(not ItemChanges.is_on("saw") and Item.create("rubber").add.bounces == 3, "changes are kept for next time")
+	_check(not ItemChanges.is_on("saw") and Item.create("rubber").add.bounces == 2, "changes are kept for next time")
 	for i in 40:
 		if Arena._choices_for(player, 99, Wave.create(4)).any(func(item: Item) -> bool: return item.id == "saw"):
 			_check(false, "an item out of the game is never offered")

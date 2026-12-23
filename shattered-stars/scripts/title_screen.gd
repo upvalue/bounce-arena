@@ -12,11 +12,12 @@ const FONT_SIZE := 30
 
 func _ready() -> void:
 	_add_button("Start game", _start_game).grab_focus()
-	_add_button("Playtest", _open.bind(Arena.PLAYTEST))
-	var wizard := _add_button(_wizard_label(), Callable())
-	wizard.pressed.connect(func() -> void:
-		DebugOptions.set_wizard_mode(not DebugOptions.wizard_mode)
-		wizard.text = _wizard_label())
+	if DebugOptions.wizard_allowed:
+		_add_button("Playtest", _open.bind(Arena.PLAYTEST))
+		var wizard := _add_button(_wizard_label(), Callable())
+		wizard.pressed.connect(func() -> void:
+			DebugOptions.set_wizard_mode(not DebugOptions.wizard_mode)
+			wizard.text = _wizard_label())
 	_add_button("Credits", _open.bind("res://scenes/credits.tscn"))
 	if not OS.has_feature("web"):
 		_add_button("Quit", get_tree().quit)

@@ -105,11 +105,12 @@ func _fill_menu() -> void:
 	_add_volume()
 	_add_music()
 	_add_switch("mute", "Mute", Sounds.muted, Sounds.set_muted)
-	_add_switch("wizard_mode", "Wizard mode", DebugOptions.wizard_mode, func(on: bool) -> void:
-		DebugOptions.set_wizard_mode(on)
-		_wave_chosen = _arena.wave_number
-		_fill_menu()
-		_menu.get_node("wizard_mode").grab_focus())
+	if DebugOptions.wizard_allowed:
+		_add_switch("wizard_mode", "Wizard mode", DebugOptions.wizard_mode, func(on: bool) -> void:
+			DebugOptions.set_wizard_mode(on)
+			_wave_chosen = _arena.wave_number
+			_fill_menu()
+			_menu.get_node("wizard_mode").grab_focus())
 	_add_button("Screenshot mode", _arena.get_node("ScreenshotMode").open).name = "screenshot"
 	_add_button("Leave (Tab or View)", _arena.leave)
 

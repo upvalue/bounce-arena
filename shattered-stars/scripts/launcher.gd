@@ -3,6 +3,7 @@ extends Node
 ##   desktop: godot --path . -- --wave=3 --character=heavy --items=rubber,splitter --ability=warp
 ##   web:     index.html?wave=3&character=heavy&items=rubber,splitter&ability=warp
 ## --paused (or &paused) opens on the pause screen, and is enough on its own.
+## --wizard (or &wizard) turns on wizard mode. Without it, players never see that there is one.
 ## Wave 0 has no enemies. --items=random gives one random item for each wave skipped.
 
 
@@ -11,6 +12,8 @@ func _ready() -> void:
 	var character := LaunchOptions.read("character")
 	var items := LaunchOptions.read("items")
 	var ability := LaunchOptions.read("ability")
+	if LaunchOptions.has("wizard"):
+		DebugOptions.allow_wizard_mode()
 	Arena.starts_paused = LaunchOptions.has("paused")
 	if Arena.starts_paused or not (wave + character + items + ability).is_empty():
 		set_up(wave, character, items, ability)

@@ -8,11 +8,18 @@ const LABELS: Dictionary[String, String] = {
 }
 
 ## Lets you change your character, items and wave from the pause screen, and carry on after dying.
-## On while the game is being made.
-static var wizard_mode := true
+## Off unless the game is started with --wizard, and never saved.
+static var wizard_mode := false
+## Whether the menus show the switch for it, and Playtest. Also only with --wizard.
+static var wizard_allowed := false
 
 static var bullet_path := false
 static var no_damage := false
+
+
+static func allow_wizard_mode() -> void:
+	wizard_allowed = true
+	wizard_mode = true
 
 
 static func set_wizard_mode(on: bool) -> void:

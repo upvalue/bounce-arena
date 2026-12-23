@@ -33,7 +33,7 @@ While playtesting, R and Tab work at any time.
 
 ## Wizard mode
 
-For trying things out. It is on for now; switch it on the title or pause screen. The default is in `scripts/debug_options.gd`.
+For trying things out, and only there when the game is started with `--wizard` (`?wizard` on the web). Then it is on, with a switch on the title and pause screens, and the title also has **Playtest**. Players never see any of this. It is never saved.
 
 - **When you die**, a menu opens and you can keep playing from where you fell.
 - **On the pause screen**, you can change character or wave, add or remove items, and heal. Left and right change an entry.
@@ -42,7 +42,7 @@ For trying things out. It is on for now; switch it on the title or pause screen.
 
 ## Playtesting
 
-Start at any wave, as any character, with any items. **Playtest** on the title screen has a menu for it, or from a terminal:
+Start at any wave, as any character, with any items. With `--wizard`, **Playtest** on the title screen has a menu for it. Or from a terminal:
 
     godot --path . -- --wave=3 --character=heavy --items=rubber,splitter --ability=warp
 
@@ -51,6 +51,7 @@ Any one of these is enough. On the web, use `?wave=3&character=heavy&items=rubbe
 - `--wave=0` is an empty arena, for getting the feel of moving and shooting.
 - `--ability` is `shield`, `warp` or `pulse`. Without it, you choose one after the first wave you clear.
 - `--items=random` gives one random item for each wave skipped, for a fair try at a later wave.
+- `--wizard` turns on wizard mode, described above.
 - `--paused` opens on the pause screen (`&paused` on the web). Restarting doesn't pause again.
 - Restarting keeps the same start.
 - The terminal prints how long each wave took next to its target.
