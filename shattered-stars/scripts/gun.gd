@@ -1,6 +1,9 @@
 class_name Gun
 ## How the player's shots behave. Items change these numbers; see content/items.gd.
 
+## However upgrades add up, one shot never fires more than this, counting any behind the player.
+const MOST_BULLETS := 3
+
 ## What each setting is called on an upgrade's card. The rest speak for themselves.
 const LABELS: Dictionary[String, String] = {
 	"damage": "Damage",
@@ -81,7 +84,17 @@ func with_items(items: Array[Item]) -> Gun:
 	gun.fire_interval = maxf(gun.fire_interval, 0.04)
 	gun.bullets_per_shot = maxi(gun.bullets_per_shot, 1)
 	gun.damage = maxi(gun.damage, 1)
+	gun._limit_bullets()
 	return gun
+
+
+## Turns bullets over the limit into damage, shared out between the rest.
+func _limit_bullets() -> void:
+	backfire = mini(backfire, MOST_BULLETS - 1)
+	var extra := bullets_per_shot + backfire - MOST_BULLETS
+	if extra > 0:
+		bullets_per_shot -= extra
+		damage += ceili(damage * extra / float(MOST_BULLETS))
 
 
 ## A line for each number that differs in another gun, such as "Bounces: 5 (now 3)".

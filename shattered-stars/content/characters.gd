@@ -5,9 +5,9 @@ class_name Characters
 
 const ALL: Dictionary[String, Dictionary] = {
 	"standard": {"title": "Standard", "text": "The normal gun"},
-	"scatter": {"title": "Scatter", "text": "Five shots in a fan",
-		"gun": {"fire_interval": 0.7, "bullet_speed": 13.0, "bullets_per_shot": 5,
-				"spread_degrees": 34.0, "bounces": 2}},
+	"scatter": {"title": "Scatter", "text": "Three shots in a fan",
+		"gun": {"fire_interval": 0.45, "bullet_speed": 13.0, "bullets_per_shot": 3,
+				"spread_degrees": 26.0, "bounces": 2}},
 	"ricochet": {"title": "Ricochet", "text": "Bounces six times",
 		"gun": {"fire_interval": 0.3, "bounces": 6}},
 	"rapid": {"title": "Rapid", "text": "Fast and inaccurate",

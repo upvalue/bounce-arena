@@ -68,7 +68,9 @@ func _add_card(index: int, player: Player) -> void:
 	# What it does to the gun you have now.
 	var changes := player.gun.changes_to(player.gun_with(item))
 	var owned := player.count_of(item.id)
-	if owned > 0:
+	if item.most > 0:
+		changes.append("Limit %d" % item.most + (", you have %d" % owned if owned > 0 else ""))
+	elif owned > 0:
 		changes.append("You have %d" % owned)
 	lines.add_child(_label("\n".join(changes), 18, Color(0.62, 0.67, 0.7)))
 	card.add_child(lines)

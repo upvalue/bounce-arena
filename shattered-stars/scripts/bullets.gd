@@ -63,6 +63,8 @@ const CROWD := 250.0
 @export var self_damage := 1
 @export var max_bounces := 3
 @export var lifetime := 5.0
+## The most of the player's own bullets that can be dangerous at once. Past this the oldest fizzle out.
+@export var most_armed := 30
 ## Speed is multiplied by this at each bounce.
 @export_range(0.1, 1.0) var bounce_speed := 0.85
 
@@ -237,6 +239,7 @@ func _physics_process(delta: float) -> void:
 		for player: Player in watching:
 			if live[i].bounces > 0 or not live[i].from_player:
 				_watch_for_miss(live[i], player)
+	_limit_armed()
 
 
 func _process(delta: float) -> void:
@@ -411,6 +414,17 @@ func _sort_targets(targets: Array[Node], delta: float) -> void:
 
 func _square(at: Vector3) -> Vector2i:
 	return Vector2i(floori(at.x / SQUARE), floori(at.z / SQUARE))
+
+
+## Fizzled shells don't explode, since nothing warned of it.
+func _limit_armed() -> void:
+	var armed := live.filter(func(bullet: Bullet) -> bool: return bullet.from_player and bullet.bounces > 0)
+	if armed.size() <= most_armed:
+		return
+	armed.sort_custom(func(a: Bullet, b: Bullet) -> bool: return a.time_left < b.time_left)
+	for bullet: Bullet in armed.slice(0, armed.size() - most_armed):
+		_show_end(bullet)
+		live.erase(bullet)
 
 
 ## Returns false when the bullet is finished.

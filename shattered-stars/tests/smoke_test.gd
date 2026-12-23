@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_gun_items()
 	await _test_strange_gun_items()
 	await _test_projectiles()
+	await _test_limits()
 	await _test_health_items()
 	await _test_abilities()
 	await _test_every_wave()
@@ -662,7 +663,7 @@ func _test_strange_gun_items() -> void:
 		for i in 180:
 			await _steps(1)
 			most = maxi(most, arena.bullets.live.size())
-		_check(most == (4 if bounced else 1), "%s kills %s" % [
+		_check(most == (3 if bounced else 1), "%s kills %s" % [
 				"bounced" if bounced else "direct", "throw fragments" if bounced else "don't throw any"])
 		_check(arena.bullets.live.is_empty(), "nothing is left flying afterwards")
 
@@ -698,7 +699,7 @@ func _test_projectiles() -> void:
 
 	arena = await _practice("standard", ["scatter", "saw", "shell"])
 	arena.player._shoot()
-	_check(arena.bullets.live.size() == 5 and arena.bullets.live.all(func(bullet: Bullets.Bullet) -> bool:
+	_check(arena.bullets.live.size() == 3 and arena.bullets.live.all(func(bullet: Bullets.Bullet) -> bool:
 			return bullet.cutting > 0.0 and bullet.blast > 0.0), "kinds of shot combine")
 
 	# Straight at an enemy with another beside it and the player close by, then the same after a bounce.
@@ -719,17 +720,17 @@ func _test_projectiles() -> void:
 				"a %s explosion %s the player" % ["yellow" if bounced else "blue", "hurts" if bounced else "spares"])
 
 	var player := arena.player
+	player.remove_items()
 	var after_boss := Wave.create(5)
 	_check(after_boss.has_boss() and Arena._choices_for(player, 3, after_boss).all(
 			func(item: Item) -> bool: return item.projectile), "a boss gives a choice of new shots")
-	for held: Array in [["scatter", "scatter"], ["saw", "saw", "shell", "shell"],
-			["scatter", "scatter", "saw", "saw", "shell", "shell"]]:
+	for held: Array in [["scatter"], ["saw", "shell"], ["scatter", "saw", "shell"]]:
 		player.remove_items()
 		for id: String in held:
 			player.take(Item.create(id))
 		var ids := Arena._choices_for(player, 3, after_boss).map(func(item: Item) -> String: return item.id)
 		_check(ids.size() == 3 and ["scatter", "saw", "shell"].all(func(id: String) -> bool:
-				return (id in ids) == (player.count_of(id) < 2)),
+				return (id in ids) == (player.count_of(id) == 0)),
 				"there are still three choices after a boss, holding %s" % [held])
 	player.remove_items()
 	var usual := true
@@ -737,6 +738,30 @@ func _test_projectiles() -> void:
 		usual = usual and Arena._choices_for(player, 3, Wave.create(2)).all(
 				func(item: Item) -> bool: return not item.projectile)
 	_check(usual, "other waves don't")
+
+
+func _test_limits() -> void:
+	_check(Items.ALL.keys().all(func(id: String) -> bool:
+			var item := Item.create(id)
+			return not item.offered or item.most > 0), "every upgrade has a limit")
+	var arena := await _practice("standard", ["scatter", "twin", "backfire"])
+	var player := arena.player
+	player._shoot()
+	_check(arena.bullets.live.size() == Gun.MOST_BULLETS and player.gun.damage > 1,
+			"one shot never fires more than three bullets, and the rest become damage")
+	for i in arena.bullets.most_armed + 20:
+		_bounced_shot(arena, Vector3(0, 0, -6), Vector3.RIGHT)
+	await _steps(2)
+	_check(arena.bullets.live.filter(func(bullet: Bullets.Bullet) -> bool: return bullet.bounces > 0).size()
+			== arena.bullets.most_armed, "the oldest yellow bullets fizzle out when there are too many")
+	for id in Items.ALL:
+		var item := Item.create(id)
+		while item.offered and player.can_take(item):
+			player.take(item)
+	for number in [2, 5]:
+		var choices := Arena._choices_for(player, 3, Wave.create(number))
+		_check(not choices.is_empty() and choices.all(func(item: Item) -> bool: return item.filler),
+				"health and armour are offered once every upgrade is at its limit")
 
 
 func _test_health_items() -> void:
@@ -1081,7 +1106,7 @@ func _test_wizard_mode() -> void:
 	var player := arena.player
 	_check(not paused and player.is_alive() and player.is_inside_tree()
 			and player.global_position.distance_to(Vector3(3, 0, 0)) < 0.5, "you carry on where you fell")
-	_check(player.gun.bullets_per_shot == 5 and player.count_of("rubber") == 1 and player.gun.bounces == 4,
+	_check(player.gun.bullets_per_shot == 3 and player.count_of("rubber") == 1 and player.gun.bounces == 4,
 			"with the new character and the same items")
 	_check(get_nodes_in_group("players").size() == 1 and arena.wave_number == 1, "in the same wave")
 	Input.action_press("shoot")

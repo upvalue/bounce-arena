@@ -110,6 +110,10 @@ static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 	if after.has_boss():
 		others.shuffle()
 		choices.append_array(others)
+	if choices.size() < count:
+		var fillers := Items.ALL.keys().map(Item.create).filter(func(item: Item) -> bool: return item.filler)
+		fillers.shuffle()
+		choices.append_array(fillers)
 	# Something from the list goes first, unless the player can't take any of it.
 	for item in choices:
 		if item.id in after.include:
