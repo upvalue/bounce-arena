@@ -6,7 +6,7 @@ instance uniform float grow : hint_range(0.0, 1.0) = 1.0; // 0 to 1 as it bursts
 instance uniform float fade : hint_range(0.0, 1.0) = 0.0; // 0 to 1 as it thins away
 instance uniform float seed : hint_range(0.0, 1.0) = 0.0;
 instance uniform vec3 player_at = vec3(1000.0); // the player pushes the ink aside
-uniform float sight = 2.3; // how far the player sees inside it, in metres
+uniform float sight = 3.0; // how far the player sees inside it, in metres
 
 varying vec3 world;
 

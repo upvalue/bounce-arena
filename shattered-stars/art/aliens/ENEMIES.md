@@ -4,6 +4,10 @@ The last faction. Proposed by the alien art thread, from Phil's prompt: "Perhaps
 hatch enemies, or enemies that spawn more when destroyed" and "by the end things should be incredibly chaotic". Not agreed
 with Phil yet, and every number is a starting guess.
 
+**Built.** The scripts are in `scripts/aliens/`, the scenes in `scenes/enemies/` and `scenes/aliens/`, and
+`tests/aliens_test.gd` checks them. Those hold the real numbers. Health is much higher than first planned: by this act the
+player has 15 or more upgrades, and the first version died as fast as it arrived.
+
 **What this act teaches:** choose what to kill first. The room fills itself up, so shooting whatever is nearest makes it
 worse. None of them fire bullets: the bullets in the room are your own, plus any Raiders mixed in.
 
@@ -12,17 +16,17 @@ player should be able to guess what a new alien will do.
 
 | Enemy | Health | Speed | What it does | Beaten by |
 |---|---|---|---|---|
-| **Hatchling** | 1 | 5 | Runs at you. Bite: 1 damage | Any hit. Bounced shots clear a pack |
-| **Egg** | 3 | | Sits for 6 s, pulsing faster, then opens and lets out 3 hatchlings. Killed first, it lets out none | Shooting it in time |
-| **Trine** | 6 | 2.5 | Spins towards you. Touch: 1 damage. When killed it comes apart into 3 shards, thrown outwards | Killing it when you have room, or near a wall so the shards bunch up |
-| **Shard** | 2 | 4.5 | Runs at you in a curve, so three of them come from three sides. Touch: 1 damage | Backing into a corner so they line up |
-| **Brooder** | 12 | 1.5 | Keeps away from you and lays an egg every 4 s (at most 4 of its own at once). When killed, its last 3 eggs spill out and hatch after 3 s | Hunting it down early, then clearing the spill |
-| **Spire** | 8 | | Stands on a turret post. Every 5 s it opens for 0.6 s, then lobs an egg to land about 3 m from you. A ring shows where for 0.8 s. The egg hatches after 3 s | Hitting it while it is open: double damage |
+| **Hatchling** | 5 | 5 | Runs at you. Bite: 1 damage | Any hit. Bounced shots clear a pack |
+| **Egg** | 25 | | Sits for 6 s, pulsing faster, then opens and lets out 3 hatchlings. Killed first, it lets out none | Shooting it in time |
+| **Trine** | 55 | 2.5 | Spins towards you. Touch: 1 damage. When killed it comes apart into 3 shards, thrown outwards | Killing it when you have room, or near a wall so the shards bunch up |
+| **Shard** | 14 | 4.5 | Runs at you in a curve, so three of them come from three sides. Touch: 1 damage | Backing into a corner so they line up |
+| **Brooder** | 110 | 1.5 | Keeps away from you and lays an egg every 4 s (at most 4 of its own at once). When killed, its last 3 eggs spill out and hatch after 3 s | Hunting it down early, then clearing the spill |
+| **Spire** | 90 | | Stands on a turret post. Every 5 s it opens for 0.6 s, then lobs an egg to land about 3 m from you. A ring shows where for 0.8 s. The egg hatches after 3 s | Hitting it while it is open: double damage |
 
 ## Keeping it fair
 
-- **The most alive at once:** count hatchlings and shards as a third of an enemy each. With the plan's limit of 25, that
-  is up to 75 small ones. Try 40 bodies first and raise it. At the limit, eggs wait instead of hatching.
+- **The most alive at once:** 45, set by each wave. At the limit, eggs wait instead of hatching. Only a splitting trine can
+  go over it. 60 ran smoothly on a desktop, but nobody has tried it on a Steam Deck.
 - **A wave has to end:** brooders and spires stop laying after 6 eggs each, so hiding never makes a wave endless.
 - **Eggs block nothing.** Everyone can walk through them, but bullets hit them.
 - **New arrivals wait:** 0.4 s after hatching or splitting before they move or can hurt you.
@@ -37,7 +41,7 @@ to remember where it was.
 |---|---|
 | **Shard** | When a trine splits, its three shards fade out over 0.4 s and stay hidden for up to 2 s while they curve round you. They are back in full view 0.5 s before they can hurt you |
 | **Brooder** | Lets out a cloud of ink the first time it is hit, and another when it dies, which covers the eggs it spills |
-| **Matriarch** | Each plate lost lets out a bigger cloud (scale it by 1.5). She fades out inside it for 3 s, moves, then comes back into view 0.8 s before she attacks |
+| **Matriarch** | Each plate lost lets out a bigger cloud (scale it by 1.5). She fades out for 3 s and slips away, then comes back into view, and never charges until she has |
 
 Hatchlings, eggs, trines and spires never hide, so there is always something plain to shoot at. A later extra, if this
 works: some spire shots burst into ink instead of landing an egg.
@@ -45,48 +49,42 @@ works: some spire shots burst into ink instead of landing an egg.
 **Keeping it fair**
 
 - **Bullets and the player always show.** Bullets are drawn over the ink. The player pushes it aside and can see about
-  2.3 m around themself.
+  3 m around themself.
 - **Cover stands out of the ink**, so you can still judge a bounce.
 - **Ink does no damage.** Goblin poison is olive, lies on the floor and hurts. Ink is dark violet, swirls, and covers things.
-- **Clouds last 6 s**, with at most two in the room. A third waits, or replaces the oldest.
+- **Clouds last 6 s**, with at most two in the room. A third makes the oldest fade.
 - **Hidden aliens can still be hit**, and a hit brings them back into view.
 - **What gives them away:** their violet light stays lit, with a thin teal rim and a ripple running along it. They cast no
   shadow. To someone red-green colour blind the light is a faint pale dot, so for them hidden shards are harder to find.
-- **Nothing attacks unseen.** Anything hidden, or standing in ink, shows itself 0.5 s before it can hurt you.
+- **Nothing bites unseen.** A hidden alien comes back into view within 3.5 m of you, and must have been in view for 0.5 s
+  before it can bite. Gunmen from other acts can still fire from inside ink, but their bullets show.
 
-**Using the effects**
+**Changing who hides**
 
-- **Ink:** `assets/factions/aliens/ink_cloud/ink_cloud.tscn`, about 7 m across. Set these on it with
-  `set_instance_shader_parameter`: `grow` 0 to 1 over 0.4 s, `fade` 0 to 1 over the last 1.5 s, `seed` (0 to 1, so two
-  clouds differ), and `player_at` (the player's position, **every frame**, or the player cannot see out).
-- **Fading out:** put `alien_enemies_cloak.tres` (or `alien_boss_cloak.tres`) in `material_override` on each mesh, then
-  move `cloak` from 0 to 1. Clear the override afterwards. `_cloak()` in `art/aliens/scene.gd` does this.
-- **To bring an alien out of the ink before it attacks**, raise its `render_priority` above the ink's 5, on its own copy
-  of the material. This has not been tried yet.
+Hiding is a node called `Hiding` in an enemy's scene, with the script `scripts/aliens/hiding.gd`. Delete it and that alien
+stops hiding. Copy it to another alien and that one starts. Its settings say how long it fades out for and how big its
+clouds are. The ink itself is `scripts/aliens/ink_cloud.gd`.
 
 ## Boss: the Matriarch
 
-5 m across with her legs, about 2 minutes. Health: 3 plates of 50, then 100 for the body. Tune it.
+5 m across with her legs, about 2 minutes. 11,000 health, and three plates of 700.
 
 - **Three plates** cover her sides. Bullets bounce off a plate and also wear it down. Her head, and the two egg sacs
   between the plates, take normal damage straight away.
-- **All the time:** walks slowly towards you and lays an egg from each sac every 5 s.
-- **Each plate lost** falls off and becomes two trines, and she gets a little faster. After the first, she also charges
-  (0.8 s warning, 2 damage) and is stunned for 1.5 s when she hits a wall.
-- **No plates left:** she lays three eggs at a time, and hatchlings already in the room run faster.
-- **When she dies** every egg in the room hatches at once. The run ends when those are dead too.
+- **All the time:** walks slowly towards you and lays an egg from each sac every 3.5 s. A pack of 8 hatchlings runs in from
+  the walls every 8 s, with 3 more in it for each plate she has lost. No pack comes while 12 others are alive.
+- **Each plate lost** becomes three trines and a cloud of ink, she slips away unseen, and she gets a little faster. One
+  comes off when it is worn down, and also at each quarter of her health. After the first, she charges too (0.8 s warning,
+  2 damage) and is stunned for 1.5 s when she hits something.
+- **No plates left:** she lays three eggs at a time, their hatchlings run faster, and she charges twice in a row.
+- **When she dies** everything else dies with her.
+- **She can lose at most 250 health a second**, however strong the gun. The best guns do ten times what the weakest do,
+  and without this the fight could be over in ten seconds. A computer player needs 45 to 115 seconds.
 
-If bullets cannot bounce off an enemy yet, leave that out: the plates just take the damage.
+## Waves
 
-## Waves to try
-
-| Wave | Length | Enemies | New |
-|---|---|---|---|
-| 1 | 60 s | 12 eggs in four groups of three, 6 hatchlings | Shooting eggs in time |
-| 2 | 70 s | 6 trines, 6 eggs | Splitting |
-| 3 | 80 s | 3 brooders, 4 trines, 8 hatchlings | Hunting the source |
-| 4 | 90 s | 3 spires, 2 brooders, 6 trines | Eggs landing near you |
-| 5 | 120 s | The Matriarch | Boss |
+They are in `content/waves.gd`. With a computer player and random upgrades each takes about a third to a half of its target
+time, as the robot waves did.
 
 **For the last stretch of the game**, mix in the others: raiders firing through a crowd of hatchlings, or a goblin poison
 pool with eggs in it. One more idea, which needs no new model: a hatchling that reaches a wrecked robot climbs in and

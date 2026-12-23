@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aliens/alien_runner.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/aliens/alien_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/hatchling/hatchling.tscn" id="model"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.35
+height = 1.2
+
+[node name="Hatchling" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+speed = 5.0
+health = 5
+hit_radius = 0.45
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+stride = 9.0
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

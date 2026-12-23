@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aliens/egg.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/egg/egg.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hatchling.tscn" id="hatchling"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.45
+height = 1.2
+
+[node name="Egg" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 0
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("script")
+health = 25
+hit_radius = 0.55
+hit_pulse = 1.15
+brings = Array[PackedScene]([ExtResource("hatchling")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

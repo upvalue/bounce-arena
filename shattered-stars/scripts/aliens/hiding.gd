@@ -1,0 +1,118 @@
+class_name Hiding
+extends Node
+## Put under an enemy, with the name Hiding, to let it fade out of sight or let out clouds of ink.
+## Which aliens hide is decided only by this: change the numbers in an enemy's scene, or delete
+## the node to stop it hiding. Works for any enemy whose model has a hiding material.
+
+const MATERIALS := "res://assets/factions/aliens/materials/%s_cloak.tres"
+const FADE := 0.4
+## It must have been in view for this long before it can hurt anyone.
+const SEEN_FIRST := 0.5
+
+## Fades out as soon as it arrives, for this many seconds.
+@export var on_arrival := 0.0
+## Comes back into view when the player is this close.
+@export var shows_within := 3.5
+@export var shows_when_hit := true
+## Sizes of the clouds it lets out. 1 is 7 metres across, and 0 is none.
+@export var ink_when_first_hit := 0.0
+@export var ink_when_killed := 0.0
+
+var _hidden_left := 0.0
+## 0 is in full view and 1 is hidden.
+var _faded := 0.0
+var _seen_for := SEEN_FIRST
+var _last_health := 0
+var _inked := false
+var _meshes: Array[MeshInstance3D] = []
+
+@onready var _enemy: Enemy = get_parent()
+
+
+func _ready() -> void:
+	_last_health = _enemy.health
+	_enemy.killed.connect(_on_killed)
+	if on_arrival > 0.0:
+		hide_for(on_arrival)
+
+
+func _physics_process(delta: float) -> void:
+	if _enemy.health < _last_health:
+		_last_health = _enemy.health
+		_on_hit()
+	_hidden_left -= delta
+	if _hidden_left > 0.0 and shows_within > 0.0 and _player_is_near():
+		_hidden_left = 0.0
+		Sounds.play("enemy_warn")
+	var wanted := 1.0 if _hidden_left > 0.0 else 0.0
+	if _faded != wanted:
+		_fade_to(move_toward(_faded, wanted, delta / FADE))
+	_seen_for = _seen_for + delta if wanted == 0.0 else 0.0
+
+
+func hide_for(seconds: float) -> void:
+	_hidden_left = seconds
+	_seen_for = 0.0
+
+
+func show_now() -> void:
+	_hidden_left = 0.0
+	_fade_to(0.0)
+
+
+func is_hidden() -> bool:
+	return _hidden_left > 0.0
+
+
+## False until the player has had time to see it.
+func can_attack() -> bool:
+	return _seen_for >= SEEN_FIRST
+
+
+func let_out_ink(size: float) -> void:
+	if size > 0.0:
+		InkCloud.let_out(_enemy.get_parent(), _enemy.global_position, size)
+
+
+func _on_hit() -> void:
+	if shows_when_hit:
+		_hidden_left = 0.0
+	if not _inked:
+		_inked = true
+		let_out_ink(ink_when_first_hit)
+
+
+func _on_killed() -> void:
+	let_out_ink(ink_when_killed)
+
+
+func _player_is_near() -> bool:
+	for player: Player in get_tree().get_nodes_in_group("players"):
+		if player.is_alive() and player.global_position.distance_to(_enemy.global_position) < shows_within:
+			return true
+	return false
+
+
+func _fade_to(amount: float) -> void:
+	if amount == _faded:
+		return
+	if _faded == 0.0:
+		_put_on()
+	_faded = amount
+	for mesh in _meshes:
+		if not is_instance_valid(mesh):
+			continue # a part that has come off
+		if amount == 0.0:
+			mesh.material_override = null
+		else:
+			mesh.set_instance_shader_parameter("cloak", amount)
+	if amount == 0.0:
+		_meshes.clear()
+
+
+func _put_on() -> void:
+	for mesh: MeshInstance3D in _enemy.get_node("Visual").find_children("*", "MeshInstance3D", true, false):
+		var usual := mesh.mesh.surface_get_material(0)
+		if usual != null and ResourceLoader.exists(MATERIALS % usual.resource_name):
+			mesh.material_override = load(MATERIALS % usual.resource_name)
+			_meshes.append(mesh)
