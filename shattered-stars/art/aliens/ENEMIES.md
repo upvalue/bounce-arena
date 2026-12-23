@@ -58,6 +58,8 @@ works: some spire shots burst into ink instead of landing an egg.
 - **Cover stands out of the ink**, so you can still judge a bounce.
 - **Ink does no damage.** Goblin poison is olive, lies on the floor and hurts. Ink is dark violet, swirls, and covers things.
 - **Clouds last 6 s**, with at most two in the room. A third makes the oldest fade.
+- **A hidden boss can always be found.** Phil lost the Matriarch completely when ink was drawn over her, so she is drawn
+  on top of it, with a strong outline (`outline` and `shows_through_ink` in her `Hiding` node).
 - **Hidden aliens can still be hit**, and a hit brings them back into view.
 - **What gives them away:** their violet light stays lit, with a thin teal rim and a ripple running along it. They cast no
   shadow. To someone red-green colour blind the light is a faint pale dot, so for them hidden shards are harder to find.
