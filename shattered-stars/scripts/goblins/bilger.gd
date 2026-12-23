@@ -32,6 +32,17 @@ func take_bullet(amount: int, at: Vector3) -> void:
 	super(amount * TANK_DAMAGE if from_behind else amount, at)
 
 
+## Cuts off the spray, or the warning of one.
+func hold_up(seconds: float) -> void:
+	super(seconds)
+	if _windup_left > 0.0 or _spray_left > 0.0:
+		_windup_left = 0.0
+		_spray_left = 0.0
+		_rest_left = rests_for
+		$Visual.position.x = 0.0
+		_spray.stop()
+
+
 func _act(target: Player, delta: float) -> void:
 	var offset := _way_to(target)
 	if _windup_left > 0.0:

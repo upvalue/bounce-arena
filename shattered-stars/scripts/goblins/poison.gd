@@ -146,6 +146,19 @@ func is_sick(player: Player) -> bool:
 	return _sick == player
 
 
+## Dries up the pools that reach this close to a player, and cures them. Returns whether there was any.
+func clear_near(player: Player, radius: float) -> bool:
+	var found := is_sick(player)
+	if found:
+		_cure()
+	for pool in pools:
+		if pool.age < pool.lasts - DRIES_FOR and Vector2(player.global_position.x - pool.at.x,
+				player.global_position.z - pool.at.z).length() < radius + pool.radius:
+			pool.dry_up()
+			found = true
+	return found
+
+
 ## Dries up every pool and cures the player.
 func clear() -> void:
 	for pool in pools:

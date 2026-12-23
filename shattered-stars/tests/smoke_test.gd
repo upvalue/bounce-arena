@@ -897,7 +897,12 @@ func _test_abilities() -> void:
 	Input.action_press("move_right")
 	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
 	Input.action_release("move_right")
-	_check(player.global_position.x > 4.9 and player.global_position.x < 6.0, "the warp goes past an enemy")
+	_check(player.global_position.x > 7.4 and player.global_position.x < 8.5, "the warp goes past an enemy")
+	player.take_damage(1)
+	_check(player.health == 10, "nothing hurts just after a warp")
+	await _steps(30)
+	player.take_damage(1)
+	_check(player.health == 9, "but only for a moment")
 	var kept := true
 	var used := 0
 	for i in 300:
@@ -911,23 +916,33 @@ func _test_abilities() -> void:
 		used += 1
 		var at := player.global_position
 		kept = kept and player.ability._is_clear(at) and at == arena.inside(at, 0.5) \
-				and at.distance_to(from) >= 1.5 and at.distance_to(from) < 5.01
+				and at.distance_to(from) >= 1.5 and at.distance_to(from) < 7.51
 	_check(kept and used > 200, "the warp always lands somewhere clear inside the arena")
 
-	# The pulse: only near yellow bullets, which can bounce all over again.
+	# The pulse: near bullets become safe, near enemies are pushed away, and poison goes.
 	arena = await _practice("standard", ["pulse"])
 	player = arena.player
+	player.global_position = Vector3.ZERO
 	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
 	_check(player.ability.charge() == 1.0, "the pulse isn't wasted when there is nothing to catch")
 	await _steps(10)
+	var near := _dummy(arena, Vector3(0, 0, 2))
+	var post := arena.add_enemy(TURRET, Vector3(0, 0, -3))
+	var red := arena.bullets.fire(near, Vector3.FORWARD, 6.0, 1, -1, Vector3(-3, 0, 0))
 	_bounced_shot(arena, Vector3(3, 0, 0), Vector3.LEFT)
 	_bounced_shot(arena, Vector3(8, 0, 0), Vector3.LEFT)
+	Poison.of(arena).add_pool(Vector3(2, 0, 2))
 	await _press_button(JOY_BUTTON_LEFT_SHOULDER)
-	_check(arena.bullets.live[0].bounces == 0 and arena.bullets.live[0].direction.x > 0.9, "the pulse makes a near bullet safe and throws it away")
-	_check(arena.bullets.live[1].bounces == 1 and arena.bullets.live[1].direction.x < -0.9, "and leaves a far one alone")
-	arena.bullets.live.remove_at(1)
+	var yellow := arena.bullets.live[1]
+	_check(yellow.safe and yellow.direction.x > 0.9, "the pulse makes a near bullet safe and throws it away")
+	_check(red.safe and red.from_player and red.direction.x < -0.9, "an enemy's bullet too")
+	_check(not arena.bullets.live[2].safe and arena.bullets.live[2].direction.x < -0.9, "and leaves a far one alone")
+	await _steps(30)
+	_check(near.global_position.z > 5.0 and near.start_delay > 0.0, "it pushes enemies away and holds them up")
+	_check(post.global_position == Vector3(0, 0, -3), "but not one that is fixed in place")
+	_check(not Poison.of(arena).pools[0].hurts(), "it dries up poison")
 	await _steps(60)
-	_check(arena.bullets.live[0].bounces > 0, "then it can bounce again")
+	_check(not red in arena.bullets.live and not yellow in arena.bullets.live, "its bullets stop at the first wall")
 
 	player.take(Item.create("rubber"))
 	player.take(Item.create("warp"))

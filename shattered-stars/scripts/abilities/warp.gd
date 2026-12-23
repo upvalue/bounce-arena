@@ -1,11 +1,24 @@
 extends Ability
 ## Jumps the way the player is walking, or aiming when they stand still. It goes past enemies,
-## bullets and cover, but never lands inside one or outside the arena.
+## bullets and cover, but never lands inside one or outside the arena. Nothing hurts for a moment
+## afterwards, so it is safe to land in the thick of things and shoot a way out.
 
 ## In metres.
-var distance := 5.0
+var distance := 7.5
+## Seconds in which nothing hurts, from the jump.
+var safe_for := 0.4
 ## It does nothing if it can't get at least this far.
 var shortest := 1.5
+
+var _safe_left := 0.0
+
+
+func protects() -> bool:
+	return _safe_left > 0.0
+
+
+func _act(delta: float) -> void:
+	_safe_left = maxf(_safe_left - delta, 0.0)
 
 
 func _use() -> bool:
@@ -19,6 +32,8 @@ func _use() -> bool:
 		return false
 	_player.global_position = to
 	_player.reset_physics_interpolation()
+	_safe_left = safe_for
+	_player.protect(maxf(_player._immunity_left, safe_for)) # which makes them blink
 	var arena := _player.get_parent()
 	AbilityEffect.add(arena, AbilityEffect.Kind.LEAVE, from, 1.1, 0.35)
 	AbilityEffect.add(arena, AbilityEffect.Kind.TRAIL, from, 0.35, 0.3, to)

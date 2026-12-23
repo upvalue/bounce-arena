@@ -32,6 +32,8 @@ const BITS := 10
 @export var shows_damage := false
 ## Breaks into pieces when killed; see scripts/wreckage.gd. Turn it off for one that dies another way.
 @export var breaks_apart := true
+## Stays where it is, so nothing can push it either.
+@export var rooted := false
 ## Other scenes this one lets loose, such as helpers or lobbed shells, so they can be drawn once
 ## before play starts.
 @export var brings: Array[PackedScene] = []
@@ -161,6 +163,11 @@ func _break_apart() -> void:
 		wreckage.shatter_slowly($Visual, size, Vector2(hit_radius * 0.8, hit_radius))
 	else:
 		wreckage.shatter($Visual, size, _push)
+
+
+## Stops it doing anything for a moment.
+func hold_up(seconds: float) -> void:
+	start_delay = maxf(start_delay, seconds)
 
 
 func _act(_target: Player, _delta: float) -> void:
