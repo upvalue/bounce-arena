@@ -90,9 +90,13 @@ func _test_sickness() -> void:
 	await _steps(150)
 	_check(player.health == healed, "a medkit cures it")
 	poison.infect(player)
+	var body := player.get_node("Visual")
+	await process_frame # so that the body is gone by the time the poison notices
 	player.take_damage(999)
 	await _steps(5)
 	_check(not poison.is_sick(player), "dying ends it")
+	_check(is_instance_valid(body) and body.find_children("*", "MeshInstance3D", true, false).all(
+			func(part: MeshInstance3D) -> bool: return part.material_overlay == null), "and the body isn't left green")
 
 
 func _test_runt() -> void:

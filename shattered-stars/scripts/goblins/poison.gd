@@ -51,6 +51,8 @@ var pools: Array[Pool] = []
 var _soaked: Dictionary[int, float] = {}
 ## Who is poisoned, if anyone.
 var _sick: Player
+## Their model, which is taken off them when they die.
+var _sick_body: Node3D
 var _sick_left := 0
 var _next_sick := 0.0
 var _health_was := 0
@@ -138,7 +140,8 @@ func infect(player: Player) -> void:
 		_sick = player
 		_next_sick = SICK_EVERY
 		_health_was = player.health
-		_tint(player.get_node("Visual"), _look())
+		_sick_body = player.get_node("Visual")
+		_tint(_sick_body, _look())
 	_sick_left = SICK_TIMES
 
 
@@ -229,9 +232,10 @@ func _sicken(delta: float) -> void:
 
 
 func _cure() -> void:
-	if is_instance_valid(_sick):
-		_tint(_sick.get_node("Visual"), null)
+	if is_instance_valid(_sick_body):
+		_tint(_sick_body, null)
 	_sick = null
+	_sick_body = null
 
 
 func _look() -> StandardMaterial3D:
