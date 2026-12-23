@@ -36,7 +36,7 @@ func set_up(wave: String, character: String, items: String, ability := "") -> vo
 			else:
 				push_warning("No item '%s'. There are: %s" % [id, ", ".join(Items.ALL.keys())])
 	if not ability.is_empty():
-		var ids := Arena.abilities().map(func(item: Item) -> String: return item.id)
+		var ids := Arena.abilities(true).map(func(item: Item) -> String: return item.id)
 		if ability in ids:
 			chosen.append(ability)
 		else:

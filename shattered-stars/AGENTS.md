@@ -40,6 +40,7 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 - `content/`: the waves, items and characters, as plain lists. Most changes to the game start here.
 - `scripts/arena.gd`: runs the waves, choices, winning and losing.
 - `scripts/gun.gd`: everything an item can change about the gun. `scripts/player.gd` puts those settings on each bullet.
+- `scripts/item_editor.gd`: wizard mode's screen for removing and changing items. `scripts/item_changes.gd` keeps Phil's changes in a file outside the project and puts them on top of `content/items.gd`, so check that file when an item doesn't behave as listed.
 - `scripts/ability.gd` and `scripts/abilities/`: what the player's ability button does. They are listed in `content/items.gd`.
 - `scripts/wreckage.gd`: how every enemy breaks apart when killed. It cuts up whatever model it is given. See it with `art/ship/deaths.tscn`.
 - `scripts/hud.gd`: the row along the top while playing. `scripts/upgrade_screen.gd`, `scripts/pause_screen.gd` and `scripts/screenshot_mode.gd` are the menus, and `assets/ui/icons/` has a picture for every item.

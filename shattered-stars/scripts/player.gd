@@ -111,6 +111,37 @@ func remove_items() -> void:
 	changed.emit()
 
 
+## Takes away one of these, if there are any.
+func remove_item(item_id: String) -> void:
+	for i in range(items.size() - 1, -1, -1):
+		if items[i].id == item_id:
+			armor = maxi(armor - items[i].armor, 0)
+			var kept := items.duplicate()
+			kept.remove_at(i)
+			_replace_items(kept)
+			return
+
+
+## Gives the items held any changes made to them in the item editor.
+func update_items() -> void:
+	var updated: Array[Item] = []
+	for item in items:
+		updated.append(Item.create(item.id))
+	_replace_items(updated)
+
+
+func _replace_items(with: Array[Item]) -> void:
+	for item in items:
+		max_health -= item.max_health
+	items = with
+	for item in items:
+		max_health += item.max_health
+	health = mini(health, max_health)
+	_update_ability()
+	gun = _starting_gun.with_items(items)
+	changed.emit()
+
+
 ## Bullets pass by for a while.
 func protect(seconds: float) -> void:
 	_immunity_left = seconds
@@ -167,6 +198,9 @@ func _update_ability() -> void:
 	if ability == null and from != null:
 		ability = Ability.create(from)
 		add_child(ability)
+	elif ability != null and ability.item != from: # the same one, with other numbers
+		ability.item = from
+		Content.fill(ability, from.settings)
 
 
 func is_alive() -> bool:

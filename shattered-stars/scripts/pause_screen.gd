@@ -3,14 +3,23 @@ extends CanvasLayer
 ## and wave, and it opens on dying so you can carry on.
 ## Keeps running while everything else is stopped.
 
-static var _item := 0
-
 var _wave_chosen := 0
 var _covers_upgrades := false
+## Whether the item editor has changed anything since this opened.
+var _items_edited := false
+var _editor := ItemEditor.new()
 
 @onready var _arena: Arena = get_parent()
 @onready var _menu: VBoxContainer = $Menu
 @onready var _upgrades: VBoxContainer = $Upgrades
+
+
+func _ready() -> void:
+	add_child(_editor)
+	_editor.closed.connect(_close_editor)
+	_editor.edited.connect(func() -> void:
+		_items_edited = true
+		_arena.update_items())
 
 
 func _input(event: InputEvent) -> void:
@@ -38,6 +47,7 @@ func _exit_tree() -> void:
 func open() -> void:
 	get_tree().paused = true
 	_covers_upgrades = _arena.upgrades.visible
+	_items_edited = false
 	_arena.upgrades.hide()
 	show()
 	_wave_chosen = _arena.wave_number
@@ -53,6 +63,18 @@ func resume() -> void:
 	_menu.get_node("screenshot").grab_focus()
 
 
+func _open_editor() -> void:
+	for part: Control in [$Heading, _menu, _upgrades]:
+		part.hide()
+	_editor.open(_arena.player)
+
+
+func _close_editor() -> void:
+	for part: Control in [$Heading, _menu, _upgrades]:
+		part.show()
+	_menu.get_node("item_editor").grab_focus()
+
+
 func close() -> void:
 	hide()
 	get_tree().paused = false
@@ -64,6 +86,8 @@ func close() -> void:
 			return
 	if _wave_chosen != _arena.wave_number:
 		_arena.go_to_wave(_wave_chosen)
+	elif _items_edited:
+		_arena.update_choices(_covers_upgrades)
 	elif _covers_upgrades:
 		_arena.upgrades.resume()
 
@@ -92,7 +116,6 @@ func _fill_menu() -> void:
 
 func _add_wizard_entries() -> void:
 	var characters := Characters.ALL.keys()
-	var items := Items.ALL.keys()
 	_add(ChoiceButton.create(func(by: int) -> String:
 		var index := wrapi(characters.find(Arena.start_character) + by, 0, characters.size())
 		if by != 0:
@@ -101,13 +124,8 @@ func _add_wizard_entries() -> void:
 	_add(ChoiceButton.create(func(by: int) -> String:
 		_wave_chosen = wrapi(_wave_chosen + by, 0, Waves.ALL.size() + 1)
 		return "Wave: %s" % Waves.name_of(_wave_chosen)))
-	_add(ChoiceButton.create(func(by: int) -> String:
-		_item = wrapi(_item + by, 0, items.size())
-		return "Add %s (have %d)" % [Items.ALL[items[_item]].title, _arena.player.count_of(items[_item])],
-		func() -> void: _arena.player.take(Item.create(items[_item]))))
-	_add_button("Remove all items", func() -> void:
-		_arena.player.remove_items()
-		_menu.get_child(3).step(0))
+	_add_button("Items: add, remove and change", _open_editor).name = "item_editor"
+	_add_button("Remove all items", _arena.player.remove_items)
 	_add_button("Heal fully", _arena.player.heal_fully)
 	# A static variable can only be reached by name through its script.
 	var values: Script = DebugOptions

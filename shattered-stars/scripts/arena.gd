@@ -104,14 +104,15 @@ static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 	var others: Array[Item] = []
 	for id in Items.ALL:
 		var item := Item.create(id)
-		if item.offered and who.can_take(item):
+		if item.offered and ItemChanges.is_on(id) and who.can_take(item):
 			(choices if item.projectile == after.has_boss() else others).append(item)
 	choices.shuffle()
 	if after.has_boss():
 		others.shuffle()
 		choices.append_array(others)
 	if choices.size() < count:
-		var fillers := Items.ALL.keys().map(Item.create).filter(func(item: Item) -> bool: return item.filler)
+		var fillers := Items.ALL.keys().filter(ItemChanges.is_on).map(Item.create).filter(
+				func(item: Item) -> bool: return item.filler)
 		fillers.shuffle()
 		choices.append_array(fillers)
 	# Something from the list goes first, unless the player can't take any of it.
@@ -142,11 +143,11 @@ func _ready() -> void:
 
 
 ## The abilities to choose between, which are the items that give one.
-static func abilities() -> Array[Item]:
+static func abilities(even_if_off := false) -> Array[Item]:
 	var found: Array[Item] = []
 	for id in Items.ALL:
 		var item := Item.create(id)
-		if not item.ability.is_empty():
+		if not item.ability.is_empty() and (even_if_off or ItemChanges.is_on(id)):
 			found.append(item)
 	return found
 
@@ -169,13 +170,7 @@ func _physics_process(delta: float) -> void:
 		Stage.CHOOSE:
 			_break_left -= delta
 			if _break_left <= 0.0 and not _choices.is_empty() and not upgrades.visible:
-				$HUD/Message.hide()
-				var heading := "Choose an upgrade"
-				if not _choices[0].ability.is_empty():
-					heading = ABILITY_HEADING
-				elif _choices.all(func(item: Item) -> bool: return item.projectile):
-					heading = "Choose a new kind of shot"
-				upgrades.open(heading, _choices, player)
+				_open_choices()
 		Stage.FIGHT:
 			_wave_time += delta
 			_hurry()
@@ -402,7 +397,7 @@ func _begin_wave() -> void:
 	_wave_time = 0.0
 	_wave_began = run_time
 	_killed_since_group = false
-	_drops = wave.drops.duplicate()
+	_drops = wave.drops.filter(ItemChanges.is_on)
 	for group in wave.groups:
 		for i in group.count:
 			var arrival := Arrival.new()
@@ -584,6 +579,48 @@ func _offer_upgrades() -> bool:
 	if _choices.is_empty():
 		_announce(wave_number + 1)
 	return not _choices.is_empty()
+
+
+func _open_choices() -> void:
+	$HUD/Message.hide()
+	var heading := "Choose an upgrade"
+	if not _choices[0].ability.is_empty():
+		heading = ABILITY_HEADING
+	elif _choices.all(func(item: Item) -> bool: return item.projectile):
+		heading = "Choose a new kind of shot"
+	upgrades.open(heading, _choices, player)
+
+
+## Matches everything to the item editor: what the player holds, what is lying on the floor, and
+## what is still to drop.
+func update_items() -> void:
+	player.update_items()
+	_drops = _drops.filter(ItemChanges.is_on)
+	for child in get_children():
+		if child is Pickup:
+			if ItemChanges.is_on(child.item.id):
+				child.item = Item.create(child.item.id)
+			else:
+				child.queue_free()
+
+
+## Does the same for a choice that is waiting, and opens it again if it was open. If something in
+## it has gone there is a new choice, or the next wave if nothing is left.
+func update_choices(open_again: bool) -> void:
+	if _choices.is_empty():
+		return
+	if _choices.all(func(item: Item) -> bool: return ItemChanges.is_on(item.id) and player.can_take(item)):
+		for i in _choices.size():
+			_choices[i] = Item.create(_choices[i].id)
+	else:
+		if not _choices[0].ability.is_empty():
+			_choices = abilities()
+		else:
+			_choices.clear()
+		if _choices.is_empty() and not _offer_upgrades():
+			return
+	if open_again:
+		_open_choices()
 
 
 func _on_upgrade_chosen(item: Item) -> void:

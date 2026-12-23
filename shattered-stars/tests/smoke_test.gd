@@ -51,6 +51,7 @@ func _run() -> void:
 	await _test_screenshot_mode()
 	await _test_display()
 	await _test_wizard_mode()
+	await _test_item_editor()
 	await _test_sounds()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
@@ -1119,8 +1120,6 @@ func _test_wizard_mode() -> void:
 	await _press_button(JOY_BUTTON_DPAD_DOWN)
 	await _press_button(JOY_BUTTON_DPAD_RIGHT)
 	await _press_button(JOY_BUTTON_DPAD_DOWN)
-	await _press_button(JOY_BUTTON_A)
-	_check(player.items.size() == 2, "items can be added")
 	await _press_button(JOY_BUTTON_DPAD_DOWN)
 	await _press_button(JOY_BUTTON_A)
 	_check(player.items.is_empty() and player.gun.bounces == 2, "items can be removed")
@@ -1147,6 +1146,112 @@ func _test_wizard_mode() -> void:
 	player.take_damage(999)
 	await _steps(90)
 	_check(arena.ended and not paused, "dying is final without wizard mode")
+
+
+## Takes items out of the game and changes them, first with a gamepad and then directly.
+func _test_item_editor() -> void:
+	const FILE := "user://test_item_changes.cfg"
+	DirAccess.remove_absolute(FILE)
+	ItemChanges.use_file(FILE)
+	for id in Items.ALL:
+		_check(ItemChanges.entry(id) == Items.ALL[id], "%s is as listed until it is changed" % id)
+	DebugOptions.set_wizard_mode(true)
+	var arena := await _practice("standard", ["rubber", "saw", "warp"])
+	var player := arena.player
+	await _press_start()
+	var menu: CanvasLayer = arena.get_node("PauseScreen")
+	var editor: ItemEditor = menu._editor
+	menu.get_node("Menu/item_editor").grab_focus()
+	await _press_button(JOY_BUTTON_A)
+	_check(editor.visible and not menu.get_node("Menu").visible, "the item editor opens from the pause screen")
+	_check(root.gui_get_focus_owner() == editor._list.get_node("rubber"), "on the first item")
+	await _press_button(JOY_BUTTON_A)
+	await _press_button(JOY_BUTTON_DPAD_DOWN) # how many you have
+	await _press_button(JOY_BUTTON_DPAD_RIGHT)
+	_check(player.count_of("rubber") == 2 and player.gun.bounces == 7, "items can be added")
+	await _press_button(JOY_BUTTON_DPAD_LEFT)
+	_check(player.count_of("rubber") == 1 and player.gun.bounces == 5, "and removed one at a time")
+	await _press_button(JOY_BUTTON_DPAD_DOWN) # bounces
+	await _press_button(JOY_BUTTON_DPAD_RIGHT)
+	_check(player.gun.bounces == 6, "a changed number works at once")
+	await _press_button(JOY_BUTTON_B)
+	_check(editor.visible and root.gui_get_focus_owner() == editor._list.get_node("rubber"), "B goes back to the list")
+	await _click(editor._list.get_node("splitter"))
+	await _click(editor._details.get_node("Have/More"))
+	_check(player.count_of("splitter") == 1, "the mouse can add an item")
+	await _click(editor._details.get_node("Have/Less"))
+	_check(player.count_of("splitter") == 0, "and remove it")
+	editor._list.get_node("saw").grab_focus()
+	await _press_button(JOY_BUTTON_A)
+	await _press_button(JOY_BUTTON_A) # in the game
+	_check(player.count_of("saw") == 0 and player.gun.cutting == 0.0, "an item out of the game is taken from the player")
+	await _press_button(JOY_BUTTON_B)
+	await _press_button(JOY_BUTTON_B)
+	_check(not editor.visible and menu.get_node("Menu").visible and paused, "B again goes back to the menu")
+	ItemChanges.set_number("warp", "settings/distance", 8.0)
+	arena.update_items()
+	_check(player.ability.distance == 8.0, "an ability in use changes too")
+
+	ItemChanges.use_file(FILE)
+	_check(not ItemChanges.is_on("saw") and Item.create("rubber").add.bounces == 3, "changes are kept for next time")
+	for i in 40:
+		if Arena._choices_for(player, 99, Wave.create(5)).any(func(item: Item) -> bool: return item.id == "saw"):
+			_check(false, "an item out of the game is never offered")
+			break
+	root.get_node("Launcher").set_up("0", "", "saw", "warp")
+	_check(Arena.start_items == (["saw", "warp"] as Array[String]), "but can still be asked for when starting")
+	for id in ["slug", "seeker", "shell", "medkit", "plating", "pulse"]:
+		for path in ItemChanges.numbers(id):
+			var usual: float = ItemChanges.original(id, path)
+			editor._step_number(1, id, path)
+			var stepped: float = ItemChanges.number(id, path)
+			editor._step_number(-1, id, path)
+			_check(stepped > usual and is_equal_approx(ItemChanges.number(id, path), usual)
+					and not ItemChanges.has_new_numbers(id), "%s of %s goes up and back down" % [path, id])
+	ItemChanges.reset_numbers("rubber")
+	_check(Item.create("rubber").add.bounces == 2, "numbers can be put back")
+	await _press_start()
+
+	# The choice after a wave, while items disappear from it.
+	arena = await _start(2)
+	arena.player.health = 100000
+	arena.player.take(Item.create("shield"))
+	arena._begin_wave()
+	arena._queue.clear()
+	while not arena.upgrades.visible:
+		await _steps(1)
+	await _press_start()
+	var gone := arena._choices[0].id
+	ItemChanges.set_on(gone, false)
+	arena.get_node("PauseScreen")._editor.edited.emit()
+	await _press_start()
+	_check(arena.upgrades.visible and arena._choices.size() == 3
+			and arena._choices.all(func(item: Item) -> bool: return item.id != gone), "an open choice loses it as well")
+	for left: int in [1, 0]:
+		await _press_start()
+		var offered := Items.ALL.keys().filter(func(id: String) -> bool: return Item.create(id).offered)
+		for id in ["heart", "plating"]:
+			ItemChanges.set_on(id, false)
+		for i in offered.size():
+			ItemChanges.set_on(offered[i], i < left)
+		arena.get_node("PauseScreen")._editor.edited.emit()
+		await _press_start()
+		if left > 0:
+			_check(arena.upgrades.visible and arena._choices.size() == left
+					and arena.upgrades.get_node("Cards").get_child_count() == left, "it works with one item left")
+	_check(not paused and not arena.upgrades.visible and arena.wave_number == 3, "with none left the next wave starts")
+	for id in ["shield", "warp", "pulse", "medkit"]:
+		ItemChanges.set_on(id, false)
+	arena.player.remove_items()
+	arena._begin_wave()
+	_check(not "medkit" in arena._drops, "an item out of the game never drops")
+	arena._queue.clear()
+	await _steps(5)
+	_check(arena.wave_number == 4 and arena.stage == Arena.Stage.BREAK, "nor does a wave wait for a choice of nothing")
+
+	DebugOptions.set_wizard_mode(false)
+	DirAccess.remove_absolute(FILE)
+	ItemChanges.use_file("")
 
 
 ## Nothing is heard, since tests run without a sound device.
@@ -1256,6 +1361,16 @@ func _press_button(button: JoyButton) -> void:
 		event.button_index = button
 		event.pressed = down
 		Input.parse_input_event(event)
+		await _steps(3)
+
+
+func _click(control: Control) -> void:
+	for down in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.position = root.get_final_transform() * control.get_global_rect().get_center()
+		click.pressed = down
+		Input.parse_input_event(click)
 		await _steps(3)
 
 

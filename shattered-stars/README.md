@@ -37,6 +37,7 @@ For trying things out. It is on for now; switch it on the title or pause screen.
 
 - **When you die**, a menu opens and you can keep playing from where you fell.
 - **On the pause screen**, you can change character or wave, add or remove items, and heal. Left and right change an entry.
+- **The item editor** is there too, under "Items". It lists every item. Choose one to add or remove it, take it out of the game so it is never offered or dropped, or change its numbers. Changes work at once and last between games, in every copy of the game on the same computer, until they are put back. They apply with wizard mode off as well. `scripts/item_changes.gd` says where the file is and how to make them permanent.
 - There are also switches to show where your shots will go and to take no damage. To add one, see `scripts/debug_options.gd`.
 
 ## Playtesting

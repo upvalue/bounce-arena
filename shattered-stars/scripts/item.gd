@@ -1,5 +1,6 @@
 class_name Item
-## Something you can pick up. They are listed in content/items.gd.
+## Something you can pick up. They are listed in content/items.gd, and scripts/item_changes.gd
+## has any changes made while playing.
 
 var id := ""
 var title := ""
@@ -29,7 +30,7 @@ var offered := true
 static func create(item_id: String) -> Item:
 	var item := Item.new()
 	item.id = item_id
-	Content.fill(item, Items.ALL[item_id])
+	Content.fill(item, ItemChanges.entry(item_id))
 	return item
 
 
