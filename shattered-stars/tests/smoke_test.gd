@@ -895,7 +895,7 @@ func _test_whole_game() -> void:
 	arena.player.health = 100000
 	arena.player.max_health = 100000
 	var choices := 0
-	for i in 60 * 300:
+	for i in 60 * 900:
 		await _steps(1)
 		if i % 20 == 0:
 			for enemy in arena.enemies():

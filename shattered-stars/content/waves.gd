@@ -1,7 +1,8 @@
 class_name Waves
 ## The whole game, in order. Clearing the last wave wins.
 ## Waves 1 to 5 are the robots, from design/robots.md. Waves 6 to 10 are the raiders, from
-## art/raiders/ENEMIES.md, with a few robots mixed in.
+## art/raiders/ENEMIES.md, with a few robots mixed in. Waves 11 to 15 are the goblins, from
+## art/goblins/ENEMIES.md.
 ##
 ## Each wave:
 ##   title     shown as it starts
@@ -101,6 +102,49 @@ const ALL: Array[Dictionary] = [
 	{"title": "The Broadside", "seconds": 120, "enemies": [
 		{"type": "broadside", "from": "boss"},
 	], "drops": ["medkit", "medkit"]},
+
+	{"title": "Down in the bilge", "seconds": 40, "faction": "goblins", "hurry": 9, "most": 32, "enemies": [
+		{"type": "runt", "count": 12, "every": 0.1, "from": "edge"},
+		{"type": "grunt", "count": 6, "after": 3.0, "from": "edge"},
+		{"type": "runt", "count": 12, "after": 8.0, "every": 0.1, "from": "edge"},
+		{"type": "grunt", "count": 7, "after": 14.0, "from": "edge"},
+		{"type": "runt", "count": 12, "after": 16.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "Heavy growth", "seconds": 45, "hurry": 8, "most": 32, "enemies": [
+		{"type": "sporeback", "count": 3, "from": "edge"},
+		{"type": "grunt", "count": 7, "after": 2.0, "from": "edge"},
+		{"type": "runt", "count": 12, "after": 7.0, "every": 0.1, "from": "edge"},
+		{"type": "sporeback", "count": 4, "after": 13.0, "from": "edge"},
+		{"type": "shieldbearer", "count": 3, "after": 14.0, "from": "edge"},
+		{"type": "grunt", "count": 8, "after": 20.0, "from": "edge"},
+		{"type": "runt", "count": 12, "after": 24.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit", "medkit"]},
+	{"title": "Spore season", "seconds": 50, "hurry": 9, "most": 34, "enemies": [
+		{"type": "puffcap", "count": 3},
+		{"type": "grunt", "count": 8, "after": 1.0, "from": "edge"},
+		{"type": "runt", "count": 12, "after": 7.0, "every": 0.1, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 13.0, "from": "edge"},
+		{"type": "puffcap", "count": 3, "after": 18.0},
+		{"type": "grunt", "count": 9, "after": 19.0, "from": "edge"},
+		{"type": "runt", "count": 14, "after": 26.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit", "medkit"]},
+	{"title": "Everything leaks", "seconds": 60, "hurry": 9, "most": 36, "enemies": [
+		{"type": "bilger", "count": 4, "from": "edge"},
+		{"type": "runt", "count": 14, "after": 2.0, "every": 0.1, "from": "edge"},
+		{"type": "sporeback", "count": 4, "after": 7.0, "from": "edge"},
+		{"type": "minelayer", "count": 3, "after": 8.0},
+		{"type": "puffcap", "count": 3, "after": 13.0},
+		{"type": "grunt", "count": 9, "after": 14.0, "from": "edge"},
+		{"type": "runt", "count": 14, "after": 20.0, "every": 0.1, "from": "edge"},
+		{"type": "bilger", "count": 5, "after": 25.0, "from": "edge"},
+		{"type": "puffcap", "count": 3, "after": 31.0},
+		{"type": "sporeback", "count": 5, "after": 32.0, "from": "edge"},
+		{"type": "grunt", "count": 9, "after": 37.0, "from": "edge"},
+		{"type": "runt", "count": 16, "after": 41.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit", "medkit", "plating"]},
+	{"title": "The Chief", "seconds": 120, "hurry": 0, "enemies": [
+		{"type": "chief", "from": "boss"},
+	]},
 ]
 
 
