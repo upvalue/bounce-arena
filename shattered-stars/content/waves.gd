@@ -2,7 +2,7 @@ class_name Waves
 ## The whole game, in order. Clearing the last wave wins.
 ## Waves 1 to 5 are the robots, from design/robots.md. Waves 6 to 10 are the raiders, from
 ## art/raiders/ENEMIES.md, with a few robots mixed in. Waves 11 to 15 are the goblins, from
-## art/goblins/ENEMIES.md.
+## art/goblins/ENEMIES.md, and 16 to 20 the aliens, from art/aliens/ENEMIES.md.
 ##
 ## Each wave:
 ##   title     shown as it starts
@@ -144,6 +144,59 @@ const ALL: Array[Dictionary] = [
 	], "drops": ["medkit", "medkit", "plating"]},
 	{"title": "The Chief", "seconds": 120, "hurry": 0, "enemies": [
 		{"type": "chief", "from": "boss"},
+	]},
+
+	{"title": "Nursery", "seconds": 45, "faction": "aliens", "hurry": 20, "most": 45, "enemies": [
+		{"type": "egg", "count": 12},
+		{"type": "hatchling", "count": 15, "after": 2.0, "every": 0.1, "from": "edge"},
+		{"type": "gunhand", "count": 5, "after": 6.0, "from": "edge"},
+		{"type": "egg", "count": 12, "after": 8.0, "every": 0.1},
+		{"type": "hatchling", "count": 18, "after": 13.0, "every": 0.1, "from": "edge"},
+		{"type": "egg", "count": 15, "after": 18.0, "every": 0.1},
+		{"type": "gunhand", "count": 6, "after": 20.0, "from": "edge"},
+		{"type": "hatchling", "count": 24, "after": 24.0, "every": 0.1, "from": "edge"},
+		{"type": "egg", "count": 12, "after": 28.0, "every": 0.1},
+	]},
+	{"title": "Everything in threes", "seconds": 50, "hurry": 20, "most": 45, "enemies": [
+		{"type": "trine", "count": 6, "from": "edge"},
+		{"type": "runt", "count": 18, "after": 4.0, "every": 0.1, "from": "edge"},
+		{"type": "egg", "count": 12, "after": 8.0, "every": 0.1},
+		{"type": "trine", "count": 9, "after": 13.0, "every": 0.1, "from": "edge"},
+		{"type": "egg", "count": 12, "after": 19.0, "every": 0.1},
+		{"type": "runt", "count": 18, "after": 22.0, "every": 0.1, "from": "edge"},
+		{"type": "trine", "count": 12, "after": 25.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "Ink", "seconds": 55, "hurry": 20, "most": 45, "enemies": [
+		{"type": "brooder", "count": 3, "from": "edge"},
+		{"type": "hatchling", "count": 18, "after": 2.0, "every": 0.1, "from": "edge"},
+		{"type": "trine", "count": 6, "after": 7.0, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 11.0, "from": "edge"},
+		{"type": "brooder", "count": 4, "after": 15.0, "from": "edge"},
+		{"type": "puffcap", "count": 3, "after": 15.0},
+		{"type": "hatchling", "count": 18, "after": 19.0, "every": 0.1, "from": "edge"},
+		{"type": "trine", "count": 9, "after": 23.0, "every": 0.1, "from": "edge"},
+		{"type": "gunhand", "count": 6, "after": 27.0, "from": "edge"},
+		{"type": "brooder", "count": 4, "after": 29.0, "from": "edge"},
+		{"type": "hatchling", "count": 24, "after": 31.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit"]},
+	{"title": "All of them", "seconds": 60, "hurry": 24, "most": 45, "enemies": [
+		{"type": "spire", "count": 3, "from": "post"},
+		{"type": "trine", "count": 6, "from": "edge"},
+		{"type": "runt", "count": 18, "after": 4.0, "every": 0.1, "from": "edge"},
+		{"type": "walking_bomb", "count": 6, "after": 8.0, "from": "edge"},
+		{"type": "brooder", "count": 4, "after": 11.0, "from": "edge"},
+		{"type": "spinner", "count": 2, "after": 15.0},
+		{"type": "hatchling", "count": 18, "after": 17.0, "every": 0.1, "from": "edge"},
+		{"type": "trine", "count": 9, "after": 21.0, "every": 0.1, "from": "edge"},
+		{"type": "spire", "count": 3, "after": 23.0, "from": "post"},
+		{"type": "runt", "count": 18, "after": 25.0, "every": 0.1, "from": "edge"},
+		{"type": "walking_bomb", "count": 6, "after": 28.0, "from": "edge"},
+		{"type": "brooder", "count": 3, "after": 30.0, "from": "edge"},
+		{"type": "hatchling", "count": 24, "after": 32.0, "every": 0.1, "from": "edge"},
+		{"type": "trine", "count": 9, "after": 35.0, "every": 0.1, "from": "edge"},
+	], "drops": ["medkit", "medkit"]},
+	{"title": "The Matriarch", "seconds": 120, "most": 45, "enemies": [
+		{"type": "matriarch", "from": "boss"},
 	]},
 ]
 

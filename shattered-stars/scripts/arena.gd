@@ -154,6 +154,8 @@ func _physics_process(delta: float) -> void:
 	if stage != Stage.OVER:
 		run_time += delta
 	_keep_inside(player)
+	for enemy in enemies():
+		_keep_inside(enemy)
 	match stage:
 		Stage.BREAK:
 			_break_left -= delta
@@ -408,7 +410,8 @@ func _begin_wave() -> void:
 	_queue.sort_custom(func(a: Arrival, b: Arrival) -> bool: return a.time < b.time)
 
 
-## Being shoved by something big must never push the player through a wall.
+## Being shoved by something big must never push anyone into a wall. The wave could never end with an
+## enemy in there.
 func _keep_inside(who: Node3D) -> void:
 	who.position = inside(who.position)
 
