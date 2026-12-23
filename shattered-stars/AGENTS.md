@@ -23,6 +23,8 @@ Read `README.md` first for controls, layout and how to add waves, enemies and it
     godot --headless --import                   # once, before the first test run
     godot --headless --fixed-fps 60 --script res://tests/smoke_test.gd
 
+Only one game window for Phil at a time. Before opening one, check that no other is running, with `pgrep -af godot`. If one is, leave it alone and wait until Phil has closed it.
+
 Run the smoke test after changing scripts, scenes or `content/`. It plays every wave and exits non-zero on failure.
 
 ## Constraints
