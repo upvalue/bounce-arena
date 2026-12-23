@@ -11,7 +11,11 @@ const MOST_WARNING := 4
 
 ## For `tough_above`: how many seconds of damage it looks at, and how strongly it cuts it, 0 to 1.
 const TOUGH_OVER := 2.0
-const TOUGHNESS := 0.6
+const TOUGHNESS := 0.4
+## For `shows_damage`: how long it lights up, the soonest it does so again, and how many bits blow off.
+const FLASH_LASTS := 0.05
+const FLASH_EVERY := 0.12
+const BITS := 10
 
 @export var speed := 3.5
 @export var health := 3
@@ -24,6 +28,8 @@ const TOUGHNESS := 0.6
 ## For a boss: damage faster than this many a second counts for less and less, so that the strongest
 ## guns still win sooner but not at once. 0 for no such limit.
 @export var tough_above := 0.0
+## For a boss: lights up at each hit, and bits blow off it as its health goes down.
+@export var shows_damage := false
 ## Breaks into pieces when killed; see scripts/wreckage.gd. Turn it off for one that dies another way.
 @export var breaks_apart := true
 ## Other scenes this one lets loose, such as helpers or lobbed shells, so they can be drawn once
@@ -44,6 +50,10 @@ var _push := Vector3.ZERO
 var _damage_rate := 0.0
 var _damage_owed := 0.0
 
+var _flash_left := 0.0
+var _flash_meshes: Array[MeshInstance3D] = []
+static var _flash_material: StandardMaterial3D
+
 var _stuck_for := 0.0
 var _sidestep_left := 0.0
 var _side := 1.0 if randf() < 0.5 else -1.0
@@ -57,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	if not is_alive():
 		return # killed this frame, and about to be removed
 	_damage_rate *= exp(-delta / TOUGH_OVER)
+	_fade_flash(delta)
 	if start_delay > 0.0:
 		start_delay -= delta
 		return
@@ -72,6 +83,8 @@ func is_alive() -> bool:
 func take_damage(amount: int) -> void:
 	if not is_alive():
 		return
+	if shows_damage:
+		_show_damage(amount)
 	health -= amount
 	if not is_alive():
 		Sounds.play("boss_death" if boss else "enemy_death", _pitch())
@@ -81,6 +94,34 @@ func take_damage(amount: int) -> void:
 		queue_free()
 		return
 	_pulse(hit_pulse, 0.12)
+
+
+func _show_damage(amount: int) -> void:
+	if ceili(BITS * health / float(full_health)) > ceili(BITS * (health - amount) / float(full_health)):
+		var side := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * hit_radius * 0.7
+		Wreckage.of(get_parent()).burst(global_position + side + Vector3.UP, 1.2)
+	if _flash_left > 0.0:
+		return
+	_flash_left = FLASH_EVERY
+	if _flash_material == null:
+		_flash_material = StandardMaterial3D.new()
+		_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_flash_material.albedo_color = Color(1.0, 0.95, 0.85, 0.35)
+	_flash_meshes.assign($Visual.find_children("*", "MeshInstance3D", true, false))
+	for mesh in _flash_meshes:
+		mesh.material_overlay = _flash_material
+
+
+func _fade_flash(delta: float) -> void:
+	_flash_left -= delta
+	if _flash_left > FLASH_EVERY - FLASH_LASTS or _flash_meshes.is_empty():
+		return
+	for mesh: Variant in _flash_meshes:
+		if is_instance_valid(mesh):
+			mesh.material_overlay = null
+	_flash_meshes.clear()
 
 
 ## Works out how much of some damage counts, for an enemy that is `tough_above` some rate.

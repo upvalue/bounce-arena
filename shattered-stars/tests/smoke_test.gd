@@ -413,7 +413,7 @@ func _test_broadside() -> void:
 
 	# However hard it is hit, it lasts a while.
 	boss.health = boss.full_health
-	for i in 600:
+	for i in 180:
 		boss.take_bullet(20, boss.global_position - boss.global_basis.z)
 		await _steps(1)
 	_check(boss.health < boss.full_health and boss.is_alive(), "a very strong gun can't end it at once")

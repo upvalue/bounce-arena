@@ -553,7 +553,8 @@ func _on_boss_killed() -> void:
 
 
 func _on_wave_cleared() -> void:
-	print("Wave %d took %d s (aim: %d)" % [wave_number, roundi(run_time - _wave_began), wave.seconds])
+	print("Wave %d took %d s (aim: %d) with %s" % [wave_number, roundi(run_time - _wave_began), wave.seconds,
+			", ".join(player.items.map(func(item: Item) -> String: return item.id))])
 	bullets.live.clear()
 	for bomb: Bomb in get_tree().get_nodes_in_group("bombs"):
 		bomb.fizzle()

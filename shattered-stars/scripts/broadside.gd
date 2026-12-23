@@ -108,6 +108,8 @@ func _change_stage() -> void:
 
 func _throw_captain() -> void:
 	var captain: Node3D = $Visual.find_child("Captain", true, false)
+	if captain == null:
+		return
 	var arena := get_parent()
 	captain.reparent(arena)
 	var lands := captain.global_position + global_basis.z * 3.5
