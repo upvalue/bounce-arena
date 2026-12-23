@@ -104,7 +104,8 @@ func _act(target: Player, delta: float) -> void:
 
 
 func _is_unseen() -> bool:
-	return _hiding != null and (not _hiding.can_attack() or InkCloud.covers(get_tree(), global_position))
+	return _hiding != null and (not _hiding.can_attack() or (not _hiding.shows_through_ink
+			and InkCloud.covers(get_tree(), global_position)))
 
 
 ## Walks at the player, or slips away while hidden.

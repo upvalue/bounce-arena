@@ -47,7 +47,7 @@ void fragment() {
 	float lip = inside * (1.0 - smoothstep(0.05, 0.30, reach - r));
 	vec3 colour = mix(vec3(0.016, 0.014, 0.028), vec3(0.120, 0.102, 0.168), smoothstep(0.36, 0.66, ink));
 	colour += vec3(0.110, 0.095, 0.150) * thread * (0.30 + 0.65 * lip) + vec3(0.110, 0.098, 0.145) * lip;
-	float thick = inside * mix(0.86, 0.95, smoothstep(0.3, 0.6, ink));
+	float thick = inside * mix(0.68, 0.80, smoothstep(0.3, 0.6, ink));
 	thick *= 1.0 - smoothstep(0.0, 0.55, fade * 1.05 - (0.75 - ink));
 	float near = distance(world.xz, player_at.xz) + (ink - 0.5) * 1.3;
 	thick *= mix(0.16, 1.0, smoothstep(sight * 0.55, sight, near));

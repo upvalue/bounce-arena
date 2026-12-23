@@ -28,11 +28,11 @@ static func let_out(arena: Node, at: Vector3, size: float) -> void:
 	arena.add_child.call_deferred(cloud)
 
 
-## Whether there is ink over this spot.
-static func covers(tree: SceneTree, at: Vector3) -> bool:
-	for cloud: InkCloud in tree.get_nodes_in_group("ink"):
+## Whether there is ink, even if it is fading, over this spot, or within `margin` of it.
+static func covers(tree: SceneTree, at: Vector3, margin := 0.0) -> bool:
+	for cloud: InkCloud in tree.get_nodes_in_group("any_ink"):
 		var gap := cloud.global_position - at
-		if Vector2(gap.x, gap.z).length() < WIDTH / 2.0 * cloud._size:
+		if Vector2(gap.x, gap.z).length() < WIDTH / 2.0 * cloud._size + margin:
 			return true
 	return false
 
