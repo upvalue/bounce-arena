@@ -1,6 +1,7 @@
 extends CenterContainer
 ## Who made the music. Its licence, CC BY 4.0, asks for the songs, author, source and licence to
-## be named and for changes to be mentioned, so keep all of them.
+## be named and for changes to be mentioned, so keep all of them. The title screen has a short
+## version.
 
 const SOURCE := "https://ericskiff.com/music/"
 const LICENCE := "https://creativecommons.org/licenses/by/4.0/"

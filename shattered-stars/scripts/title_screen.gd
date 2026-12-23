@@ -5,9 +5,15 @@ const PICTURE_SIZE := Vector2(1280, 800)
 ## Where the menu goes and how big its text is, when the picture is shown at PICTURE_SIZE.
 const MENU_AT := Vector2(56, 250)
 const FONT_SIZE := 30
+## The music's credit, which its licence requires. It goes at the bottom, in line with the menu.
+const CREDIT := "Music: Resistor Anthems by Eric Skiff (CC BY 4.0)"
+const CREDIT_AT := Vector2(56, 742)
+const CREDIT_FONT_SIZE := 20
+const CREDITS := "res://scenes/credits.tscn"
 
 @onready var _picture: TextureRect = $Picture
 @onready var _menu: VBoxContainer = $Menu
+@onready var _credit: Button = $Credit
 
 
 func _ready() -> void:
@@ -18,9 +24,11 @@ func _ready() -> void:
 		wizard.pressed.connect(func() -> void:
 			DebugOptions.set_wizard_mode(not DebugOptions.wizard_mode)
 			wizard.text = _wizard_label())
-	_add_button("Credits", _open.bind("res://scenes/credits.tscn"))
+	_add_button("Credits", _open.bind(CREDITS))
 	if not OS.has_feature("web"):
 		_add_button("Quit", get_tree().quit)
+	_credit.text = CREDIT
+	_credit.pressed.connect(_open.bind(CREDITS))
 	resized.connect(_fit)
 	_menu.minimum_size_changed.connect(_menu.reset_size) # shrinks again with the text
 	_fit()
@@ -58,3 +66,6 @@ func _fit() -> void:
 	_picture.position = Vector2(maxf(size.x - _picture.size.x, 0.0), 0.0)
 	theme.default_font_size = roundi(FONT_SIZE * zoom)
 	_menu.position = _picture.position + MENU_AT * zoom
+	_credit.add_theme_font_size_override("font_size", roundi(CREDIT_FONT_SIZE * zoom))
+	_credit.reset_size()
+	_credit.position = _picture.position + CREDIT_AT * zoom

@@ -118,6 +118,12 @@ func _test_title_screen() -> void:
 		var title := await _open(TITLE)
 		var menu: Control = title.get_node("Menu")
 		_check(Rect2(Vector2.ZERO, title.size).encloses(menu.get_rect()), "title menu fits a window of %s" % window)
+		var credit: Button = title.get_node("Credit")
+		_check(Rect2(Vector2.ZERO, title.size).encloses(credit.get_rect()) and not credit.get_rect().intersects(menu.get_rect()),
+				"the music's credit fits a window of %s" % window)
+		credit.pressed.emit()
+		await _steps(3)
+		_check(current_scene.name == "Credits", "and opens the credits")
 	root.size = shape
 
 	var title := await _open(TITLE)

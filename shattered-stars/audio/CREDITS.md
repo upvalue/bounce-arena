@@ -1,6 +1,6 @@
 # Audio credits
 
-Players see the music's credit under **Credits** on the title screen (`scripts/credits.gd`).
+Players see a line crediting the music at the bottom of the title screen (`scripts/title_screen.gd`), and the full credit under **Credits** there (`scripts/credits.gd`).
 
 ## Music
 
