@@ -30,8 +30,6 @@ static func create(from: Item) -> Ability:
 func _physics_process(delta: float) -> void:
 	if not _player.is_alive():
 		return
-	if _wait > 0.0 and _wait <= delta:
-		Sounds.play("ability_ready")
 	_wait = maxf(_wait - delta, 0.0)
 	_pressed_for = maxf(_pressed_for - delta, 0.0)
 	if Input.is_action_just_pressed("ability"):

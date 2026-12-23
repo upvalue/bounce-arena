@@ -80,7 +80,6 @@ func take_damage(amount: int) -> void:
 		killed.emit()
 		queue_free()
 		return
-	Sounds.play("enemy_hit", _pitch())
 	_pulse(hit_pulse, 0.12)
 
 

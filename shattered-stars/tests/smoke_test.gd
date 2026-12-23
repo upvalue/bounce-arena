@@ -1114,7 +1114,9 @@ func _test_wizard_mode() -> void:
 ## Nothing is heard, since tests run without a sound device.
 func _test_sounds() -> void:
 	var quoted := RegEx.create_from_string('"([^"]*)"')
-	var folders := ["res://scripts/", "res://scripts/abilities/"]
+	var folders := ["res://scripts/"]
+	for folder in DirAccess.get_directories_at("res://scripts/"):
+		folders.append("res://scripts/%s/" % folder)
 	for folder: String in folders:
 		for file in DirAccess.get_files_at(folder):
 			if not file.ends_with(".gd") or file == "sounds.gd":
@@ -1131,7 +1133,7 @@ func _test_sounds() -> void:
 		sounds[id].last = -1000.0
 	arena.bullets.fire(arena.player, Vector3.RIGHT, 14.0, 1)
 	await _steps(60)
-	for id in ["player_shot", "bullet_bounce", "bullet_arm", "player_hit"]:
+	for id in ["player_shot", "player_hit"]:
 		_check(sounds[id].last > 0.0, "a shot that comes back plays %s" % id)
 
 	await _press_start()

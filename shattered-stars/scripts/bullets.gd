@@ -336,7 +336,8 @@ func _show_firing(bullet: Bullet) -> void:
 	var at := bullet.position + bullet.direction * bullet.hidden_for
 	_add_effect(Card.MUZZLE, at, bullet.direction, color, sqrt(bullet.size), 0.09, 1.0, 0.0, drift)
 	_add_sparks(2, at, bullet.direction, 0.5, 9.0, color, 0.8)
-	Sounds.play("player_shot" if bullet.from_player else "enemy_shot", 1.0 / sqrt(bullet.size))
+	if bullet.from_player:
+		Sounds.play("player_shot", 1.0 / sqrt(bullet.size))
 
 
 ## Call before the bullet turns, but once it counts as bounced.
@@ -351,9 +352,6 @@ func _show_bounce(bullet: Bullet, normal: Vector3) -> void:
 			1.0 - 0.5 * _crowd())
 	_add_sparks(7, bullet.position, bullet.direction.bounce(normal).lerp(normal, 0.4).normalized(),
 			0.9, 11.0, color, sqrt(bullet.size))
-	Sounds.play("bullet_bounce")
-	if bullet.from_player and bullet.bounces == 1:
-		Sounds.play("bullet_arm")
 
 
 ## `at` is the closest it came to the middle of the target.

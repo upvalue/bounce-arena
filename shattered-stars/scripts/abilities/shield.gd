@@ -15,7 +15,6 @@ func protects() -> bool:
 
 func _use() -> bool:
 	_left = seconds
-	Sounds.play("ability_shield")
 	_bubble = AbilityEffect.add(self, AbilityEffect.Kind.SHIELD, global_position, radius, seconds)
 	return true
 

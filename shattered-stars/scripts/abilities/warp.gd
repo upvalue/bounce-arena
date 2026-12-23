@@ -18,7 +18,6 @@ func _use() -> bool:
 	if from.distance_to(to) < shortest:
 		return false
 	_player.global_position = to
-	Sounds.play("ability_warp")
 	_player.reset_physics_interpolation()
 	var arena := _player.get_parent()
 	AbilityEffect.add(arena, AbilityEffect.Kind.LEAVE, from, 1.1, 0.35)
