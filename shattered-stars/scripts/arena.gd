@@ -98,7 +98,7 @@ static func random_items(first_wave: int) -> Array[String]:
 	return found
 
 
-## A new kind of shot after a boss, and anything else after other waves.
+## After a boss the new kinds of shot come first, and other items make up the number.
 static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 	var choices: Array[Item] = []
 	var others: Array[Item] = []
@@ -106,9 +106,10 @@ static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 		var item := Item.create(id)
 		if item.offered and who.can_take(item):
 			(choices if item.projectile == after.has_boss() else others).append(item)
-	if choices.is_empty():
-		choices = others
 	choices.shuffle()
+	if after.has_boss():
+		others.shuffle()
+		choices.append_array(others)
 	# Something from the list goes first, unless the player can't take any of it.
 	for item in choices:
 		if item.id in after.include:
@@ -168,7 +169,7 @@ func _physics_process(delta: float) -> void:
 				var heading := "Choose an upgrade"
 				if not _choices[0].ability.is_empty():
 					heading = ABILITY_HEADING
-				elif _choices[0].projectile:
+				elif _choices.all(func(item: Item) -> bool: return item.projectile):
 					heading = "Choose a new kind of shot"
 				upgrades.open(heading, _choices, player)
 		Stage.FIGHT:

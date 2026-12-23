@@ -722,6 +722,16 @@ func _test_projectiles() -> void:
 	var after_boss := Wave.create(5)
 	_check(after_boss.has_boss() and Arena._choices_for(player, 3, after_boss).all(
 			func(item: Item) -> bool: return item.projectile), "a boss gives a choice of new shots")
+	for held: Array in [["scatter", "scatter"], ["saw", "saw", "shell", "shell"],
+			["scatter", "scatter", "saw", "saw", "shell", "shell"]]:
+		player.remove_items()
+		for id: String in held:
+			player.take(Item.create(id))
+		var ids := Arena._choices_for(player, 3, after_boss).map(func(item: Item) -> String: return item.id)
+		_check(ids.size() == 3 and ["scatter", "saw", "shell"].all(func(id: String) -> bool:
+				return (id in ids) == (player.count_of(id) < 2)),
+				"there are still three choices after a boss, holding %s" % [held])
+	player.remove_items()
 	var usual := true
 	for i in 20:
 		usual = usual and Arena._choices_for(player, 3, Wave.create(2)).all(
