@@ -17,7 +17,7 @@ hit_radius = 0.5
 preferred_distance = 3.0
 fire_interval = 2.4
 windup = 0.5
-turn_speed = 90.0
+turn_speed = 60.0
 shot = SubResource("shot")
 
 [node name="Visual" parent="." index="1"]
