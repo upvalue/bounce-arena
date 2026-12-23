@@ -34,6 +34,8 @@ static var start_character := "standard"
 static var start_items: Array[String] = []
 ## Restarting and leaving work at any time while playtesting, but not in a real run.
 static var playtesting := false
+## Opens on the pause screen, only the first time.
+static var starts_paused := false
 
 
 class Arrival:
@@ -140,6 +142,11 @@ func _ready() -> void:
 			_decorate(Wave.create(number + 1).faction, false)
 		_announce(start_wave)
 	WarmUp.run(self, _scenes_to_warm_up())
+	if starts_paused:
+		starts_paused = false
+		for i in WarmUp.FRAMES + 1:
+			await get_tree().process_frame
+		$PauseScreen.open()
 
 
 ## The abilities to choose between, which are the items that give one.

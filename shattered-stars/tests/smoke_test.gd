@@ -19,7 +19,7 @@ func _run() -> void:
 	DebugOptions.set_wizard_mode(false)
 	await _test_title_screen()
 	await _test_playtest_menu()
-	_test_launch_options()
+	await _test_launch_options()
 	_test_content()
 	await _test_moving_and_shooting()
 	await _test_bodies()
@@ -141,6 +141,18 @@ func _test_launch_options() -> void:
 	root.get_node("Launcher").set_up("", "", "", "warp")
 	_check(Arena.start_items == (["warp"] as Array[String]), "launch options set the ability")
 	_check(Arena.start_character == "standard", "the usual character is used when none is given")
+	Arena.starts_paused = true
+	var arena := await _start(3)
+	for i in 10:
+		await process_frame
+	var screen: CanvasLayer = arena.get_node("PauseScreen")
+	_check(paused and screen.visible and arena.enemies().is_empty(), "a game can start paused")
+	screen.close()
+	_check(not paused and arena.wave_number == 3, "and carries on from the wave it was given")
+	arena = await _start(3)
+	for i in 10:
+		await process_frame
+	_check(not paused, "only the first game starts paused")
 
 
 ## Catches misspelt names and settings in content/.

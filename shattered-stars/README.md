@@ -51,6 +51,7 @@ Any one of these is enough. On the web, use `?wave=3&character=heavy&items=rubbe
 - `--wave=0` is an empty arena, for getting the feel of moving and shooting.
 - `--ability` is `shield`, `warp` or `pulse`. Without it, you choose one after the first wave you clear.
 - `--items=random` gives one random item for each wave skipped, for a fair try at a later wave.
+- `--paused` opens on the pause screen (`&paused` on the web). Restarting doesn't pause again.
 - Restarting keeps the same start.
 - The terminal prints how long each wave took next to its target.
 

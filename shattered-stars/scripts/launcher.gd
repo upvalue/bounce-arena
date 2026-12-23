@@ -2,6 +2,7 @@ extends Node
 ## Goes straight into the arena when any of these are given:
 ##   desktop: godot --path . -- --wave=3 --character=heavy --items=rubber,splitter --ability=warp
 ##   web:     index.html?wave=3&character=heavy&items=rubber,splitter&ability=warp
+## --paused (or &paused) opens on the pause screen, and is enough on its own.
 ## Wave 0 has no enemies. --items=random gives one random item for each wave skipped.
 
 
@@ -10,7 +11,8 @@ func _ready() -> void:
 	var character := LaunchOptions.read("character")
 	var items := LaunchOptions.read("items")
 	var ability := LaunchOptions.read("ability")
-	if not (wave + character + items + ability).is_empty():
+	Arena.starts_paused = LaunchOptions.has("paused")
+	if Arena.starts_paused or not (wave + character + items + ability).is_empty():
 		set_up(wave, character, items, ability)
 		get_tree().change_scene_to_file.call_deferred(Arena.SCENE)
 
