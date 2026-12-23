@@ -5,8 +5,13 @@ extends Enemy
 enum State { WALK, AIM, LOCKED, REST }
 
 const EDGE := 9.6
-## Moves somewhere else after this long without seeing the player, or on the way there.
-const PATIENCE := 3.0
+## Moves somewhere else after this long without seeing the player.
+const PATIENCE := 1.5
+## Gives up on reaching a place after this long, or this long held up by something in the way.
+const LONGEST_WALK := 8.0
+const LONGEST_STUCK := 0.5
+## Goes to the nearest of this many good places.
+const SPOTS_TO_WEIGH := 3
 const LINE_BOUNCES := 1
 
 @export var shot: EnemyShot
@@ -20,6 +25,7 @@ var state := State.WALK
 var _left := 0.0
 var _spot := Vector3.INF
 var _waited := 0.0
+var _stuck := 0.0
 var _line: WarningLine
 
 
@@ -66,24 +72,38 @@ func _go_to_spot(target: Player, delta: float) -> void:
 	_waited += delta
 	var way := _spot - global_position
 	way.y = 0.0
-	if way.length() < 0.5 or _waited > PATIENCE * 2.0:
+	if _stuck > LONGEST_STUCK and not _can_see(target):
+		_pick_spot(target)
+		return
+	if way.length() < 0.5 or _waited > LONGEST_WALK or _stuck > LONGEST_STUCK:
 		state = State.REST
 		_left = 0.4
 		_waited = 0.0
 		return
 	_face(way)
+	var from := global_position
 	_walk(way, delta)
+	_stuck = 0.0 if from.distance_to(global_position) > speed * delta * 0.3 else _stuck + delta
 
 
 func _pick_spot(target: Player) -> void:
 	state = State.WALK
 	_waited = 0.0
-	for attempt in 20:
+	_stuck = 0.0
+	_spot = Vector3.INF
+	var found := 0
+	for attempt in 30:
 		var along := randf_range(-EDGE, EDGE)
 		var side := EDGE * (1.0 if randf() < 0.5 else -1.0)
-		_spot = Vector3(along, 0.0, side) if randf() < 0.5 else Vector3(side, 0.0, along)
-		if _spot.distance_to(target.global_position) > keeps_away and _sees(_spot, target):
-			return
+		var spot := Vector3(along, 0.0, side) if randf() < 0.5 else Vector3(side, 0.0, along)
+		if spot.distance_to(target.global_position) > keeps_away and _sees(spot, target):
+			found += 1
+			if _spot == Vector3.INF or global_position.distance_to(spot) < global_position.distance_to(_spot):
+				_spot = spot
+			if found == SPOTS_TO_WEIGH:
+				return
+	if found == 0:
+		_spot = Vector3(randf_range(-EDGE, EDGE), 0.0, EDGE * (1.0 if randf() < 0.5 else -1.0))
 
 
 func _sees(from: Vector3, target: Player) -> bool:
