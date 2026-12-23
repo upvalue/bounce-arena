@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="shot"]
 script = ExtResource("shot_script")
 shape = 1
-speed = 5.5
+speed = 5.0
 bounces = 0
 reach = 8.0
 
@@ -19,7 +19,7 @@ breaks_apart = true
 speed = 2.5
 health = 7
 preferred_distance = 9.5
-fire_interval = 3.0
+fire_interval = 3.4
 windup = 0.35
 shot = SubResource("shot")
 brings = Array[PackedScene]([ExtResource("shell")])

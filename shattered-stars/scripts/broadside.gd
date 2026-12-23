@@ -24,11 +24,11 @@ const ENOUGH_HELPERS := 6
 
 @export_group("Ring")
 @export var ring_shot: EnemyShot
-@export var volley_every := 1.2
+@export var volley_every := 1.5
 ## How far the ring turns between volleys, in degrees.
 @export var volley_turn := 15.0
 @export var spiral_shot: EnemyShot
-@export var spiral_every := 0.18
+@export var spiral_every := 0.26
 ## In degrees a second. Twice as fast in the last stage.
 @export var spiral_speed := 35.0
 ## It changes direction this often, and stops firing for a moment as a warning.
@@ -37,9 +37,9 @@ const ENOUGH_HELPERS := 6
 
 @export_group("Cannons")
 @export var shell: EnemyShot
-@export var shells_every := 4.0
+@export var shells_every := 4.5
 @export var shell_warning := 0.7
-@export var shell_bursts := 8
+@export var shell_bursts := 6
 
 @export_group("Helpers")
 ## `brings` holds the helper for the first stage, then the one for the rest.

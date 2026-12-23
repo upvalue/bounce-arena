@@ -23,6 +23,7 @@ var drops: Array[String] = []
 var seconds := 0
 var hurry := 2
 var most := 25
+var hides := true
 var groups: Array[Group] = []
 
 

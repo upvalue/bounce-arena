@@ -7,18 +7,18 @@
 [sub_resource type="Resource" id="shot"]
 script = ExtResource("shot_script")
 shape = 1
-speed = 7.5
+speed = 6.5
 bounces = 0
-count = 7
-spread = 50.0
+count = 5
+spread = 44.0
 reach = 7.0
 
 [node name="Scatter" instance=ExtResource("base")]
 breaks_apart = true
-speed = 4.5
+speed = 3.8
 health = 7
 preferred_distance = 5.0
-fire_interval = 1.8
+fire_interval = 2.2
 windup = 0.45
 shot = SubResource("shot")
 

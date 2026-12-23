@@ -14,8 +14,10 @@ collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("script")
-speed = 4.5
-health = 14
+speed = 3.9
+health = 9
+attack_interval = 1.2
+windup = 0.35
 hit_radius = 0.6
 attack_range = 1.2
 curve = 65.0
@@ -32,4 +34,4 @@ stride = 6.0
 
 [node name="Hiding" type="Node" parent="."]
 script = ExtResource("hiding")
-on_arrival = 2.4
+on_arrival = 1.6

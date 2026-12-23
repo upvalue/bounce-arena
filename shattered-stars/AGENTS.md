@@ -5,7 +5,7 @@ shattered-stars: a top-down 3D shooter in Godot 4.8 (GDScript). Bullets bounce o
 ## The game
 
 - **One square arena.** Robotron-style waves of enemies until the last one is cleared. The arena can be decorated.
-- **Four factions in turn**, each harder and with its own twist: robots (contact and simple bombs), raiders (guns), goblins (poison) and aliens (enemies that hatch or multiply). By the end it should be incredibly chaotic.
+- **Four factions in turn**, three waves and a boss each (16 waves), each harder and with its own twist: robots (contact and simple bombs), raiders (guns), goblins (poison) and aliens (enemies that hatch or multiply). By the end it should be incredibly chaotic.
 - **Builds come only from items** that change how the gun behaves, in the spirit of Noita, plus some health and defence. There is an upgrade after every wave. Bounced shots only do more damage through items.
 - **Length:** about 20 minutes, up to 30 for a slow player. Boss fights take about 2 minutes each.
 - **The story isn't told in the game.** The setting is a worldship hijacked by a rogue AI.

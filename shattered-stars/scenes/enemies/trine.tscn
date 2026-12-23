@@ -15,11 +15,12 @@ collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("script")
-speed = 2.5
-health = 55
+speed = 2.3
+health = 38
+attack_interval = 1.2
 hit_radius = 0.9
 attack_range = 1.6
-windup = 0.35
+windup = 0.45
 splits_into = 3
 brings = Array[PackedScene]([ExtResource("shard"), ExtResource("hidden_alien")])
 

@@ -13,8 +13,10 @@ collision_layer = 4
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("script")
-speed = 5.0
-health = 5
+speed = 4.2
+health = 4
+attack_interval = 1.2
+windup = 0.35
 hit_radius = 0.45
 
 [node name="Shape" type="CollisionShape3D" parent="."]

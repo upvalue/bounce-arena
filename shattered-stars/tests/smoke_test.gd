@@ -345,7 +345,7 @@ func _test_lobbing() -> void:
 
 
 func _test_calling_in() -> void:
-	var arena := await _start(5)
+	var arena := await _start(4)
 	arena.player.health = 100000
 	while arena.enemies().is_empty():
 		await _steps(1)
@@ -403,7 +403,7 @@ func _test_raiders() -> void:
 
 
 func _test_broadside() -> void:
-	var arena := await _start(10)
+	var arena := await _start(8)
 	arena.player.health = 100000
 	while arena.enemies().is_empty():
 		await _steps(1)
@@ -550,7 +550,7 @@ func _test_hauler() -> void:
 	_check(arena.enemies().size() == 7, "it lets out mites once it is hurt")
 
 	# Behind a piece of cover: it drives round at first, then smashes through.
-	arena = await _start(5)
+	arena = await _start(4)
 	DebugOptions.no_damage = true
 	while arena.enemies().is_empty():
 		await _steps(1)
@@ -580,7 +580,7 @@ func _test_hauler() -> void:
 	await _steps(5)
 	_check(arena.cover().size() == 4 and arena._broken.is_empty(), "the cover comes back when the wave starts again")
 
-	arena = await _start(5)
+	arena = await _start(4)
 	await _steps(300)
 	arena.player.health = 1
 	hauler = arena.enemies()[0]
@@ -734,7 +734,7 @@ func _test_projectiles() -> void:
 
 	var player := arena.player
 	player.remove_items()
-	var after_boss := Wave.create(5)
+	var after_boss := Wave.create(4)
 	_check(after_boss.has_boss() and Arena._choices_for(player, 3, after_boss).all(
 			func(item: Item) -> bool: return item.projectile), "a boss gives a choice of new shots")
 	for held: Array in [["scatter"], ["saw", "shell"], ["scatter", "saw", "shell"]]:
@@ -1207,7 +1207,7 @@ func _test_item_editor() -> void:
 	ItemChanges.use_file(FILE)
 	_check(not ItemChanges.is_on("saw") and Item.create("rubber").add.bounces == 3, "changes are kept for next time")
 	for i in 40:
-		if Arena._choices_for(player, 99, Wave.create(5)).any(func(item: Item) -> bool: return item.id == "saw"):
+		if Arena._choices_for(player, 99, Wave.create(4)).any(func(item: Item) -> bool: return item.id == "saw"):
 			_check(false, "an item out of the game is never offered")
 			break
 	root.get_node("Launcher").set_up("0", "", "saw", "warp")

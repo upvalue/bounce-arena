@@ -2,7 +2,7 @@
 
 Human pirates who boarded the ship to strip it. They are the first enemies built around guns, so this is where the arena starts to fill with bullets.
 
-All of this is in the game, as waves 6 to 10. The numbers below are the first guesses; the current ones are in `scenes/enemies/` and `content/waves.gd`. The Shield is called `shieldbearer` there. For scale: the player has 10 health, moves at 7 m/s and does about 4.5 damage a second with the starting gun.
+All of this is in the game, as waves 5 to 8, with fewer and slower bullets than here. The numbers below are the first guesses; the current ones are in `scenes/enemies/` and `content/waves.gd`. The Shield is called `shieldbearer` there. For scale: the player has 10 health, moves at 7 m/s and does about 4.5 damage a second with the starting gun.
 
 **The idea:** each raider fires a different *shape* of danger. One alone is easy to read. Two or three at once make you find the gap where their patterns cross. Raiders also hit each other, so leading them into crossfire is a real tactic.
 

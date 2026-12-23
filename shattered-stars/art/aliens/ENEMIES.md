@@ -8,6 +8,11 @@ with Phil yet, and every number is a starting guess.
 `tests/aliens_test.gd` checks them. Those hold the real numbers. Health is much higher than first planned: by this act the
 player has 15 or more upgrades, and the first version died as fast as it arrived.
 
+**Made much easier on 2026-12-22**, after Phil found the act "unmanageably hard". It is now waves 13 to 16: eggs first, then
+splitting, then hiding, laying and Spires together, then the boss. The numbers below are from before that. Eggs now hold
+two, a broken plate becomes one trine, and at most 18 to 26 are alive at once. `scenes/enemies/` and `content/waves.gd`
+have the current numbers.
+
 **What this act teaches:** choose what to kill first. The room fills itself up, so shooting whatever is nearest makes it
 worse. None of them fire bullets: the bullets in the room are your own, plus any Raiders mixed in.
 

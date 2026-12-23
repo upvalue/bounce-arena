@@ -32,7 +32,8 @@ var _meshes: Array[MeshInstance3D] = []
 func _ready() -> void:
 	_last_health = _enemy.health
 	_enemy.killed.connect(_on_killed)
-	if on_arrival > 0.0:
+	var arena := _enemy.get_parent() as Arena
+	if on_arrival > 0.0 and (arena == null or arena.wave == null or arena.wave.hides):
 		hide_for(on_arrival)
 
 

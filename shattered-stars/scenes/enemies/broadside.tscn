@@ -8,20 +8,20 @@
 
 [sub_resource type="Resource" id="ring"]
 script = ExtResource("shot_script")
-speed = 6.5
-count = 3
-spread = 18.0
+speed = 5.5
+count = 2
+spread = 14.0
 
 [sub_resource type="Resource" id="spiral"]
 script = ExtResource("shot_script")
-speed = 6.5
+speed = 5.5
 bounces = 0
 
 [sub_resource type="Resource" id="shell"]
 script = ExtResource("shot_script")
 shape = 3
 damage = 2
-speed = 8.0
+speed = 7.0
 bounces = 0
 
 [sub_resource type="CylinderShape3D" id="shape"]

@@ -29,22 +29,22 @@ func _test_eggs() -> void:
 	var arena := await _practice()
 	arena.player.global_position = Vector3(9, 0, 9)
 	_alien(arena, "egg", Vector3(-6, 0, 0))
-	await _steps(60 * 5)
+	await _steps(60 * 6)
 	_check(_count(arena, "egg") == 1 and _count(arena, "hatchling") == 0, "an egg waits")
 	await _steps(75)
-	_check(_count(arena, "egg") == 0 and _count(arena, "hatchling") == 3, "then lets out three hatchlings")
+	_check(_count(arena, "egg") == 0 and _count(arena, "hatchling") == 2, "then lets out two hatchlings")
 
 	arena = await _practice()
 	arena.player.global_position = Vector3(9, 0, 9)
 	_alien(arena, "egg", Vector3(-6, 0, 0)).take_damage(999)
-	await _steps(60 * 7)
+	await _steps(60 * 8)
 	_check(arena.enemies().is_empty() and arena.kills == 1, "one killed in time lets out none")
 
 	arena = await _practice()
 	arena.player.global_position = Vector3(9, 0, 9)
 	for i in 25:
 		_alien(arena, "egg", Vector3(-9 + i % 5, 0, -9 + i / 5))
-	await _steps(60 * 8)
+	await _steps(60 * 9)
 	_check(_count(arena, "egg") == 25, "eggs wait while the arena is full")
 
 
@@ -98,13 +98,13 @@ func _test_brooder() -> void:
 		for enemy in arena.enemies():
 			if not enemy is Egg and not enemy is Brooder:
 				enemy.take_damage(999)
-	_check(most in [1, 2, 3, 4] and brooder._laid == 6 and _count(arena, "egg") == 0, "a brooder lays six eggs, then stops")
+	_check(most in [1, 2, 3] and brooder._laid == 4 and _count(arena, "egg") == 0, "a brooder lays four eggs, then stops")
 	brooder.take_damage(1)
 	await _steps(3)
 	_check(get_nodes_in_group("ink").size() == 1, "it lets out ink when first hit")
 	brooder.take_damage(999)
 	await _steps(3)
-	_check(_count(arena, "egg") == 3 and get_nodes_in_group("ink").size() == 2, "it spills three eggs, under more ink")
+	_check(_count(arena, "egg") == 2 and get_nodes_in_group("ink").size() == 2, "it spills two eggs, under more ink")
 
 
 func _test_spire() -> void:
@@ -151,8 +151,8 @@ func _test_matriarch() -> void:
 	_check(boss.health == boss.full_health - 1, "her head takes normal damage")
 	boss._shields[1].struck.emit(999)
 	await _steps(5)
-	_check(boss.plates_lost == 1 and _count(arena, "trine") == 3 and not is_instance_valid(boss._shields[1]),
-			"a broken plate becomes three trines")
+	_check(boss.plates_lost == 1 and _count(arena, "trine") == boss.trines_a_plate and not is_instance_valid(boss._shields[1]),
+			"a broken plate becomes a trine")
 	_check(boss.get_node("Hiding").is_hidden() and get_nodes_in_group("ink").size() == 1, "and she hides in ink")
 	boss.take_damage(ceili(boss.full_health / 2.0) + 2)
 	await _steps(5)

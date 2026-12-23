@@ -9,7 +9,7 @@
 script = ExtResource("shot_script")
 shape = 2
 damage = 3
-speed = 22.0
+speed = 17.0
 bounces = 2
 
 [node name="Longshot" instance=ExtResource("base")]

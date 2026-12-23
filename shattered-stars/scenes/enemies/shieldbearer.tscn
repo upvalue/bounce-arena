@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="shot"]
 script = ExtResource("shot_script")
-speed = 6.0
+speed = 5.5
 
 [node name="Shieldbearer" instance=ExtResource("base")]
 breaks_apart = true
