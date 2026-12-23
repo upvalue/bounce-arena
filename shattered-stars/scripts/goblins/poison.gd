@@ -6,6 +6,7 @@ extends Node3D
 
 const POOL := "res://scenes/goblins/poison_pool.tscn"
 const POT := "res://scenes/goblins/spore_pot.tscn"
+const BOMB := "res://scenes/goblins/poison_bomb.tscn"
 ## The size that hurts. A large pool is the same one at twice the scale.
 const SMALL := 1.2
 const LARGE := 2.4
@@ -24,6 +25,8 @@ const MOST := 24.0
 const SICK_EVERY := 1.5
 const SICK_TIMES := 3
 const SICK_LOOK := Color(0.42, 0.55, 0.12, 0.5)
+## Makes bombs stand out from the floor.
+const BOMB_LOOK := Color(0.42, 0.56, 0.1, 0.5)
 
 
 class Pool:
@@ -52,6 +55,7 @@ var _sick_left := 0
 var _next_sick := 0.0
 var _health_was := 0
 var _sick_look: StandardMaterial3D
+var _bomb_look: StandardMaterial3D
 
 
 ## The poison in an arena, made the first time it's needed.
@@ -99,6 +103,24 @@ func throw_pot(from: Vector3, to: Vector3, lets_out := Callable()) -> void:
 			lets_out.call(at))
 
 
+## A bigger pot that also hurts any player inside its mark when it lands.
+func throw_bomb(from: Vector3, to: Vector3) -> void:
+	var arena := get_parent()
+	if arena is Arena:
+		to = arena.inside(to, 0.8)
+	var bomb := Lob.throw(load(BOMB), arena, from, to)
+	if _bomb_look == null:
+		_bomb_look = _tinted(BOMB_LOOK)
+	_tint(bomb.get_node("Visual"), _bomb_look)
+	bomb.landed.connect(func(at: Vector3) -> void:
+		Wreckage.of(arena).shatter(bomb.get_node("Visual"), 1.0)
+		Sounds.play("bomb_blast", 1.2)
+		add_pool(at)
+		for player: Player in get_tree().get_nodes_in_group("players"):
+			if Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length() < SMALL:
+				player.take_damage(DAMAGE))
+
+
 func is_poisoned(at: Vector3) -> bool:
 	for pool in pools:
 		if pool.hurts() and Vector2(at.x - pool.at.x, at.z - pool.at.z).length() < pool.radius:
@@ -116,7 +138,7 @@ func infect(player: Player) -> void:
 		_sick = player
 		_next_sick = SICK_EVERY
 		_health_was = player.health
-		_tint(player, _look())
+		_tint(player.get_node("Visual"), _look())
 	_sick_left = SICK_TIMES
 
 
@@ -195,19 +217,24 @@ func _sicken(delta: float) -> void:
 
 func _cure() -> void:
 	if is_instance_valid(_sick):
-		_tint(_sick, null)
+		_tint(_sick.get_node("Visual"), null)
 	_sick = null
 
 
 func _look() -> StandardMaterial3D:
 	if _sick_look == null:
-		_sick_look = StandardMaterial3D.new()
-		_sick_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_sick_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_sick_look.albedo_color = SICK_LOOK
+		_sick_look = _tinted(SICK_LOOK)
 	return _sick_look
 
 
-func _tint(player: Player, with: Material) -> void:
-	for part: MeshInstance3D in player.get_node("Visual").find_children("*", "MeshInstance3D", true, false):
+func _tinted(color: Color) -> StandardMaterial3D:
+	var look := StandardMaterial3D.new()
+	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	look.albedo_color = color
+	return look
+
+
+func _tint(visual: Node3D, with: Material) -> void:
+	for part: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
 		part.material_overlay = with

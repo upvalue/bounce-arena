@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/goblins/spore_pot.tscn" id="pot"]
 [ext_resource type="PackedScene" path="res://scenes/goblins/poison_spray.tscn" id="spray"]
 
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_bomb.tscn" id="bomb"]
+
 [sub_resource type="CylinderShape3D" id="shape"]
 radius = 1.1
 height = 2
@@ -36,7 +38,7 @@ shows_damage = true
 hit_radius = 1.25
 hit_pulse = 1.04
 boss = true
-brings = Array[PackedScene]([ExtResource("runt"), ExtResource("grunt"), ExtResource("puffcap"), ExtResource("pool"), ExtResource("pot"), ExtResource("spray")])
+brings = Array[PackedScene]([ExtResource("runt"), ExtResource("grunt"), ExtResource("puffcap"), ExtResource("pool"), ExtResource("pot"), ExtResource("bomb"), ExtResource("spray")])
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 1, 0)

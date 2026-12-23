@@ -2,11 +2,12 @@ class_name Chief
 extends Rammer
 ## The goblins' boss. Its front is armoured and takes half damage, so shots into its back are
 ## worth more. Hitting a wall stuns it, and then everything does double.
+## It lobs poison bombs at anyone who keeps their distance, and:
 ##   Full health    charges, leaving a trail of poison, and throws out runts
-##   Two thirds     also slams the ground, which throws out pots, and breathes poison
+##   Two thirds     also slams the ground, which throws out a ring of bombs, and breathes poison
 ##   One third      the cauldron cracks and leaks wherever it goes, and it charges twice
 
-enum Move { CHARGE, SLAM, BREATHE }
+enum Move { CHARGE, SLAM, BREATHE, BOMB }
 
 const ARMOUR := 0.5
 const STUNNED_DAMAGE := 2.0
@@ -18,9 +19,13 @@ const SLAM_WARNING := 0.8
 const SLAM_RADIUS := 2.6
 const RING := 4.6
 const BREATH_WARNING := 0.8
-const BREATH_LASTS := 1.8
+const BREATH_LASTS := 2.3
 ## In degrees a second.
 const BREATH_TURN := 32.0
+## One bomb after another, each at where the player is standing by then, so moving beats them all.
+const BOMBS := 3
+const BOMB_WARNING := 0.7
+const BOMB_EVERY := 0.6
 ## Gives up lining up a charge after this long, and walks about some more.
 const MOST_AIMING := 4.0
 
@@ -36,6 +41,7 @@ var _move := Move.CHARGE
 var _last_move := Move.CHARGE
 var _move_left := 0.0
 var _slammed := false
+var _bombs_left := 0
 var _helpers_left := 5.0
 var _leak_left := 0.0
 var _since_pool := 0.0
@@ -81,7 +87,10 @@ func _act(target: Player, delta: float) -> void:
 		Move.BREATHE:
 			_breathe(target, delta)
 			return
-	if stage > 1 and state == State.ROAM and _left <= delta and _charges_left == 0:
+		Move.BOMB:
+			_throw_bombs(target, delta)
+			return
+	if state == State.ROAM and _left <= delta and _charges_left == 0:
 		_choose_move(target)
 		if _move != Move.CHARGE:
 			return
@@ -113,13 +122,18 @@ func _rest() -> void:
 	_left = rest
 
 
-## Each in turn, but it only breathes when the player is near enough.
+## Never the same twice running. It breathes on a player who is near, and bombs one who isn't.
 func _choose_move(target: Player) -> void:
 	var near := _way_to(target).length() < _spray.reach
-	var moves: Array[Move] = [Move.CHARGE, Move.SLAM]
-	if near:
+	var moves: Array[Move] = [Move.CHARGE]
+	if stage > 1:
+		moves.append(Move.SLAM)
+	if not near:
+		moves.append(Move.BOMB)
+	elif stage > 1:
 		moves.append(Move.BREATHE)
-	moves.erase(_last_move)
+	if moves.size() > 1:
+		moves.erase(_last_move)
 	_move = moves.pick_random()
 	_last_move = _move
 	_slammed = false
@@ -137,9 +151,12 @@ func _choose_move(target: Player) -> void:
 					.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		Move.BREATHE:
 			_move_left = BREATH_WARNING + BREATH_LASTS
+		Move.BOMB:
+			_move_left = BOMB_WARNING
+			_bombs_left = BOMBS
 
 
-## Jumps, and throws a ring of pots with gaps to stand in, and one more at the player.
+## Jumps, and throws a ring of bombs with gaps to stand in, and one more at the player.
 func _slam(target: Player, delta: float) -> void:
 	_move_left -= delta
 	if _slammed:
@@ -162,8 +179,8 @@ func _slam(target: Player, delta: float) -> void:
 		target.push(offset.normalized() * 12.0)
 	var turn := randf() * TAU
 	for i in 6:
-		_throw(global_position + Vector3.FORWARD.rotated(Vector3.UP, turn + i * TAU / 6.0) * RING)
-	_throw(target.global_position)
+		_bomb(global_position + Vector3.FORWARD.rotated(Vector3.UP, turn + i * TAU / 6.0) * RING)
+	_bomb(target.global_position)
 
 
 func _breathe(target: Player, delta: float) -> void:
@@ -180,6 +197,28 @@ func _breathe(target: Player, delta: float) -> void:
 		_spray.stop()
 		_move = Move.CHARGE
 		_rest()
+
+
+func _throw_bombs(target: Player, delta: float) -> void:
+	_move_left -= delta
+	_turn_towards(_way_to(target), turn_speed, delta)
+	if _bombs_left == BOMBS:
+		$Visual.position.x = randf_range(-0.05, 0.05)
+	if _move_left > 0.0:
+		return
+	$Visual.position.x = 0.0
+	if _bombs_left == 0:
+		_move = Move.CHARGE
+		_rest()
+		return
+	_bombs_left -= 1
+	_move_left = BOMB_EVERY
+	_pulse(1.08, 0.3)
+	_bomb(target.global_position)
+
+
+func _bomb(at: Vector3) -> void:
+	Poison.of(get_parent()).throw_bomb(_cauldron(), at)
 
 
 func _start_charge() -> void:
@@ -269,4 +308,8 @@ func _let_out(what: PackedScene, at: Vector3) -> void:
 
 
 func _throw(to: Vector3, lets_out := Callable()) -> void:
-	Poison.of(get_parent()).throw_pot(global_position + global_basis.z + Vector3.UP * 2.8, to, lets_out)
+	Poison.of(get_parent()).throw_pot(_cauldron(), to, lets_out)
+
+
+func _cauldron() -> Vector3:
+	return global_position + global_basis.z + Vector3.UP * 2.8

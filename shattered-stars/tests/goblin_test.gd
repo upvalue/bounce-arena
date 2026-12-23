@@ -20,6 +20,7 @@ func _run() -> void:
 	await _test_sporeback()
 	await _test_bilger()
 	await _test_puffcap()
+	await _test_chief_bombs()
 	await _test_chief()
 	print("%d failures" % failures)
 	quit(1 if failures > 0 else 0)
@@ -174,6 +175,35 @@ func _test_puffcap() -> void:
 		_check((player.health < 10) != dodges, "which %s" % ("can be dodged" if dodges else "hurts"))
 
 
+func _test_chief_bombs() -> void:
+	for dodges in [false, true]:
+		var arena := await _practice()
+		var player := arena.player
+		player.global_position = Vector3(8, 0, -8)
+		var chief: Chief = arena.add_enemy(load("res://scenes/enemies/chief.tscn"), Vector3(-7, 0, -8))
+		chief._last_move = Chief.Move.CHARGE
+		chief._helpers_left = 60.0
+		var thrown := 0
+		var began := 0
+		var landed_after := 0
+		for i in 60 * 12:
+			await _steps(1)
+			var bombs := get_nodes_in_group("lobs").size()
+			if thrown == 0 and bombs > 0:
+				began = i
+			thrown = maxi(thrown, bombs)
+			if dodges and began > 0:
+				player.global_position.z = minf(player.global_position.z + player.speed * 0.6 / 60.0, 8.0)
+			if began > 0 and landed_after == 0 and not Poison.of(arena).pools.is_empty():
+				landed_after = i - began
+			if began > 0 and i > began + 60 * 3:
+				break
+		_check(began > 0 and thrown in [2, 3], "the chief bombs a player who is far away, a few at a time")
+		_check(landed_after >= 70, "with over a second of warning")
+		_check((player.health < player.max_health) != dodges, "which %s" % (
+				"an easy walk dodges" if dodges else "hurts one who stands still"))
+
+
 func _test_chief() -> void:
 	var arena := await _practice()
 	var player := arena.player
@@ -237,7 +267,7 @@ func _test_chief() -> void:
 		print("      stage %d: %s, longest still %d" % [stage, seen, longest])
 		_check(chief.stage == stage and seen.get("charges", 0) >= 2 and seen.has("Runt"), "stage %d charges and brings runts" % stage)
 		_check((seen.has("slams") and seen.has("breathes")) == (stage > 1), "stage %d %s" % [stage,
-				"only charges" if stage == 1 else "slams and breathes too"])
+				"doesn't slam or breathe" if stage == 1 else "slams and breathes too"])
 		_check(longest < 60, "it never gets stuck")
 	_check(not chief._lid.visible, "its lid comes off")
 	DebugOptions.no_damage = false

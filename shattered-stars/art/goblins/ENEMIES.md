@@ -74,10 +74,15 @@ takes half damage; the back takes full damage, so bounced bullets are worth more
 the guns players have by then. A computer player takes 10 to 105 seconds, depending on
 its upgrades.
 
+**Poison bombs, at every stage:** whenever it finishes resting and the player is more than 6 m away, it may shake for 0.7 s
+and lob three big green pots 0.6 s apart, each at where the player is standing by then. A mark shows the spot for 1.3 s.
+Being under one hurts for 1, and each leaves a small pool. This stops players simply keeping their distance. It never uses
+the same attack twice running.
+
 1. **Full to two thirds. Charges.** Aims for 0.8 s, then charges in a straight line, leaving a trail of small pools.
    Hitting a wall or cover stuns it for 2.5 s, facing away from the wall, and stunned it takes double damage. Teaches
    the player to bait it into a wall. Runts arrive in fives.
-2. **Two thirds to one third. The cauldron.** Adds a slam: jumps on the spot and throws six pots in a ring around itself,
+2. **Two thirds to one third. The cauldron.** Adds a slam: jumps on the spot and throws six of the same bombs in a ring around itself,
    with gaps between them to stand in. Then breathes a poison cone, as the Bilger does but 6 m long. Two Puffcaps grow
    in opposite corners.
 3. **The last third. Cracked open.** The cauldron splits (hide the part named `Lid`) and the Chief leaks a small pool every

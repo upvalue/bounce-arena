@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lob.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/spore_pot/spore_pot.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/landing_mark/landing_mark.tscn" id="mark"]
+
+[node name="PoisonBomb" type="Node3D"]
+script = ExtResource("script")
+flies_for = 1.3
+height = 4.5
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 0, 0, 0)
+
+[node name="Mark" parent="." instance=ExtResource("mark")]
