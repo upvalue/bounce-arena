@@ -806,6 +806,16 @@ func _test_limits() -> void:
 	player._shoot()
 	_check(arena.bullets.live.size() == Gun.MOST_BULLETS and player.gun.damage > 1,
 			"one shot never fires more than three bullets, and the rest become damage")
+	player.remove_items()
+	player.take(Item.create("scatter"))
+	var spread := player.gun.spread_degrees
+	_check(player.describe(Item.create("twin")) == "You already fire 3 bullets, the most you can. +1 damage"
+			and player.is_worth_offering(Item.create("twin")), "Twin barrel's card says when there is no room for a bullet")
+	player.take(Item.create("twin"))
+	_check(player.gun.damage == 2 and player.gun.spread_degrees < spread + 0.1, "and it adds damage instead")
+	_check(not player.is_worth_offering(Item.create("backfire")), "an item that would add nothing isn't offered")
+	player.remove_items()
+	_check(player.describe(Item.create("twin")) == Item.create("twin").text, "with room, the card is the usual one")
 	for i in arena.bullets.most_armed + 20:
 		_bounced_shot(arena, Vector3(0, 0, -6), Vector3.RIGHT)
 	await _steps(2)

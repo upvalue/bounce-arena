@@ -106,7 +106,7 @@ static func _choices_for(who: Player, count: int, after: Wave) -> Array[Item]:
 	var others: Array[Item] = []
 	for id in Items.ALL:
 		var item := Item.create(id)
-		if item.offered and ItemChanges.is_on(id) and who.can_take(item):
+		if item.offered and ItemChanges.is_on(id) and who.is_worth_offering(item):
 			(choices if item.projectile == after.has_boss() else others).append(item)
 	choices.shuffle()
 	if after.has_boss():

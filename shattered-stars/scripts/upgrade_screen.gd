@@ -64,7 +64,7 @@ func _add_card(index: int, player: Player) -> void:
 	lines.add_theme_constant_override("separation", 10)
 	lines.add_child(Icon.create(item.id, 84))
 	lines.add_child(_label(item.title, 30, Color("ffcc80")))
-	lines.add_child(_label(item.text, 22, Color.WHITE))
+	lines.add_child(_label(player.describe(item), 22, Color.WHITE))
 	# What it does to the gun you have now.
 	var changes := player.gun.changes_to(player.gun_with(item))
 	var owned := player.count_of(item.id)

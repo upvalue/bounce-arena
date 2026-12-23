@@ -153,6 +153,16 @@ func can_take(item: Item) -> bool:
 	return item.most == 0 or count_of(item.id) < item.most
 
 
+## Whether to offer it after a wave.
+func is_worth_offering(item: Item) -> bool:
+	return can_take(item) and gun.is_worth_adding(item, gun_with(item))
+
+
+## What its card says, which depends on whether there is room for any bullets it adds.
+func describe(item: Item) -> String:
+	return gun.describe_full(gun_with(item)) if gun.is_too_full_for(item) else item.text
+
+
 func count_of(item_id: String) -> int:
 	return items.filter(func(item: Item) -> bool: return item.id == item_id).size()
 

@@ -3,6 +3,9 @@ class_name Gun
 
 ## However upgrades add up, one shot never fires more than this, counting any behind the player.
 const MOST_BULLETS := 3
+## With that many already, another item that adds bullets has to make the gun this much stronger
+## to be worth offering.
+const LEAST_GAIN := 1.2
 
 ## What each setting is called on an upgrade's card. The rest speak for themselves.
 const LABELS: Dictionary[String, String] = {
@@ -93,8 +96,46 @@ func _limit_bullets() -> void:
 	backfire = mini(backfire, MOST_BULLETS - 1)
 	var extra := bullets_per_shot + backfire - MOST_BULLETS
 	if extra > 0:
+		# The bullets left stay as far apart as they were.
+		spread_degrees *= (bullets_per_shot - extra - 1) / float(maxi(bullets_per_shot - 1, 1))
 		bullets_per_shot -= extra
 		damage += ceili(damage * extra / float(MOST_BULLETS))
+
+
+func bullets_in_all() -> int:
+	return bullets_per_shot + backfire
+
+
+## Whether this item adds bullets that this gun has no room for, so that some become damage.
+func is_too_full_for(item: Item) -> bool:
+	var added: int = item.add.get("bullets_per_shot", 0) + item.add.get("backfire", 0)
+	return added > 0 and bullets_in_all() + added > MOST_BULLETS
+
+
+## Whether an item that turns this gun into `other` does enough to be offered.
+func is_worth_adding(item: Item, other: Gun) -> bool:
+	if not is_too_full_for(item) or bullets_in_all() < MOST_BULLETS:
+		return true
+	return other._strength() >= _strength() * LEAST_GAIN
+
+
+## Damage a second if every bullet hits.
+func _strength() -> float:
+	return bullets_in_all() * damage / fire_interval
+
+
+## What to say on the card of an item that this gun has too little room for.
+func describe_full(other: Gun) -> String:
+	var gained := other.bullets_in_all() - bullets_in_all()
+	var words := "You already fire %d bullets, the most you can" % MOST_BULLETS
+	if gained > 0:
+		words = "+%d bullet a shot, up to the limit of %d" % [gained, MOST_BULLETS]
+	elif other.backfire > backfire:
+		words = "One of your %d bullets fires behind you instead" % MOST_BULLETS
+	words += ". +%d damage" % (other.damage - damage)
+	if other.fire_interval > fire_interval:
+		words += ", slower to fire"
+	return words
 
 
 ## A line for each number that differs in another gun, such as "Bounces: 5 (now 3)".
