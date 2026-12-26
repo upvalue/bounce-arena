@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bomb.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/bomb/bomb.tscn" id="model"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.1, 0.8)
+
+[sub_resource type="TorusMesh" id="ring"]
+inner_radius = 0.97
+outer_radius = 1.0
+rings = 40
+ring_segments = 3
+
+[node name="Bomb" type="Node3D" groups=["bombs"]]
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.06, 0)
+material_override = SubResource("glow")
+cast_shadow = 0
+mesh = SubResource("ring")

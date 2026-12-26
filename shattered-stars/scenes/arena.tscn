@@ -1,0 +1,288 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/arena.gd" id="arena"]
+[ext_resource type="Script" path="res://scripts/walls.gd" id="walls"]
+[ext_resource type="Script" path="res://scripts/bullets.gd" id="bullets"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="Script" path="res://scripts/pause_screen.gd" id="pause_screen"]
+[ext_resource type="Script" path="res://scripts/upgrade_screen.gd" id="upgrade_screen"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scripts/health_bar.gd" id="health_bar"]
+[ext_resource type="Script" path="res://scripts/screenshot_mode.gd" id="screenshot_mode"]
+[ext_resource type="Script" path="res://scripts/arena_camera.gd" id="arena_camera"]
+[ext_resource type="PackedScene" path="res://scenes/cover.tscn" id="cover"]
+[ext_resource type="Material" path="res://assets/materials/deck.tres" id="deck"]
+[ext_resource type="Material" path="res://assets/materials/panel.tres" id="panel"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.012, 0.012, 0.018, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.74, 0.88, 1)
+ambient_light_energy = 0.5
+
+[sub_resource type="StyleBoxFlat" id="card"]
+bg_color = Color(0.07, 0.08, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.33, 0.36, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="card_chosen"]
+bg_color = Color(0.2, 0.13, 0.05, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.66, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Theme" id="cards"]
+Button/styles/focus = SubResource("card_chosen")
+Button/styles/hover = SubResource("card")
+Button/styles/normal = SubResource("card")
+Button/styles/pressed = SubResource("card")
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.17, 0.19, 0.21, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(1, 0.35, 0.12, 1)
+
+[sub_resource type="Gradient" id="shade_colors"]
+colors = PackedColorArray(0, 0, 0, 0.6, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_colors")
+width = 4
+fill_to = Vector2(0, 1)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.0, 0.6, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("walls")
+size = Vector2(22, 22)
+floor_material = ExtResource("deck")
+wall_material = ExtResource("panel")
+
+[node name="Bullets" type="MultiMeshInstance3D" parent="." groups=["bullets"]]
+physics_interpolation_mode = 2
+script = ExtResource("bullets")
+
+[node name="Player" parent="." instance=ExtResource("player")]
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 36, 17)
+rotation = Vector3(-1.1432, 0, 0)
+current = true
+fov = 34.0
+script = ExtResource("arena_camera")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+process_mode = 3
+script = ExtResource("hud")
+
+[node name="Shade" type="TextureRect" parent="HUD"]
+anchor_right = 1.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Row" type="HBoxContainer" parent="HUD"]
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = -20.0
+offset_bottom = 34.0
+theme_override_constants/separation = 20
+
+[node name="Health" type="Control" parent="HUD/Row"]
+custom_minimum_size = Vector2(170, 10)
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("health_bar")
+
+[node name="Upgrades" type="HBoxContainer" parent="HUD/Row"]
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="Progress" type="Label" parent="HUD/Row"]
+modulate = Color(1, 1, 1, 0.75)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+
+[node name="Message" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BossBar" type="ProgressBar" parent="HUD"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 42.0
+offset_right = 260.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_fill")
+show_percentage = false
+
+[node name="UpgradeScreen" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 2
+visible = false
+script = ExtResource("upgrade_screen")
+
+[node name="Dim" type="ColorRect" parent="UpgradeScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Heading" type="Label" parent="UpgradeScreen"]
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_bottom = -225.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="Cards" type="HBoxContainer" parent="UpgradeScreen"]
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -195.0
+offset_bottom = 195.0
+mouse_filter = 2
+theme = SubResource("cards")
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PauseScreen" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 2
+visible = false
+script = ExtResource("pause_screen")
+
+[node name="Dim" type="ColorRect" parent="PauseScreen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Heading" type="Label" parent="PauseScreen"]
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 94.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 40
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Menu" type="VBoxContainer" parent="PauseScreen"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 110.0
+offset_right = 260.0
+theme_override_constants/separation = 4
+
+[node name="Upgrades" type="VBoxContainer" parent="PauseScreen"]
+offset_left = 40.0
+offset_top = 114.0
+offset_right = 350.0
+theme_override_constants/separation = 8
+
+[node name="Cover" type="Node3D" parent="."]
+
+[node name="Cover1" parent="Cover" instance=ExtResource("cover")]
+position = Vector3(-5, 1, -5)
+size = Vector3(2.5, 2, 2.5)
+material = ExtResource("panel")
+
+[node name="Cover2" parent="Cover" instance=ExtResource("cover")]
+position = Vector3(5, 1, 5)
+size = Vector3(2.5, 2, 2.5)
+material = ExtResource("panel")
+
+[node name="Cover3" parent="Cover" instance=ExtResource("cover")]
+position = Vector3(5, 1, -5)
+size = Vector3(4, 2, 1.5)
+material = ExtResource("panel")
+
+[node name="Cover4" parent="Cover" instance=ExtResource("cover")]
+position = Vector3(-5, 1, 5)
+size = Vector3(4, 2, 1.5)
+material = ExtResource("panel")
+
+[node name="Posts" type="Node3D" parent="."]
+
+[node name="Post1" type="Marker3D" parent="Posts"]
+position = Vector3(-9, 0, 0)
+
+[node name="Post2" type="Marker3D" parent="Posts"]
+position = Vector3(9, 0, 0)
+
+[node name="Post3" type="Marker3D" parent="Posts"]
+position = Vector3(0, 0, -9)
+
+[node name="Post4" type="Marker3D" parent="Posts"]
+position = Vector3(0, 0, 9)
+
+[node name="Post5" type="Marker3D" parent="Posts"]
+position = Vector3(-9, 0, -9)
+
+[node name="Post6" type="Marker3D" parent="Posts"]
+position = Vector3(9, 0, 9)
+
+[node name="ScreenshotMode" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 2
+visible = false
+script = ExtResource("screenshot_mode")
+
+[node name="Hint" type="Label" parent="ScreenshotMode"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -70.0
+offset_bottom = -30.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 24
+text = "Esc, click or B: back to the menu"
+horizontal_alignment = 1

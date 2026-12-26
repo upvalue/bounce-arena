@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/medkit/medkit.glb" id="model"]
+
+[node name="Medkit" instance=ExtResource("model")]

@@ -1,0 +1,10 @@
+{
+  "name": "Gunhand",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Common rifleman. Muzzle for character_visual.gd: (0.14, 0.2, -1.12)."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Trine",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "The model file is only the core. The scene adds three shards, named Shard1 to Shard3, so swapping it for three real shards doesn't show. About 1,500 triangles in all."
+}

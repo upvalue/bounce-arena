@@ -1,0 +1,10 @@
+{
+  "name": "Fused ridge",
+  "faction": "aliens",
+  "type": "structure",
+  "source": "source/build_arena.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Cover, 4 x 1.5 m."
+}

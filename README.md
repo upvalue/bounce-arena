@@ -1,10 +1,10 @@
-# Shape Seasons
+# Shattered Stars and Shape Seasons
 
-You are a shape trying to get big before the brutal shape winter.
+Two arena shooters where the bullets bounce. Play them at https://upvalue.github.io/bounce-arena/
 
-# Gameplay
+- [`shattered-stars/`](shattered-stars/): a top-down 3D shooter, made in Godot 4.8. [Play](https://upvalue.github.io/bounce-arena/shattered-stars/) (about a 170 MB download)
+- [`shape-seasons/`](shape-seasons/): the 2D game it continues from, made in LÖVE. [Play](https://upvalue.github.io/bounce-arena/shape-seasons/)
 
-You shoot tinier shapes, which bounce, but be careful because they will hurt you if they hit.
+Music in both games is by [Eric Skiff](https://ericskiff.com/music/), under CC BY 4.0.
 
-Waves happen every 30 seconds, or faster if you finish faster. Each season is 8
-waves (2 minutes) and a whole game takes about 6 to 10 minutes.
+Pushing to `main` publishes both games, using `.github/workflows/deploy.yml`. It builds Shattered Stars, and uses the built copy of Shape Seasons in `shape-seasons/dist/`.

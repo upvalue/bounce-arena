@@ -1,0 +1,10 @@
+{
+  "name": "Bilger",
+  "faction": "goblins",
+  "type": "enemy",
+  "source": "source/build_arena_enemies.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Spray origin in Torso space (0, 0.41, -1.22)."
+}

@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/wall_veins/wall_veins.glb" id="model"]
+
+[node name="WallVeins" instance=ExtResource("model")]

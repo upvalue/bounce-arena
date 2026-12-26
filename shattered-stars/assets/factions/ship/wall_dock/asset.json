@@ -1,0 +1,10 @@
+{
+  "name": "Robot dock",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_factory.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "Takes the place of a wall square. A sleeping guard hangs in it."
+}

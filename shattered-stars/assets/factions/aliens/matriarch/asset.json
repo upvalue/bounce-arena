@@ -1,0 +1,10 @@
+{
+  "name": "Matriarch",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Boss, about 5 m across. Plate1 to Plate3 come off one at a time. Lays from VentL and VentR. Has its own texture sheet."
+}

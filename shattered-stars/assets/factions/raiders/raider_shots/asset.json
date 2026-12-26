@@ -1,0 +1,10 @@
+{
+  "name": "Raider shots",
+  "faction": "raiders",
+  "type": "effect",
+  "source": "raider_shots/raider_shots.gdshader",
+  "made_by": "Claude, Godot shader",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Slug, pellet, lance and shell, all drawn from one MultiMesh. Colour per bullet; shape in the first custom number."
+}

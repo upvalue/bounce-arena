@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_floor_a.png" id="colour"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_floor_m.png" id="surface"]
+[ext_resource type="Texture2D" path="res://assets/factions/aliens/materials/alien_floor_n.png" id="normal"]
+
+[resource]
+resource_name = "alien_floor"
+texture_filter = 5
+albedo_texture = ExtResource("colour")
+orm_texture = ExtResource("surface")
+normal_enabled = true
+normal_texture = ExtResource("normal")
+ao_light_affect = 0.45

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lob.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/spore_pot/spore_pot.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/landing_mark/landing_mark.tscn" id="mark"]
+
+[node name="SporePot" type="Node3D"]
+script = ExtResource("script")
+flies_for = 1.0
+height = 3.5
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+
+[node name="Mark" parent="." instance=ExtResource("mark")]

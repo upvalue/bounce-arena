@@ -1,0 +1,10 @@
+{
+  "name": "Robot conveyor",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_factory.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "Cover, 4 x 1.5 m. Carries unfinished robots."
+}

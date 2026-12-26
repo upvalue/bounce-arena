@@ -1,0 +1,10 @@
+{
+  "name": "Guard",
+  "faction": "ship",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "Walking gun robot. Same joint names as the gunman. Fires from Muzzle, 1.2 m up."
+}

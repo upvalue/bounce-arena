@@ -1,0 +1,10 @@
+{
+  "name": "Landing mark",
+  "faction": "goblins",
+  "type": "effect",
+  "source": "source/build_arena_enemies.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Call set_instance_shader_parameter on the root with progress (0 to 1)."
+}

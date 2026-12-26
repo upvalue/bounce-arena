@@ -1,0 +1,10 @@
+{
+  "name": "Cryo pod",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Frosted lid. Someone is still inside."
+}

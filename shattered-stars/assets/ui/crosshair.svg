@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Four shards of a broken star around a dot. The dark edge keeps it visible on pale ground. -->
+  <g stroke="#05080c" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">
+    <path id="up" d="M24 17 L20.8 8.5 L24 2.5 L27.2 8.5 Z" fill="#d6f8ff"/>
+    <path d="M24 31 L27.2 39.5 L24 45.5 L20.8 39.5 Z" fill="#d6f8ff"/>
+    <path d="M17 24 L8.5 27.2 L2.5 24 L8.5 20.8 Z" fill="#d6f8ff"/>
+    <path d="M31 24 L39.5 20.8 L45.5 24 L39.5 27.2 Z" fill="#d6f8ff"/>
+    <path d="M24 17 L24 2.5 L27.2 8.5 Z M24 31 L24 45.5 L20.8 39.5 Z M17 24 L2.5 24 L8.5 20.8 Z M31 24 L45.5 24 L39.5 27.2 Z" fill="#22b8e0" stroke="none"/>
+    <path d="M12 16 L16 12 M32 12 L36 16 M36 32 L32 36 M16 36 L12 32" stroke-width="4.6" stroke-linecap="round" fill="none"/>
+    <path d="M12 16 L16 12 M32 12 L36 16 M36 32 L32 36 M16 36 L12 32" stroke="#22b8e0" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <circle cx="24" cy="24" r="2" fill="#ffffff"/>
+  </g>
+</svg>

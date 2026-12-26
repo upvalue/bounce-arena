@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/blast.gd" id="script"]
+
+[sub_resource type="StandardMaterial3D" id="fire"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.15, 0.8)
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 1.0
+height = 1.0
+radial_segments = 20
+rings = 8
+
+[node name="Blast" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Ball" type="MeshInstance3D" parent="Visual"]
+material_override = SubResource("fire")
+cast_shadow = 0
+mesh = SubResource("ball")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.5, 0)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 5.0
+omni_range = 6.0

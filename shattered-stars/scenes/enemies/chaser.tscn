@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chaser.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/clawer.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1, 1.2, 1)
+
+[node name="Chaser" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+breaks_apart = false
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+lean = 0.42
+stride = 4.6
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

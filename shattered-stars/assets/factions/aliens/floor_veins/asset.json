@@ -1,0 +1,10 @@
+{
+  "name": "Floor veins",
+  "faction": "aliens",
+  "type": "growth",
+  "source": "source/build_arena.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Lies on the floor. Nothing bumps into it."
+}

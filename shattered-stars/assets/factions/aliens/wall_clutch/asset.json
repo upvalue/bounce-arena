@@ -1,0 +1,10 @@
+{
+  "name": "Wall with a clutch",
+  "faction": "aliens",
+  "type": "structure",
+  "source": "source/build_arena.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Three sealed pods. Scenery only, but a wave could start here."
+}

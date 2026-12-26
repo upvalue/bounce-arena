@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/wall_diagonal/wall_diagonal.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="box"]
+size = Vector3(2.83, 2, 0.8)
+
+[node name="WallDiagonal" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(-0.283, 1, 0.283)
+rotation = Vector3(0, -0.7853982, 0)
+shape = SubResource("box")

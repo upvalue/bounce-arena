@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/raiders/look.gd" id="script"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.012, 0.012, 0.018, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.74, 0.88, 1)
+ambient_light_energy = 0.5
+
+[node name="Look" type="Node3D"]
+script = ExtResource("script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1, 0.6, 0)
+light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true

@@ -1,0 +1,10 @@
+{
+  "name": "Gate",
+  "faction": "goblins",
+  "type": "structure",
+  "source": "source/build_warren.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Slide LeafL and LeafR apart by 1.5 m and disable collision when open."
+}

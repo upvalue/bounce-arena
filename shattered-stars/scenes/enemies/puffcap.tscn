@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/goblins/puffcap.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/puffcap/puffcap.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_pool.tscn" id="pool"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/spore_pot.tscn" id="pot"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.7
+height = 1.4
+
+[node name="Puffcap" type="CharacterBody3D" groups=["enemies", "goblins"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+rooted = true
+health = 18
+hit_radius = 0.75
+hit_pulse = 1.15
+brings = Array[PackedScene]([ExtResource("pool"), ExtResource("pot")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

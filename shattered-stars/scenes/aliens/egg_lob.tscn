@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lob.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/egg/egg.tscn" id="model"]
+[ext_resource type="Shader" path="res://assets/effects/landing_mark.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="mark"]
+render_priority = 6
+shader = ExtResource("shader")
+
+[sub_resource type="PlaneMesh" id="card"]
+size = Vector2(2.4, 2.4)
+material = SubResource("mark")
+
+[node name="EggLob" type="Node3D"]
+script = ExtResource("script")
+flies_for = 0.9
+height = 4.0
+spin = 0.6
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("card")
+cast_shadow = 0

@@ -1,0 +1,5 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/floor_eye/floor_eye.glb" id="model"]
+
+[node name="FloorEye" instance=ExtResource("model")]

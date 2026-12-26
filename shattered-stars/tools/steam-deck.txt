@@ -1,0 +1,22 @@
+Shattered Stars on a Steam Deck
+
+1. In Desktop Mode (Steam button > Power > Switch to Desktop), copy the zip to
+   the Deck, right-click it and extract it, for example into your home folder.
+2. Open Steam, then Games > Add a Non-Steam Game to My Library > Browse, and
+   pick shattered-stars.x86_64 in the extracted folder.
+   If the file won't start, right-click it > Properties > Permissions and
+   allow it to run.
+3. Go back to Gaming Mode. The game is in your library under Non-Steam.
+   If the sticks do nothing, open the game's controller settings and choose
+   the "Gamepad with Joystick Trackpad" layout.
+
+Launch it from Steam: outside Steam, the Deck's sticks act as a mouse.
+
+To update, replace the folder with the new one. The Steam entry stays the same.
+
+Move: left stick     Aim: right stick     Shoot: R2 or R1
+Ability: L2 or L1, once you have one (after the first wave)
+Pause: Menu button   Menus: D-pad and A, B goes back
+Leave: View button, when paused or once it is over
+
+Music by Eric Skiff, CC BY 4.0. See Credits on the title screen.

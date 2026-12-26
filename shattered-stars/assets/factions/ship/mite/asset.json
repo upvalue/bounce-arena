@@ -1,0 +1,10 @@
+{
+  "name": "Mite",
+  "faction": "ship",
+  "type": "enemy",
+  "source": "source/build_robots.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Tiny biter that comes in packs. Swing LegsA and LegsB opposite ways about the upright axis."
+}

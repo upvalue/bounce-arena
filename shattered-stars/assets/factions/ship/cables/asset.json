@@ -1,0 +1,10 @@
+{
+  "name": "Floor cables",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "2 m long, front to back. Repeats end to end."
+}
