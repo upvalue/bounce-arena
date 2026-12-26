@@ -1,0 +1,10 @@
+{
+  "name": "Lobber",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Carries a mortar on the back; Tube slides down to recoil. Muzzle is on Tube and points up."
+}

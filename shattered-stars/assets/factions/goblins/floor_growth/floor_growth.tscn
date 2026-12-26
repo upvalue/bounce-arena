@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/floor_growth/floor_growth.glb" id="1"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/mat.tres" id="2"]
+
+[node name="floor_growth" instance=ExtResource("1")]
+
+[node name="Mycelium" parent="."]
+material_override = ExtResource("2")

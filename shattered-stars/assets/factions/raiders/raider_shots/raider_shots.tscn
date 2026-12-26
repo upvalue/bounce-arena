@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/factions/raiders/raider_shots/raider_shots.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = 10
+shader = ExtResource("shader")
+
+[sub_resource type="PlaneMesh" id="plane"]
+material = SubResource("material")
+size = Vector2(1.9, 1.9)
+
+[sub_resource type="MultiMesh" id="shots"]
+transform_format = 1
+use_colors = true
+use_custom_data = true
+instance_count = 1000
+visible_instance_count = 0
+mesh = SubResource("plane")
+
+[node name="RaiderShots" type="MultiMeshInstance3D"]
+cast_shadow = 0
+custom_aabb = AABB(-500, -10, -500, 1000, 20, 1000)
+multimesh = SubResource("shots")

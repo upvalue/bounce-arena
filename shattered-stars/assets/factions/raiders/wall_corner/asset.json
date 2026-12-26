@@ -1,0 +1,10 @@
+{
+  "name": "Corner tower",
+  "faction": "raiders",
+  "type": "structure",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "1 m square, for the arena's outer corners. A lamp stands on top."
+}

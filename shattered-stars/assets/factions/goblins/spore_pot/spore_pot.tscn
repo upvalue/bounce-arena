@@ -1,0 +1,7 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/spore_pot/spore_pot.glb" id="1"]
+[ext_resource type="Material" path="res://assets/factions/goblins/materials/salvage.tres" id="2"]
+[node name="spore_pot" instance=ExtResource("1")]
+
+[node name="Jar" parent="."]
+material_override = ExtResource("2")

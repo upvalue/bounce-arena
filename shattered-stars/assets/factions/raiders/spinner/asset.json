@@ -1,0 +1,10 @@
+{
+  "name": "Spinner",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Heavy with a rotary gun. Turn Barrels about their length. The model is scaled by 1.34. Muzzle: (0.2, -0.104, -1.1)."
+}

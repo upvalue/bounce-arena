@@ -1,0 +1,10 @@
+{
+  "name": "Shield",
+  "faction": "raiders",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Carries a hull panel that should bounce shots back. Plate is a separate part, 1.6 m wide, 0.62 m in front. Muzzle: (0.42, 0.2, -1.06)."
+}

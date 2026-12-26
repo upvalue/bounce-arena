@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aliens/alien_runner.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/aliens/alien_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/trine/trine.tscn" id="model"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://scenes/aliens/hidden_alien.tscn" id="hidden_alien"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 0.8
+height = 1.2
+
+[node name="Trine" type="CharacterBody3D" groups=["enemies"]]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("script")
+speed = 2.3
+health = 38
+attack_interval = 1.2
+hit_radius = 0.9
+attack_range = 1.6
+windup = 0.45
+splits_into = 3
+brings = Array[PackedScene]([ExtResource("shard"), ExtResource("hidden_alien")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.6, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+spin = 0.5
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]

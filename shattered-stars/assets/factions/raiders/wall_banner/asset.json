@@ -1,0 +1,10 @@
+{
+  "name": "Wall with a banner",
+  "faction": "raiders",
+  "type": "structure",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "The cloth hangs over the top, so it shows from above."
+}

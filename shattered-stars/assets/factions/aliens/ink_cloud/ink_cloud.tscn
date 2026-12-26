@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://assets/factions/aliens/materials/ink_cloud.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="ink"]
+render_priority = 5
+shader = ExtResource("shader")
+shader_parameter/sight = 3.0
+
+[sub_resource type="PlaneMesh" id="card"]
+size = Vector2(9, 9)
+center_offset = Vector3(0, 1.85, 0)
+
+[node name="InkCloud" type="MeshInstance3D"]
+mesh = SubResource("card")
+material_override = SubResource("ink")
+cast_shadow = 0

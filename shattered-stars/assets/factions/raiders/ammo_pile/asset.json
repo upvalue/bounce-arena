@@ -1,0 +1,10 @@
+{
+  "name": "Ammunition",
+  "faction": "raiders",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Low, 0.5 m. Put it against a wall."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Ink cloud",
+  "faction": "aliens",
+  "type": "effect",
+  "source": "materials/ink_cloud.gdshader",
+  "made_by": "Claude, Godot shader",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "About 7 m across; scale the root for other sizes. Call set_instance_shader_parameter on the root with grow, fade and seed (0 to 1), and player_at (the player's position) every frame, so the player can see around themselves."
+}

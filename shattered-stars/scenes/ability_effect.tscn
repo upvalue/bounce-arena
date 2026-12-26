@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ability_effect.gd" id="script"]
+[ext_resource type="Shader" path="res://assets/effects/ability.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="material"]
+render_priority = 8
+shader = ExtResource("shader")
+
+[sub_resource type="PlaneMesh" id="card"]
+size = Vector2(1, 1)
+
+[node name="AbilityEffect" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+material_override = SubResource("material")
+cast_shadow = 0
+custom_aabb = AABB(-20, -2, -20, 40, 4, 40)
+mesh = SubResource("card")

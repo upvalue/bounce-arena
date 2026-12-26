@@ -1,0 +1,10 @@
+{
+  "name": "Egg",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Rotate Petal1 to Petal3 about X, by up to about -75 degrees in Godot, to hatch. Yolk is the glowing middle: hide it once open."
+}

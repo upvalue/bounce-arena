@@ -1,0 +1,10 @@
+{
+  "name": "Spire",
+  "faction": "aliens",
+  "type": "enemy",
+  "source": "source/build_enemies.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Fixed in place. Rotate Blade1 to Blade3 about X to open, then lob an egg from Muzzle."
+}

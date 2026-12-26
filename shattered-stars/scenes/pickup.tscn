@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/medkit/medkit.tscn" id="medkit"]
+[ext_resource type="Shader" path="res://assets/effects/pickup_ring.gdshader" id="ring_shader"]
+
+[sub_resource type="StandardMaterial3D" id="glow"]
+shading_mode = 0
+
+[sub_resource type="SphereMesh" id="gem"]
+radius = 0.35
+height = 0.9
+radial_segments = 4
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ring_look"]
+shader = ExtResource("ring_shader")
+
+[sub_resource type="PlaneMesh" id="ring"]
+size = Vector2(2, 2)
+
+[node name="Pickup" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Gem" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.8, 0)
+material_override = SubResource("glow")
+cast_shadow = 0
+mesh = SubResource("gem")
+
+[node name="Medkit" parent="Visual" instance=ExtResource("medkit")]
+position = Vector3(0, 0.45, 0)
+rotation = Vector3(0.4, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+material_override = SubResource("ring_look")
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 0.1, 1.7)
+pixel_size = 0.01
+billboard = 1
+no_depth_test = true
+render_priority = 5
+outline_render_priority = 4
+font_size = 40
+outline_size = 14
+autowrap_mode = 2
+width = 380.0

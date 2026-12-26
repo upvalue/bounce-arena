@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/ship/girder_fallen/girder_fallen.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="box0"]
+size = Vector3(3.4, 2, 0.7)
+
+[node name="GirderFallen" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Model" parent="." instance=ExtResource("model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("box0")

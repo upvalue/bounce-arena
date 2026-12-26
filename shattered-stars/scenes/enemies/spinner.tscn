@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/spinner/spinner.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+[ext_resource type="Script" path="res://scripts/spinner.gd" id="script"]
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("shot_script")
+speed = 6.0
+
+[node name="Spinner" instance=ExtResource("base")]
+script = ExtResource("script")
+breaks_apart = true
+speed = 1.8
+health = 26
+hit_radius = 0.75
+hit_pulse = 1.12
+preferred_distance = 7.0
+fire_interval = 3.0
+windup = 0.8
+burst = 18
+burst_gap = 0.16
+turn_speed = 70.0
+shot = SubResource("shot")
+
+[node name="Visual" parent="." index="1"]
+model = ExtResource("model")
+muzzle = Vector3(0.2, -0.104, -1.1)
+flash_color = Color(1, 0.7, 0.35, 1)

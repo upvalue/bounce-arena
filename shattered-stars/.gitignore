@@ -1,0 +1,10 @@
+.godot/
+build/*
+!build/.gdignore
+.DS_Store
+
+# Godot caches and render helper files left by the rival project
+rival/.home/
+rival/.render/
+# Full-size capture (32 MB); clip_small.mp4 is kept
+rival/previews/clip.mp4

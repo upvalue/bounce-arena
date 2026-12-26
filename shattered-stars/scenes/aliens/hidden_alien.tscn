@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/hatchling/hatchling.tscn" id="model"]
+[ext_resource type="Material" path="res://assets/factions/aliens/materials/alien_enemies_cloak.tres" id="cloak"]
+
+; Never used in play. It is only drawn while the game loads, so that the first alien to fade
+; out doesn't cause a pause. An enemy with a Hiding node has it in its `brings` list.
+[node name="HiddenAlien" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("model")]
+
+[node name="HatchlingBody" parent="Visual/Model/Hatchling" index="0"]
+material_override = ExtResource("cloak")

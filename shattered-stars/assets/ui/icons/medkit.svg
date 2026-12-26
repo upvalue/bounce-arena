@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- A case with a cross -->
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8 20 H56 V54 H8 Z M23 20 V11 H41 V20"/>
+  <path stroke="#5fd98a" stroke-width="6" stroke-linecap="round" fill="none" d="M32 28 V46 M23 37 H41"/>
+</svg>

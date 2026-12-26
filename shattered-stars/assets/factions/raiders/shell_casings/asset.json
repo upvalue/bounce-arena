@@ -1,0 +1,10 @@
+{
+  "name": "Spent casings",
+  "faction": "raiders",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Flat litter."
+}

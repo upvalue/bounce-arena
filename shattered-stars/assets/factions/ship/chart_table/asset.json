@@ -1,0 +1,10 @@
+{
+  "name": "Chart table",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Shows a plan of the ship, with the AI's eye over it."
+}

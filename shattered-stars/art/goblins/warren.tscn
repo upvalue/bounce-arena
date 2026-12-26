@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="MeshLibrary" path="res://assets/factions/goblins/materials/warren_tiles.meshlib" id="1_h6x4b"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/chief_throne/chief_throne.tscn" id="2_0doch"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/totem/totem.tscn" id="3_gmi4q"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/bone_pile/bone_pile.tscn" id="4_yx4sw"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/mushroom_farm/mushroom_farm.tscn" id="5_hnyyc"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/mushroom_cluster/mushroom_cluster.tscn" id="6_b70o4"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/brood_pit/brood_pit.tscn" id="7_ogd8m"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/spore_still/spore_still.tscn" id="8_24aph"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/hut/hut.tscn" id="9_uir4v"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/cook_fire/cook_fire.tscn" id="10_nkomt"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/burst_conduit/burst_conduit.tscn" id="11_khf0n"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/overgrown_terminal/overgrown_terminal.tscn" id="12_f7ddy"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/scrap_barricade/scrap_barricade.tscn" id="13_vq1am"]
+[ext_resource type="PackedScene" path="res://assets/factions/ship/console/console.tscn" id="14_vntfv"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/gate/gate.tscn" id="15_vb2ur"]
+
+[node name="Warren" type="Node3D" unique_id=1699119013]
+
+[node name="Map" type="GridMap" parent="." unique_id=1976596790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -12)
+mesh_library = ExtResource("1_h6x4b")
+cell_octant_size = 3
+cell_center_y = false
+collision_mask = 0
+data = {
+"cells": PackedInt32Array(6, 0, 655370, 7, 0, 655369, 8, 0, 655370, 5, 1, 1441800, 6, 1, 1048578, 7, 1, 1048578, 8, 1, 1048578, 9, 1, 655368, 4, 2, 1441793, 5, 2, 1441795, 6, 2, 1048578, 7, 2, 1048582, 8, 2, 655362, 9, 2, 1048579, 10, 2, 1048587, 11, 2, 1441792, 12, 2, 655370, 13, 2, 655371, 14, 2, 655360, 3, 3, 1441800, 4, 3, 3, 5, 3, 3, 6, 3, 6, 7, 3, 655366, 8, 3, 6, 9, 3, 1048579, 10, 3, 1048587, 11, 3, 1441804, 12, 3, 1048581, 13, 3, 5, 14, 3, 1048585, 0, 4, 1441805, 1, 4, 655386, 2, 4, 1441806, 3, 4, 1048582, 4, 4, 1441798, 5, 4, 1048578, 6, 4, 1048582, 7, 4, 1441794, 8, 4, 1441795, 9, 4, 1441798, 10, 4, 655361, 11, 4, 1441793, 12, 4, 1048581, 13, 4, 655365, 14, 4, 1048587, 0, 5, 1441819, 1, 5, 655380, 2, 5, 19, 3, 5, 1048596, 4, 5, 6, 5, 5, 6, 6, 5, 1441798, 7, 5, 655363, 8, 5, 1048579, 9, 5, 1048582, 10, 5, 4, 11, 5, 1048580, 12, 5, 5, 13, 5, 1048581, 14, 5, 1048583, 0, 6, 1441818, 1, 6, 1441812, 2, 6, 655378, 3, 6, 655378, 4, 6, 1048582, 5, 6, 655366, 6, 6, 1048579, 7, 6, 1048579, 8, 6, 2, 9, 6, 1048579, 10, 6, 3, 11, 6, 655366, 12, 6, 1441797, 13, 6, 655365, 14, 6, 1048588, 0, 7, 13, 1, 7, 26, 2, 7, 14, 3, 7, 1441794, 4, 7, 655362, 5, 7, 2, 6, 7, 1441798, 7, 7, 6, 8, 7, 1048579, 9, 7, 655363, 10, 7, 1048577, 11, 7, 1, 12, 7, 1048581, 13, 7, 1048581, 14, 7, 1048588, 3, 8, 8, 4, 8, 1441795, 5, 8, 3, 6, 8, 3, 7, 8, 6, 8, 8, 1441798, 9, 8, 1441795, 10, 8, 1048587, 11, 8, 1441804, 12, 8, 5, 13, 8, 5, 14, 8, 1048583, 4, 9, 7, 5, 9, 12, 6, 9, 1, 7, 9, 655366, 8, 9, 1048582, 9, 9, 1048577, 10, 9, 1048576, 11, 9, 0, 12, 9, 10, 13, 9, 12, 14, 9, 1048576, 6, 10, 1441804, 7, 10, 655366, 8, 10, 655366, 9, 10, 1048588, 6, 11, 0, 7, 11, 7, 8, 11, 11, 9, 11, 1048576)
+}
+
+[node name="ChiefThrone" type="StaticBody3D" parent="." unique_id=2143367554 instance=ExtResource("2_0doch")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -8.17)
+collision_mask = 0
+
+[node name="Totem" type="Node3D" parent="." unique_id=2070125491 instance=ExtResource("3_gmi4q")]
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, -3.83, 0, -6.74)
+
+[node name="Totem2" type="Node3D" parent="." unique_id=1172563587 instance=ExtResource("3_gmi4q")]
+transform = Transform3D(-0.9659258, 0, -0.25881907, 0, 1, 0, 0.25881907, 0, -0.9659258, 3.83, 0, -6.74)
+
+[node name="BonePile" type="Node3D" parent="." unique_id=1714778730 instance=ExtResource("4_yx4sw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 0, -7.54)
+
+[node name="BonePile2" type="Node3D" parent="." unique_id=2108763774 instance=ExtResource("4_yx4sw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.19, 0, -7.54)
+
+[node name="MushroomFarm" type="StaticBody3D" parent="." unique_id=1818565434 instance=ExtResource("5_hnyyc")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.61, 0, -3.34)
+collision_mask = 0
+
+[node name="MushroomCluster" type="Node3D" parent="." unique_id=8615445 instance=ExtResource("6_b70o4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.86, 0, -4.57)
+
+[node name="BroodPit" type="StaticBody3D" parent="." unique_id=1483828668 instance=ExtResource("7_ogd8m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.05, 0, 3.89)
+collision_mask = 0
+
+[node name="SporeStill" type="Node3D" parent="." unique_id=1692847775 instance=ExtResource("8_24aph")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -5.94, 0, 3.03)
+
+[node name="Hut" type="StaticBody3D" parent="." unique_id=1742445591 instance=ExtResource("9_uir4v")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.47, 0, -2.46)
+collision_mask = 0
+
+[node name="CookFire" type="StaticBody3D" parent="." unique_id=423601152 instance=ExtResource("10_nkomt")]
+transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, -3.53, 0, -2.7)
+collision_mask = 0
+
+[node name="BonePile3" type="Node3D" parent="." unique_id=1532832767 instance=ExtResource("4_yx4sw")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -7.85, 0, 2.67)
+
+[node name="BurstConduit" type="Node3D" parent="." unique_id=846489126 instance=ExtResource("11_khf0n")]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, -4.91, 0, 5.05)
+
+[node name="OvergrownTerminal" type="Node3D" parent="." unique_id=924961958 instance=ExtResource("12_f7ddy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4.94)
+
+[node name="MushroomCluster2" type="Node3D" parent="." unique_id=1260903155 instance=ExtResource("6_b70o4")]
+transform = Transform3D(0.98162717, 0, 0.190809, 0, 1, 0, -0.190809, 0, 0.98162717, 2.35, 0, 5.18)
+
+[node name="ScrapBarricade" type="Node3D" parent="." unique_id=1910566080 instance=ExtResource("13_vq1am")]
+transform = Transform3D(-0.9848077, 0, -0.17364822, 0, 1, 0, 0.17364822, 0, -0.9848077, 2.43, 0, 2.91)
+
+[node name="Console" type="StaticBody3D" parent="." unique_id=139697471 instance=ExtResource("14_vntfv")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -11.48, 0, -0.83)
+collision_mask = 0
+
+[node name="MushroomCluster3" type="Node3D" parent="." unique_id=2066000732 instance=ExtResource("6_b70o4")]
+transform = Transform3D(0.8290376, 0, 0.5591929, 0, 1, 0, -0.5591929, 0, 0.8290376, -7.89, 0, 1.31)
+
+[node name="Gate" type="StaticBody3D" parent="." unique_id=321074888 instance=ExtResource("15_vb2ur")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 9)
+collision_mask = 0
+
+[node name="Lamp" type="OmniLight3D" parent="." unique_id=540510383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.89, -9.13)
+light_color = Color(1, 0.85490197, 0.61960787, 1)
+light_energy = 1.59
+light_specular = 0.4
+omni_range = 5.9
+omni_attenuation = 1.3
+
+[node name="Lamp2" type="OmniLight3D" parent="." unique_id=2121836169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.89, -9.13)
+light_color = Color(1, 0.8862745, 0.7019608, 1)
+light_energy = 1.59
+light_specular = 0.4
+omni_range = 5.9
+omni_attenuation = 1.3
+
+[node name="Lamp3" type="OmniLight3D" parent="." unique_id=1245551298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.19, 0)
+light_color = Color(0.8352941, 0.92941177, 0.9137255, 1)
+light_energy = 1.27
+light_specular = 0.4
+omni_range = 5.9
+omni_attenuation = 1.3
+
+[node name="Lamp4" type="OmniLight3D" parent="." unique_id=419380429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.84, 2.71, -2.21)
+light_color = Color(1, 0.87058824, 0.7058824, 1)
+light_energy = 1.32
+light_specular = 0.4
+omni_range = 5.7
+omni_attenuation = 1.3
+
+[node name="Lamp5" type="OmniLight3D" parent="." unique_id=1201005572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.53, 1.02, -2.7)
+light_color = Color(0.9372549, 0.6666667, 0.4117647, 1)
+light_energy = 1.05
+light_specular = 0.4
+omni_range = 4.51
+omni_attenuation = 1.3
+
+[node name="Lamp6" type="OmniLight3D" parent="." unique_id=1219557060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.84, -5.31)
+light_color = Color(1, 0.85490197, 0.67058825, 1)
+light_energy = 1.05
+light_specular = 0.4
+omni_range = 5.77
+omni_attenuation = 1.3
+
+[node name="Lamp7" type="OmniLight3D" parent="." unique_id=1629949914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.65, 2.17)
+light_color = Color(0.6862745, 0.7764706, 0.49411765, 1)
+light_energy = 0.8
+light_specular = 0.4
+omni_range = 5.4
+omni_attenuation = 1.3
+
+[node name="Lamp8" type="OmniLight3D" parent="." unique_id=1148993847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.8, 5.31)
+light_color = Color(1, 0.8980392, 0.78039217, 1)
+light_energy = 0.95
+light_specular = 0.4
+omni_range = 5.53
+omni_attenuation = 1.3
+
+[node name="Lamp9" type="OmniLight3D" parent="." unique_id=360062358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.87, 1.56, 4.96)
+light_color = Color(0.6901961, 0.7490196, 0.5254902, 1)
+light_energy = 0.74
+light_specular = 0.4
+omni_range = 4.8
+omni_attenuation = 1.3
+
+[node name="Lamp10" type="OmniLight3D" parent="." unique_id=362626269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.4, 6)
+light_color = Color(1, 0.85490197, 0.68235296, 1)
+light_energy = 1.15
+light_specular = 0.4
+omni_range = 5.7
+omni_attenuation = 1.3
+
+[node name="Lamp11" type="OmniLight3D" parent="." unique_id=1844428553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -1)
+light_color = Color(1, 0.94509804, 0.85882354, 1)
+light_energy = 1.35
+light_specular = 0.4
+omni_range = 5.8
+omni_attenuation = 1.3

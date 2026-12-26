@@ -1,0 +1,10 @@
+{
+  "name": "Broken wall",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_structure.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Panel torn off, wires hanging out. A good place for sparks."
+}

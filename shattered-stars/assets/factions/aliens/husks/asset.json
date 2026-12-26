@@ -1,0 +1,10 @@
+{
+  "name": "Hatched eggs",
+  "faction": "aliens",
+  "type": "prop",
+  "source": "source/build_arena.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Old shells on the floor, 0.4 m high at most. Nothing bumps into them."
+}

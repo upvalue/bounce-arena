@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Shots in quick succession -->
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M7 14 L23 32 L7 50"/>
+  <path stroke="#e4e8ee" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M22 14 L38 32 L22 50"/>
+  <path stroke="#b48cff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M37 14 L53 32 L37 50"/>
+</svg>

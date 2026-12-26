@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://art/ship/walk.gd" id="script"]
+[ext_resource type="PackedScene" path="res://art/ship/failing_ship.tscn" id="level"]
+[ext_resource type="Environment" path="res://assets/factions/ship/materials/ship_air.tres" id="air"]
+
+[node name="Walk" type="Node3D"]
+script = ExtResource("script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-1.1, 0.6, 0)
+light_color = Color(0.82, 0.88, 0.95, 1)
+light_energy = 0.4
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 45.0
+
+[node name="Level" parent="." instance=ExtResource("level")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true

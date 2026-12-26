@@ -1,0 +1,36 @@
+{
+  "plan": [
+    "             ",
+    " bppg.b..ppb ",
+    " pp....p..pg ",
+    " g..p..pp..p ",
+    " p.pp....... ",
+    " b..p.....pb ",
+    " ..........p ",
+    " p......p..p ",
+    " pp....pp..g ",
+    " b..pp..p... ",
+    " g.pp.....pb ",
+    " pp.b..gpppp ",
+    "             "
+  ],
+  "letters": {".":["floor_dirt"],"b":["floor_bones"],"p":["floor_patched"],"g":["floor_drain"]},
+  "walls":["wall_scrap","wall_hides","wall_overgrown","wall_scrap","wall_burrow","wall_scrap","wall_overgrown","wall_hides","wall_scrap"],
+  "wall_at":[[3,0,"wall_lantern"],[9,0,"wall_lantern"],[6,0,"wall_hides"],[0,8,"wall_lantern"],[12,4,"wall_lantern"]],
+  "props":[
+    ["cover_block",-5.5,-4,0],["cover_long",4.25,-5,180],
+    ["cover_long",-4.25,5,90],["cover_block",5.5,4,270],
+    ["arena_rim",-2.1,-13.9,0],["arena_rim",-13.9,2.1,90],
+    ["arena_rim",2.1,13.9,180],["arena_rim",13.9,-2.1,270]
+  ],
+  "lamps":[
+    [-6,1.85,-10,"#ffdaaa",1.6,5.7],[6,1.85,-10,"#ffddae",1.6,5.7],
+    [-10,1.85,4,"#ffd39e",1.6,5.7],[10,1.85,-4,"#ffdbaf",1.6,5.7],
+    [-9,2.7,-7,"#fff1dc",1.25,6],[9,2.7,-8,"#bcc490",1.15,6],
+    [-8,2.5,8,"#c1c692",1.15,6],[8,2.6,8,"#ffe6bf",1.4,6],
+    [0,3,-7,"#ffecd3",1.45,6],[0,3,7,"#ffecd3",1.45,6],
+    [-6,3,-1,"#ffe8cb",1.4,6],[6,3,1,"#ffecd3",1.4,6],[0,3.6,0,"#fff3de",1.6,6]
+  ],
+  "player":[0,0,22],
+  "enemies":[["grunt",-7.6,-1,-82],["grunt",2,-7.8,166],["grunt",7.5,-2,74],["grunt",1,6,10],["grunt",-8,8,-45],["grunt",9,9,45]]
+}

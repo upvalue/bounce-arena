@@ -1,0 +1,10 @@
+{
+  "name": "Specimen tank",
+  "faction": "ship",
+  "type": "prop",
+  "source": "source/build_props.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": "Something grew in it. The glass is a separate see-through part."
+}

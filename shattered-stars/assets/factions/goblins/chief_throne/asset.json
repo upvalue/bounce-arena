@@ -1,0 +1,10 @@
+{
+  "name": "Chief Throne",
+  "faction": "goblins",
+  "type": "prop",
+  "source": "source/build_warren.py",
+  "made_by": "GPT-6.3-Astra in Codex, Blender script",
+  "licence": "original, made for this project",
+  "status": "ready",
+  "notes": ""
+}

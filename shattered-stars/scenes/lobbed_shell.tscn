@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lob.gd" id="script"]
+[ext_resource type="Shader" path="res://assets/effects/landing_mark.gdshader" id="mark"]
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.12, 0.1, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.13, 0.06, 1)
+emission_energy_multiplier = 0.7
+rim_enabled = true
+
+[sub_resource type="CapsuleMesh" id="shell"]
+material = SubResource("iron")
+radius = 0.28
+height = 0.95
+radial_segments = 10
+rings = 3
+
+[sub_resource type="ShaderMaterial" id="mark_material"]
+render_priority = 1
+shader = ExtResource("mark")
+
+[sub_resource type="PlaneMesh" id="plane"]
+material = SubResource("mark_material")
+size = Vector2(2.6, 2.6)
+
+[node name="LobbedShell" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Shell" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("shell")
+
+[node name="Mark" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("plane")

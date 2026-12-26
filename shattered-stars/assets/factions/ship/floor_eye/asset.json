@@ -1,0 +1,10 @@
+{
+  "name": "The AI's mark",
+  "faction": "ship",
+  "type": "structure",
+  "source": "source/build_factory.py",
+  "made_by": "Claude, Blender script",
+  "licence": "original, made for this project",
+  "status": "in_game",
+  "notes": "6 x 6 m, takes the place of three squares by three. Worn paint and plates set into the floor; it doesn't glow."
+}

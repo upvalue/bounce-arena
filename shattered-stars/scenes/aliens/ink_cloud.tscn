@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/aliens/ink_cloud.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/aliens/ink_cloud/ink_cloud.tscn" id="ink"]
+
+[node name="InkCloud" type="Node3D" groups=["ink", "any_ink"]]
+script = ExtResource("script")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Ink" parent="Visual" instance=ExtResource("ink")]

@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/goblins/chief.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/factions/goblins/chief/chief.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/character_visual.gd" id="visual"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/runt.tscn" id="runt"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/grunt.tscn" id="grunt"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/puffcap.tscn" id="puffcap"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_pool.tscn" id="pool"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/spore_pot.tscn" id="pot"]
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_spray.tscn" id="spray"]
+
+[ext_resource type="PackedScene" path="res://scenes/goblins/poison_bomb.tscn" id="bomb"]
+
+[sub_resource type="CylinderShape3D" id="shape"]
+radius = 1.1
+height = 2
+
+[node name="Chief" type="CharacterBody3D" groups=["enemies", "goblins"]]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("script")
+damage = 3
+turn_speed = 110.0
+windup = 0.8
+charge_speed = 11.0
+stunned_for = 2.5
+rest = 2.0
+half_size = Vector2(1.2, 1.2)
+runt = ExtResource("runt")
+grunt = ExtResource("grunt")
+puffcap = ExtResource("puffcap")
+speed = 3.0
+health = 1600
+tough_above = 30.0
+shows_damage = true
+hit_radius = 1.25
+hit_pulse = 1.04
+boss = true
+brings = Array[PackedScene]([ExtResource("runt"), ExtResource("grunt"), ExtResource("puffcap"), ExtResource("pool"), ExtResource("pot"), ExtResource("bomb"), ExtResource("spray")])
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+script = ExtResource("visual")
+model = ExtResource("model")
+lean = 0.12
+stride = 2.0
+
+[node name="Model" type="Node3D" parent="Visual"]
+
+[node name="Spray" parent="." instance=ExtResource("spray")]
+position = Vector3(0, 2.0, -1.0)
+reach = 6.0

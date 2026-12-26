@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://assets/factions/raiders/shield/shield.tscn" id="model"]
+[ext_resource type="Script" path="res://scripts/enemy_shot.gd" id="shot_script"]
+[ext_resource type="Script" path="res://scripts/shield.gd" id="plate"]
+
+[sub_resource type="Resource" id="shot"]
+script = ExtResource("shot_script")
+speed = 5.5
+
+[node name="Shieldbearer" instance=ExtResource("base")]
+breaks_apart = true
+speed = 2.2
+health = 9
+hit_radius = 0.5
+preferred_distance = 3.0
+fire_interval = 2.4
+windup = 0.5
+turn_speed = 60.0
+shot = SubResource("shot")
+
+[node name="Visual" parent="." index="1"]
+model = ExtResource("model")
+muzzle = Vector3(0.42, 0.2, -1.06)
+flash_color = Color(1, 0.7, 0.35, 1)
+
+[node name="Plate" type="StaticBody3D" parent="." index="2"]
+position = Vector3(0, 1, -0.75)
+script = ExtResource("plate")
+size = Vector3(1.6, 2, 0.25)
