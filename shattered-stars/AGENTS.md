@@ -52,7 +52,6 @@ Run the smoke test after changing scripts, scenes or `content/`. It plays every 
 - `assets/STYLE.md`: notes on the models the game uses today. For new art, `art/PROMPT.md` replaces it.
 - `scripts/sounds.gd`: plays every sound, and lists them. `audio/README.md`: what each is for, and how to add one.
 - `scripts/music.gd`: plays the songs in `audio/music/`. They are CC BY, so keep the credits screen (`scripts/credits.gd`) and `audio/CREDITS.md` in step with them.
-- `rival/`: a separate Godot project, an alternative art take kept for comparison. Not part of the game.
 
 ## Generated files
 

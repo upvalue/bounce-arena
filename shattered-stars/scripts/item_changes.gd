@@ -2,7 +2,7 @@ class_name ItemChanges
 ## What has been changed with the item editor: items taken out of the game, and different numbers.
 ## They sit on top of content/items.gd and are kept in a file of their own, so they last between
 ## games and work in every copy of the game on this computer:
-##   Linux: ~/.local/share/godot/app_userdata/untitled-game/item_changes.cfg
+##   Linux: ~/.local/share/godot/app_userdata/Shattered Stars/item_changes.cfg
 ## To make them permanent, copy them into content/items.gd and delete the file. Each section is an
 ## item, with `off=true` if it is out of the game, and lines like `add/bounces=3`.
 
